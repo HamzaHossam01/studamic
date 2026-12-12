@@ -106,6 +106,8 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+        ((TextView) findViewById(R.id.app_version)).setText(
+                getString(R.string.settings_version, BuildConfig.VERSION_NAME));
         com.studamic.app.ui.Ui.padForSystemBar(findViewById(android.R.id.content));
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle(R.string.settings_title);
