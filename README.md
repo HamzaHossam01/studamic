@@ -60,7 +60,7 @@
   <h2>الخصوصية</h2>
   <p>المؤقت والمواد وسجل المذاكرة والبلانر بيشتغلوا على جهازك من غير تسجيل دخول. مفيش سيرفر خاص بستوداميك ولا إعلانات أو تتبّع تحليلي. المجموعات بتستخدم Firebase والنسخ الاحتياطي بيستخدم Google Drive. الاتنين اختياريين وبيحتاجوا تسجيل دخول بجوجل.</p>
   <h2>البناء من السورس</h2>
-  <p>الخطوات دي للي عنده إذن كتابي من صاحب الحقوق.</p>
+  <p>تقدر تبني نسخة لاستخدامك الشخصي غير التجاري. النشر والتوزيع والاستخدام التجاري محتاجين إذن كتابي.</p>
   <ol>
     <li>ثبّت Android Studio وJDK 17 وAndroid SDK Platform 34، وافتح مجلد المشروع في Android Studio.</li>
     <li>سجّل تطبيق أندرويد باسم الحزمة <code>com.studamic.app</code> في مشروع Firebase بتاعك. نزّل <code>google-services.json</code> وحطّه في <code>app/google-services.json</code>. الملف مش موجود في الريبو. عشان تجرّب المجموعات، فعّل تسجيل الدخول بجوجل، وضيف بصمة شهادة توقيع نسخة الـdebug، وجهّز Cloud Firestore. عشان تجرّب النسخ الاحتياطي، فعّل Google Drive API في مشروع Google Cloud المرتبط.</li>
@@ -68,7 +68,7 @@
   </ol>
   <p>مفتاح توقيع الإصدار الرسمي مش موجود في الريبو. لو هتبني نسخة release، استخدم مفتاح التوقيع بتاعك.</p>
   <h2>الرخصة</h2>
-  <p>جميع الحقوق محفوظة لحمزة حسام. السورس متاح للاطّلاع فقط، واستخدام النسخة الرسمية من التطبيق مسموح للاستخدام الشخصي. تفاصيل الأذونات والقيود في <a href="LICENSE">ملف الرخصة</a>.</p>
+  <p>جميع الحقوق محفوظة لحمزة حسام. تقدر تشوف السورس وتنسخه وتعدّله لاستخدامك الشخصي غير التجاري فقط. النشر والتوزيع والاستخدام التجاري محتاجين إذن كتابي. التفاصيل في <a href="LICENSE">ملف الرخصة</a>.</p>
   <h2>التقنيات</h2>
   <p>Java وواجهات XML، مع AndroidX وMaterial Components وGradle. تسجيل الدخول والمجموعات الاختيارية بيعتمدوا على Firebase Authentication وCloud Firestore، والنسخ الاحتياطي الاختياري على Google Drive.</p>
 </div>
@@ -148,7 +148,7 @@ Timers, subjects, study history, and planning work on your device. Studamic has 
 
 ## Build from source
 
-These steps are for people who have written permission from the copyright holder.
+You may build the app for your own non-commercial use. Publishing, distributing, or commercial use requires written permission.
 
 1. Install Android Studio, JDK 17, and Android SDK Platform 34. Open the repository directory in Android Studio.
 2. In your own Firebase project, register the Android app `com.studamic.app`. Download your `google-services.json` and place it in `app/google-services.json`. The config is not included in this repository. For group sign-in, enable Google authentication, add your debug signing certificate fingerprint, and set up Cloud Firestore. For Drive backup, enable the Google Drive API in the associated Google Cloud project.
@@ -162,4 +162,4 @@ Java and XML layouts, AndroidX and Material Components, and Gradle. Firebase Aut
 
 ## License
 
-All rights reserved. The source is available for inspection only. Personal use of the official app is permitted. See [LICENSE](LICENSE) for permissions and restrictions.
+All rights reserved. You may view, copy, and modify the source for your own personal, non-commercial use. Publishing, distributing, or commercial use requires written permission. See [LICENSE](LICENSE) for permissions and restrictions.
