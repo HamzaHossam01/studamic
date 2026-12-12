@@ -555,4 +555,5 @@
     <string name="backup_failed_body">مقدرتش أرجّع النسخة. اللي على الجهاز زي ما هو، ومفيش حاجة اتغيرت.</string>
     <string name="backup_explain_title">نسخة احتياطية على درايف</string>
     <string name="backup_explain_body">بعد كل يوم مذاكرة، ولو خلصت جلسة طويلة، برفع نسخة من شغلك على درايف في فولدر Studamic. لو جبت موبايل جديد وسجلت دخول بجوجل، بنزّل آخر نسخة لوحدي وأرجّع شغلك.</string>
+    <string name="settings_version">الإصدار %1$s</string>
 </resources>
