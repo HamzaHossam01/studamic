@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_focus"
+        android:shortcutId="start_focus"
+        android:shortcutLongLabel="@string/shortcut_focus_long"
+        android:shortcutShortLabel="@string/shortcut_focus_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.studamic.app.MainActivity"
+            android:targetPackage="com.studamic.app">
+            <extra
+                android:name="shortcut"
+                android:value="start_focus" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_free"
+        android:shortcutId="start_free"
+        android:shortcutLongLabel="@string/shortcut_free_long"
+        android:shortcutShortLabel="@string/shortcut_free_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.studamic.app.MainActivity"
+            android:targetPackage="com.studamic.app">
+            <extra
+                android:name="shortcut"
+                android:value="start_free" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/nav_timer"
+        android:shortcutId="timer"
+        android:shortcutLongLabel="@string/shortcut_timer"
+        android:shortcutShortLabel="@string/shortcut_timer">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.studamic.app.MainActivity"
+            android:targetPackage="com.studamic.app">
+            <extra
+                android:name="shortcut"
+                android:value="timer" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/nav_stats"
+        android:shortcutId="stats"
+        android:shortcutLongLabel="@string/shortcut_stats"
+        android:shortcutShortLabel="@string/shortcut_stats">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.studamic.app.MainActivity"
+            android:targetPackage="com.studamic.app">
+            <extra
+                android:name="shortcut"
+                android:value="stats" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/nav_planner"
+        android:shortcutId="planner"
+        android:shortcutLongLabel="@string/shortcut_planner"
+        android:shortcutShortLabel="@string/shortcut_planner">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.studamic.app.MainActivity"
+            android:targetPackage="com.studamic.app">
+            <extra
+                android:name="shortcut"
+                android:value="planner" />
+        </intent>
+    </shortcut>
+</shortcuts>

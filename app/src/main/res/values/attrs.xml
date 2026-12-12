@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="AppButton">
+        <attr name="sbText" format="string" />
+        <attr name="sbIcon" format="reference" />
+        <attr name="sbFilled" format="boolean" />
+    </declare-styleable>
+</resources>

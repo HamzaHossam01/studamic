@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="nav_home" type="id" />
+    <item name="nav_timer" type="id" />
+    <item name="nav_subjects" type="id" />
+    <item name="nav_planner" type="id" />
+    <item name="nav_groups" type="id" />
+    <item name="nav_stats" type="id" />
+</resources>
