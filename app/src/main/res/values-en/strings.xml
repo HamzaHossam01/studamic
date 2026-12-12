@@ -551,4 +551,5 @@
     <string name="frame_show_groups">Show my frame in groups</string>
     <string name="frame_show_groups_en">Next to your name in groups</string>
     <string name="dev_badge">Developer</string>
+    <string name="settings_version">Version %1$s</string>
 </resources>
