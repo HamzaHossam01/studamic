@@ -1,39 +1,39 @@
 name: Publish the Studamic APK
 
 on:
-  workflow_dispatch:
+ workflow_dispatch:
 
 permissions:
-  contents: write
+ contents: write
 
 jobs:
-  publish:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Download the APK from Drive
-        run: |
-          curl -L --fail --retry 3 -o Studamic-1.0.1.apk "https://drive.usercontent.google.com/download?id=12ZJGlcGeJ-uy-ff5wIsbGaSGrjH5pdk_&export=download&confirm=t"
-          ls -la Studamic-1.0.1.apk
-      - name: Verify the checksum
-        run: |
-          echo "e0e37bb12e68a058255ef721c06a5d8921804dd5c727080cbfc89989e451fcbf  Studamic-1.0.1.apk" | sha256sum -c -
-      - name: Publish the asset and the notes on the v1.0.1 release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          repo="${{ github.repository }}"
-          gh release upload v1.0.1 Studamic-1.0.1.apk --clobber --repo "$repo"
-          id=$(gh api "repos/$repo/releases/tags/v1.0.1" -q .id)
-          echo "release id: $id"
-          gh api "repos/$repo/releases/$id" -q '.assets[] | select(.name != "Studamic-1.0.1.apk") | "\(.id) \(.name)"' > dupes.txt || true
-          while read -r aid aname; do
-            if [ -n "${aid:-}" ]; then
-              echo "deleting duplicate asset: $aname ($aid)"
-              gh api -X DELETE "repos/$repo/releases/assets/$aid"
-            fi
-          done < dupes.txt
-          gh release edit v1.0.1 --notes-file .github/release-notes-1.0.1.md --repo "$repo"
-          gh api -X PATCH "repos/$repo/releases/$id" -F prerelease=false -q '"prerelease=\(.prerelease) tag=\(.tag_name)"'
-          gh api "repos/$repo/releases/latest" -q '"latest tag=\(.tag_name) prerelease=\(.prerelease) assets=\([.assets[].name] | join(","))"'
+ publish:
+ runs-on: ubuntu-latest
+ steps:
+ - uses: actions/checkout@v4
+ - name: Download the APK from Drive
+ run: |
+ curl -L --fail --retry 3 -o Studamic-1.0.1.apk "https://drive.usercontent.google.com/download?id=1BpScnLaihL9s2FWGtOV2nO4Lj0LrNXFb&export=download&confirm=t"
+ ls -la Studamic-1.0.1.apk
+ - name: Verify the checksum
+ run: |
+ echo "e9f077aa06d3e7fd5081e9a76927a9804d89eac414b0068f7c116db1154c759e Studamic-1.0.1.apk" | sha256sum -c -
+ - name: Publish the asset and the notes on the v1.0.1 release
+ env:
+ GH_TOKEN: ${{ github.token }}
+ run: |
+ set -euo pipefail
+ repo="${{ github.repository }}"
+ gh release upload v1.0.1 Studamic-1.0.1.apk --clobber --repo "$repo"
+ id=$(gh api "repos/$repo/releases/tags/v1.0.1" -q .id)
+ echo "release id: $id"
+ gh api "repos/$repo/releases/$id" -q '.assets[] | select(.name != "Studamic-1.0.1.apk") | "\(.id) \(.name)"' > dupes.txt || true
+ while read -r aid aname; do
+ if [ -n "${aid:-}" ]; then
+ echo "deleting duplicate asset: $aname ($aid)"
+ gh api -X DELETE "repos/$repo/releases/assets/$aid"
+ fi
+ done < dupes.txt
+ gh release edit v1.0.1 --notes-file .github/release-notes-1.0.1.md --repo "$repo"
+ gh api -X PATCH "repos/$repo/releases/$id" -F prerelease=false -q '"prerelease=\(.prerelease) tag=\(.tag_name)"'
+ gh api "repos/$repo/releases/latest" -q '"latest tag=\(.tag_name) prerelease=\(.prerelease) assets=\([.assets[].name] | join(","))"'
