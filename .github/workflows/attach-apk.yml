@@ -1,4 +1,4 @@
-name: Finalize release v1.0.1
+name: Publish the Studamic APK
 
 on:
   workflow_dispatch:
@@ -7,26 +7,24 @@ permissions:
   contents: write
 
 jobs:
-  finalize:
+  publish:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Download the APK from Drive
         run: |
-          curl -L --fail --retry 3 -o Studamic-1.0.1.apk "https://drive.usercontent.google.com/download?id=1fJwLiBHHdC9DeU_qBH6YfoFszhylcyZx&export=download&confirm=t"
+          curl -L --fail --retry 3 -o Studamic-1.0.1.apk "https://drive.usercontent.google.com/download?id=1KotgPrMBzxVpD7BXlewZmC-zzMArA7Jz&export=download&confirm=t"
           ls -la Studamic-1.0.1.apk
       - name: Verify the checksum
         run: |
-          echo "bd91f4406d1a06548aae64136dec9bc15159d6f6df4a2d3f0ec0f5dab013a471  Studamic-1.0.1.apk" | sha256sum -c -
-      - name: Make sure the cleanly named asset is attached
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload v1.0.1 Studamic-1.0.1.apk --clobber --repo "${{ github.repository }}"
-      - name: Drop duplicate assets and clear the pre-release flag
+          echo "6598bcf0a2f3e20419f635954cde51ccafd63c82d9bb267bdc4380a9859acbae  Studamic-1.0.1.apk" | sha256sum -c -
+      - name: Publish the asset and the notes on the v1.0.1 release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           repo="${{ github.repository }}"
+          gh release upload v1.0.1 Studamic-1.0.1.apk --clobber --repo "$repo"
           id=$(gh api "repos/$repo/releases/tags/v1.0.1" -q .id)
           echo "release id: $id"
           gh api "repos/$repo/releases/$id" -q '.assets[] | select(.name != "Studamic-1.0.1.apk") | "\(.id) \(.name)"' > dupes.txt || true
@@ -36,5 +34,6 @@ jobs:
               gh api -X DELETE "repos/$repo/releases/assets/$aid"
             fi
           done < dupes.txt
+          gh release edit v1.0.1 --notes-file .github/release-notes-1.0.1.md --repo "$repo"
           gh api -X PATCH "repos/$repo/releases/$id" -F prerelease=false -q '"prerelease=\(.prerelease) tag=\(.tag_name)"'
           gh api "repos/$repo/releases/latest" -q '"latest tag=\(.tag_name) prerelease=\(.prerelease) assets=\([.assets[].name] | join(","))"'
