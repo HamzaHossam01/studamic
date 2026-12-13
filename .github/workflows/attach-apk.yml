@@ -21,21 +21,7 @@ jobs:
       - name: Write the checksum file
         run: sha256sum Studamic-1.0.2.apk > Studamic-1.0.2.apk.sha256
       - name: Write the release notes
-        run: |
-          cat > notes.md <<'NOTES'
-versionCode: 56
-
-تحديث 1.0.2
-
-• كارت السما اتظبط: السلسلة بقت على نفس سطر مجموع اليوم، و«٦ أيام» بتتكتب بجمعها الصح في العربي (يوم / يومين / أيام / يومًا).
-• صفحة إنجازات جديدة: تفتحها من شريط المستوى في الرئيسية، وفيها سلم الساعات (٥٠٠ شرارة، ١٠٠٠ مثابر، ٢٠٠٠ مجتهد، ٤٠٠٠ محترف، ١٠٠٠٠ أسطورة)، وشعارات اليوم (٤ ساعات يوم كويس، ٦ يوم جامد، ٨ يوم نار، ١٠ يوم أسطوري) وبتتاخد كل يوم مش مرة واحدة، واللقب «أبو الهمّة» بعد أول دعوة حد يلبيها، والمستوى بالنقاط، وشعارات المواد في مكان واحد.
-• دوس على أي عضو في مجموعتك يفتح بروفايله: ساعاته النهارده والشهر، نوعه، وكل شعاراته.
-• في بروفايله زر «دعوة للاجتهاد»: بتوصل له إشعار «فلان دعاك لترك المشتتات».
-• لو بدأ جلسة في نص ساعة من الدعوة، انت وهو بتاخدوا نقط زيادة. النقط بتيجي مرة واحدة في اليوم لكل صاحب، فمفيش فايدة من تكرار الدعوات.
-• حد أقصى ١٠ دعوات في اليوم للشخص الواحد، ومحدش يقدر يبعت لحد دعوة لو صاحبها قفل الدعوات.
-• في الإعدادات: «إيقاف دعوات الاجتهاد»، ولما تقفله محدش يقدر يبعتلك دعوة خالص.
-• اللقب «أبو الهمّة» بيظهر جنب اسمك في بروفايلك وفي بروفايلك عند أصحابك.
-NOTES
+        run: echo "dmVyc2lvbkNvZGU6IDU2CgrYqtit2K/ZitirIDEuMC4yCgrigKIg2YPYp9ix2Kog2KfZhNiz2YXYpyDYp9iq2LjYqNi3OiDYp9mE2LPZhNiz2YTYqSDYqNmC2Kog2LnZhNmJINmG2YHYsyDYs9i32LEg2YXYrNmF2YjYuSDYp9mE2YrZiNmF2Iwg2YjCq9mmINij2YrYp9mFwrsg2KjYqtiq2YPYqtioINio2KzZhdi52YfYpyDYp9mE2LXYrSDZgdmKINin2YTYudix2KjZiiAo2YrZiNmFIC8g2YrZiNmF2YrZhiAvINij2YrYp9mFIC8g2YrZiNmF2YvYpykuCuKAoiDYtdmB2K3YqSDYpdmG2KzYp9iy2KfYqiDYrNiv2YrYr9ipOiDYqtmB2KrYrdmH2Kcg2YXZhiDYtNix2YrYtyDYp9mE2YXYs9iq2YjZiSDZgdmKINin2YTYsdim2YrYs9mK2KnYjCDZiNmB2YrZh9inINiz2YTZhSDYp9mE2LPYp9i52KfYqiAo2aXZoNmgINi02LHYp9ix2KnYjCDZodmg2aDZoCDZhdir2KfYqNix2Iwg2aLZoNmg2aAg2YXYrNiq2YfYr9iMINmk2aDZoNmgINmF2K3Yqtix2YHYjCDZodmg2aDZoNmgINij2LPYt9mI2LHYqSnYjCDZiNi02LnYp9ix2KfYqiDYp9mE2YrZiNmFICjZpCDYs9in2LnYp9iqINmK2YjZhSDZg9mI2YrYs9iMINmmINmK2YjZhSDYrNin2YXYr9iMINmoINmK2YjZhSDZhtin2LHYjCDZodmgINmK2YjZhSDYo9iz2LfZiNix2YopINmI2KjYqtiq2KfYrtivINmD2YQg2YrZiNmFINmF2LQg2YXYsdipINmI2KfYrdiv2KnYjCDZiNin2YTZhNmC2KggwqvYo9io2Ygg2KfZhNmH2YXZkdipwrsg2KjYudivINij2YjZhCDYr9i52YjYqSDYrdivINmK2YTYqNmK2YfYp9iMINmI2KfZhNmF2LPYqtmI2Ykg2KjYp9mE2YbZgtin2LfYjCDZiNi02LnYp9ix2KfYqiDYp9mE2YXZiNin2K8g2YHZiiDZhdmD2KfZhiDZiNin2K3Yry4K4oCiINiv2YjYsyDYudmE2Ykg2KPZiiDYudi22Ygg2YHZiiDZhdis2YXZiNi52KrZgyDZitmB2KrYrSDYqNix2YjZgdin2YrZhNmHOiDYs9in2LnYp9iq2Ycg2KfZhNmG2YfYp9ix2K/ZhyDZiNin2YTYtNmH2LHYjCDZhtmI2LnZh9iMINmI2YPZhCDYtNi52KfYsdin2KrZhy4K4oCiINmB2Yog2KjYsdmI2YHYp9mK2YTZhyDYstixIMKr2K/YudmI2Kkg2YTZhNin2KzYqtmH2KfYr8K7OiDYqNiq2YjYtdmEINmE2Ycg2KXYtNi52KfYsSDCq9mB2YTYp9mGINiv2LnYp9mDINmE2KrYsdmDINin2YTZhdi02KrYqtin2KrCuy4K4oCiINmE2Ygg2KjYr9ijINis2YTYs9ipINmB2Yog2YbYtSDYs9in2LnYqSDZhdmGINin2YTYr9i52YjYqdiMINin2YbYqiDZiNmH2Ygg2KjYqtin2K7Yr9mI2Kcg2YbZgti3INiy2YrYp9iv2KkuINin2YTZhtmC2Lcg2KjYqtmK2KzZiiDZhdix2Kkg2YjYp9it2K/YqSDZgdmKINin2YTZitmI2YUg2YTZg9mEINi12KfYrdio2Iwg2YHZhdmB2YrYtCDZgdin2YrYr9ipINmF2YYg2KrZg9ix2KfYsSDYp9mE2K/YudmI2KfYqi4K4oCiINit2K8g2KPZgti12Ykg2aHZoCDYr9i52YjYp9iqINmB2Yog2KfZhNmK2YjZhSDZhNmE2LTYrti1INin2YTZiNin2K3Yr9iMINmI2YXYrdiv2LQg2YrZgtiv2LEg2YrYqNi52Kog2YTYrdivINiv2LnZiNipINmE2Ygg2LXYp9it2KjZh9inINmC2YHZhCDYp9mE2K/YudmI2KfYqi4K4oCiINmB2Yog2KfZhNil2LnYr9in2K/Yp9iqOiDCq9il2YrZgtin2YEg2K/YudmI2KfYqiDYp9mE2KfYrNiq2YfYp9ivwrvYjCDZiNmE2YXYpyDYqtmC2YHZhNmHINmF2K3Yr9i0INmK2YLYr9ixINmK2KjYudiq2YTZgyDYr9i52YjYqSDYrtin2YTYtS4K4oCiINin2YTZhNmC2KggwqvYo9io2Ygg2KfZhNmH2YXZkdipwrsg2KjZiti42YfYsSDYrNmG2Kgg2KfYs9mF2YMg2YHZiiDYqNix2YjZgdin2YrZhNmDINmI2YHZiiDYqNix2YjZgdin2YrZhNmDINi52YbYryDYo9i12K3Yp9io2YMu" | base64 -d > notes.md
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
