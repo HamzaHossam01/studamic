@@ -1,4 +1,4 @@
-name: Attach APK to release
+name: Finalize release v1.0.1
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 jobs:
-  attach:
+  finalize:
     runs-on: ubuntu-latest
     steps:
       - name: Download the APK from Drive
@@ -17,7 +17,24 @@ jobs:
       - name: Verify the checksum
         run: |
           echo "bd91f4406d1a06548aae64136dec9bc15159d6f6df4a2d3f0ec0f5dab013a471  Studamic-1.0.1.apk" | sha256sum -c -
-      - name: Attach it to the v1.0.1 release
+      - name: Make sure the cleanly named asset is attached
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload v1.0.1 Studamic-1.0.1.apk --clobber --repo "${{ github.repository }}"
+      - name: Drop duplicate assets and clear the pre-release flag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="${{ github.repository }}"
+          id=$(gh api "repos/$repo/releases/tags/v1.0.1" -q .id)
+          echo "release id: $id"
+          gh api "repos/$repo/releases/$id" -q '.assets[] | select(.name != "Studamic-1.0.1.apk") | "\(.id) \(.name)"' > dupes.txt || true
+          while read -r aid aname; do
+            if [ -n "${aid:-}" ]; then
+              echo "deleting duplicate asset: $aname ($aid)"
+              gh api -X DELETE "repos/$repo/releases/assets/$aid"
+            fi
+          done < dupes.txt
+          gh api -X PATCH "repos/$repo/releases/$id" -F prerelease=false -q '"prerelease=\(.prerelease) tag=\(.tag_name)"'
+          gh api "repos/$repo/releases/latest" -q '"latest tag=\(.tag_name) prerelease=\(.prerelease) assets=\([.assets[].name] | join(","))"'
