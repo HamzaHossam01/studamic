@@ -13,11 +13,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download the APK from Drive
         run: |
-          curl -L --fail --retry 3 -o Studamic-1.0.1.apk "https://drive.usercontent.google.com/download?id=1wCKLuXoEVG3a1S_qsJIf4OQEeIfVJcXj&export=download&confirm=t"
+          curl -L --fail --retry 3 -o Studamic-1.0.1.apk "https://drive.usercontent.google.com/download?id=1JgqTnaPzqdLtK2Kxy0vheTfjmqJCj2ir&export=download&confirm=t"
           ls -la Studamic-1.0.1.apk
       - name: Verify the checksum
         run: |
-          echo "64d7a4139de83c98d46cd48083b9efcd6544ea545043ab253903087a9c89457e  Studamic-1.0.1.apk" | sha256sum -c -
+          echo "8d0d2a774fc6b6c891b2877061d87467127a956e64a2c16df2a91ca3024a438f  Studamic-1.0.1.apk" | sha256sum -c -
       - name: Publish the asset and the notes on the v1.0.1 release
         env:
           GH_TOKEN: ${{ github.token }}
