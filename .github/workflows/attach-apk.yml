@@ -13,27 +13,38 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download the APK from Drive
         run: |
-          curl -L --fail --retry 3 -o Studamic-1.0.1.apk "https://drive.usercontent.google.com/download?id=1BpScnLaihL9s2FWGtOV2nO4Lj0LrNXFb&export=download&confirm=t"
-          ls -la Studamic-1.0.1.apk
+          curl -L --fail --retry 3 -o Studamic-1.0.2.apk "https://drive.usercontent.google.com/download?id=1K9F-LBQKf-xVsmg4gmttFQbirxc1rSyh&export=download&confirm=t"
+          ls -la Studamic-1.0.2.apk
       - name: Verify the checksum
         run: |
-          echo "e9f077aa06d3e7fd5081e9a76927a9804d89eac414b0068f7c116db1154c759e Studamic-1.0.1.apk" | sha256sum -c -
-      - name: Publish the asset and the notes on the v1.0.1 release
+          echo "41a821e10100a8e6b5bc4fa248525dea2447f1ace959f98bc34d31c95625af0b  Studamic-1.0.2.apk" | sha256sum -c -
+      - name: Write the checksum file
+        run: sha256sum Studamic-1.0.2.apk > Studamic-1.0.2.apk.sha256
+      - name: Write the release notes
+        run: |
+          cat > notes.md <<'NOTES'
+versionCode: 56
+
+تحديث 1.0.2
+
+• كارت السما اتظبط: السلسلة بقت على نفس سطر مجموع اليوم، و«٦ أيام» بتتكتب بجمعها الصح في العربي (يوم / يومين / أيام / يومًا).
+• صفحة إنجازات جديدة: تفتحها من شريط المستوى في الرئيسية، وفيها سلم الساعات (٥٠٠ شرارة، ١٠٠٠ مثابر، ٢٠٠٠ مجتهد، ٤٠٠٠ محترف، ١٠٠٠٠ أسطورة)، وشعارات اليوم (٤ ساعات يوم كويس، ٦ يوم جامد، ٨ يوم نار، ١٠ يوم أسطوري) وبتتاخد كل يوم مش مرة واحدة، واللقب «أبو الهمّة» بعد أول دعوة حد يلبيها، والمستوى بالنقاط، وشعارات المواد في مكان واحد.
+• دوس على أي عضو في مجموعتك يفتح بروفايله: ساعاته النهارده والشهر، نوعه، وكل شعاراته.
+• في بروفايله زر «دعوة للاجتهاد»: بتوصل له إشعار «فلان دعاك لترك المشتتات».
+• لو بدأ جلسة في نص ساعة من الدعوة، انت وهو بتاخدوا نقط زيادة. النقط بتيجي مرة واحدة في اليوم لكل صاحب، فمفيش فايدة من تكرار الدعوات.
+• حد أقصى ١٠ دعوات في اليوم للشخص الواحد، ومحدش يقدر يبعت لحد دعوة لو صاحبها قفل الدعوات.
+• في الإعدادات: «إيقاف دعوات الاجتهاد»، ولما تقفله محدش يقدر يبعتلك دعوة خالص.
+• اللقب «أبو الهمّة» بيظهر جنب اسمك في بروفايلك وفي بروفايلك عند أصحابك.
+NOTES
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           repo="${{ github.repository }}"
-          gh release upload v1.0.1 Studamic-1.0.1.apk --clobber --repo "$repo"
-          id=$(gh api "repos/$repo/releases/tags/v1.0.1" -q .id)
-          echo "release id: $id"
-          gh api "repos/$repo/releases/$id" -q '.assets[] | select(.name != "Studamic-1.0.1.apk") | "\(.id) \(.name)"' > dupes.txt || true
-          while read -r aid aname; do
-            if [ -n "${aid:-}" ]; then
-              echo "deleting duplicate asset: $aname ($aid)"
-              gh api -X DELETE "repos/$repo/releases/assets/$aid"
-            fi
-          done < dupes.txt
-          gh release edit v1.0.1 --notes-file .github/release-notes-1.0.1.md --repo "$repo"
+          gh release view v1.0.2 --repo "$repo" > /dev/null 2>&1 || gh release create v1.0.2 --repo "$repo" --title "1.0.2" --notes-file notes.md
+          gh release upload v1.0.2 Studamic-1.0.2.apk Studamic-1.0.2.apk.sha256 --clobber --repo "$repo"
+          gh release edit v1.0.2 --repo "$repo" --title "1.0.2" --notes-file notes.md
+          id=$(gh api "repos/$repo/releases/tags/v1.0.2" -q .id)
           gh api -X PATCH "repos/$repo/releases/$id" -F prerelease=false -q '"prerelease=\(.prerelease) tag=\(.tag_name)"'
-          gh api "repos/$repo/releases/latest" -q '"latest tag=\(.tag_name) prerelease=\(.prerelease) assets=\([.assets[].name] | join(","))"'
+          gh api "repos/$repo/releases/tags/v1.0.2" -q '"assets=\([.assets[] | "\(.name):\(.size)"] | join(","))"'
