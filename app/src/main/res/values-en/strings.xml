@@ -60,6 +60,7 @@
     <string name="stats_day_empty">no study that day · tap again for the last 7 days</string>
     <string name="stats_goals_none">no sessions today</string>
     <string name="stats_goals_of">%1$s of %2$s</string>
+    <string name="stats_unit_hours">hours</string>
     <string name="stats_last7">Last 7 days</string>
     <string name="stats_breakdown_today">Today by subject</string>
     <string name="stats_breakdown_week">This week by subject</string>
@@ -764,4 +765,10 @@
     <string name="font_normal">Normal</string>
     <string name="day_prev_desc">Previous day</string>
     <string name="day_next_desc">Next day</string>
+    <string name="settings_crash_log">Crash log</string>
+    <string name="settings_crash_log_off">Off: nothing opens by itself.</string>
+    <string name="settings_crash_log_on">On: the log opens by itself after a problem.</string>
+    <string name="settings_crash_keep">Keep the older logs</string>
+    <string name="settings_crash_keep_off">A new log replaces the previous one.</string>
+    <string name="settings_crash_keep_on">Every problem keeps its own log; the last 10 stay.</string>
 </resources>

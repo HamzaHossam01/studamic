@@ -566,21 +566,6 @@ public class Db extends SQLiteOpenHelper {
     }
 
     /** Study time that had an intention set, in ms. */
-    /** How many sessions were written with a goal, out of how many were studied. */
-    public int[] goalCountsBetween(long fromMs, long toMs) {
-        int withGoal = 0;
-        int all = 0;
-        Cursor c = getReadableDatabase().rawQuery(
-                "SELECT CASE WHEN intention IS NOT NULL AND TRIM(intention) <> '' THEN 1 ELSE 0 END "
-                        + "FROM sessions WHERE start_ms >= ? AND start_ms < ?",
-                new String[]{String.valueOf(fromMs), String.valueOf(toMs)});
-        while (c.moveToNext()) {
-            all++;
-            withGoal += c.getInt(0);
-        }
-        c.close();
-        return new int[]{withGoal, all};
-    }
 
     public long usefulTotalBetween(long fromMs, long toMs) {
         Cursor c = getReadableDatabase().rawQuery(

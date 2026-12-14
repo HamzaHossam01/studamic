@@ -106,7 +106,15 @@ public class StudamicApp extends Application {
         final Thread.UncaughtExceptionHandler previous =
                 Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
-            com.studamic.app.util.CrashLog.record(StudamicApp.this, throwable);
+            com.studamic.app.data.Prefs prefs = new com.studamic.app.data.Prefs(StudamicApp.this);
+            // Written down quietly either way; the screen only opens when the person asked for it.
+            com.studamic.app.util.CrashLog.record(StudamicApp.this, throwable, prefs.crashLogKeep());
+            if (!prefs.crashLogOn()) {
+                if (previous != null) {
+                    previous.uncaughtException(thread, throwable);
+                }
+                return;
+            }
             // Show a readable screen rather than dropping straight to the launcher.
             try {
                 android.content.Intent intent = new android.content.Intent(StudamicApp.this,

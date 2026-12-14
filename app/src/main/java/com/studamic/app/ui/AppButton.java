@@ -52,6 +52,22 @@ public class AppButton extends LinearLayout {
         init(context, attrs);
     }
 
+    /**
+     * The button's text look comes from a style that reads the app's own colour tokens. A dialog
+     * built on a context whose theme does not carry those tokens cannot resolve them, and that
+     * threw before the dialog could show. Falling back keeps the button identical to the eye.
+     */
+    private void applyCtaAppearance(Context context) {
+        try {
+            label.setTextAppearance(context, R.style.S_Cta);
+        } catch (RuntimeException e) {
+            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f);
+            label.setIncludeFontPadding(false);
+            label.setLetterSpacing(0f);
+            label.setTextColor(Tok.color(R.attr.tok_signal_on_dark));
+        }
+    }
+
     private void init(Context context, AttributeSet attrs) {
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER);
@@ -66,7 +82,7 @@ public class AppButton extends LinearLayout {
         setMinimumWidth(Ui.dp(context, 148));
         setMinimumHeight(Ui.dp(context, 52));
 
-        label.setTextAppearance(context, R.style.S_Cta);
+        applyCtaAppearance(context);
         label.setGravity(Gravity.CENTER);
         label.setSingleLine(true);
         label.setIncludeFontPadding(false);

@@ -65,6 +65,7 @@
     <string name="stats_day_empty">مفيش مذاكرة في اليوم ده · دوس تاني ترجع لآخر 7 أيام</string>
     <string name="stats_goals_none">لسه مفيش جلسات النهاردة</string>
     <string name="stats_goals_of">%1$s من %2$s</string>
+    <string name="stats_unit_hours">ساعة</string>
     <string name="stats_last7">آخر 7 أيام</string>
     <string name="stats_breakdown_today">توزيع اليوم حسب المادة</string>
     <string name="stats_breakdown_week">توزيع الأسبوع حسب المادة</string>
@@ -784,4 +785,10 @@
     <string name="font_normal">عادي</string>
     <string name="day_prev_desc">اليوم السابق</string>
     <string name="day_next_desc">اليوم التالي</string>
+    <string name="settings_crash_log">سجل الأعطال</string>
+    <string name="settings_crash_log_off">مقفول: مفيش سجل بيفتح لوحده.</string>
+    <string name="settings_crash_log_on">مفتوح: لو حصل عطل، السجل يفتح لوحده.</string>
+    <string name="settings_crash_keep">احتفظ بالسجلات القديمة</string>
+    <string name="settings_crash_keep_off">السجل الجديد يستبدل اللي قبله.</string>
+    <string name="settings_crash_keep_on">كل عطل بيتحفظ في سجل لوحده، وآخر 10 سجلات تفضل.</string>
 </resources>

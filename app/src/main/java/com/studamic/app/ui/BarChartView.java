@@ -67,13 +67,18 @@ public class BarChartView extends View {
         invalidate();
     }
 
-    /** The number a person reads on the axis: hours, no unit, because the section says hours. */
+    /** The number a person reads on the axis, with its unit: hours, the same word the app uses. */
     private String scaleLabel(float hours) {
+        String text;
         if (hours >= 10f) {
-            return String.valueOf(Math.round(hours));
+            text = String.valueOf(Math.round(hours));
+        } else {
+            text = String.format(Locale.US, "%.1f", hours);
+            if (text.endsWith(".0")) {
+                text = text.substring(0, text.length() - 2);
+            }
         }
-        String text = String.format(Locale.US, "%.1f", hours);
-        return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
+        return text + " " + getContext().getString(R.string.stats_unit_hours);
     }
 
     @Override
@@ -83,8 +88,11 @@ public class BarChartView extends View {
         if (n == 0) {
             return;
         }
-        float w = getWidth();
-        float h = getHeight();
+        // draw inside the padding, so a bar and its label share one centre
+        float w = getWidth() - getPaddingLeft() - getPaddingRight();
+        float h = getHeight() - getPaddingTop() - getPaddingBottom();
+        canvas.save();
+        canvas.translate(getPaddingLeft(), getPaddingTop());
         float labelSpace = getResources().getDisplayMetrics().scaledDensity * 18f;
         float topSpace = getResources().getDisplayMetrics().scaledDensity * 22f;
         float chartH = h - labelSpace - topSpace;
@@ -117,18 +125,25 @@ public class BarChartView extends View {
         // the top of the scale, so the tallest bar has a number to be read against
         float topRule = topSpace;
         canvas.drawLine(0, topRule, w, topRule, basePaint);
-        boolean rightToLeft = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-        valuePaint.setTextAlign(rightToLeft ? Paint.Align.LEFT : Paint.Align.RIGHT);
-        // the number sits just under the top rule, inside the chart, never clipped by the view
-        canvas.drawText(scaleLabel(max), rightToLeft ? 0 : w,
-                topRule + valuePaint.getTextSize() * 1.1f, valuePaint);
+        // the top of the scale is written in the band above the rule, where no bar can reach it
         valuePaint.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText(scaleLabel(max), w / 2f,
+                topRule - valuePaint.getTextSize() * 0.35f, valuePaint);
 
         float slot = w / n;
         float density = getResources().getDisplayMetrics().density;
         float barW = Math.min(density * 5f, slot * 0.34f);
         boolean rtl = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         float tallest = 0f;
+        // one tick per day, on the exact centre of its slot, so the baseline is even and every
+        // bar sits over its own weekday label
+        basePaint.setAlpha(90);
+        for (int i3 = 0; i3 < n; i3++) {
+            float tickX = slot * i3 + slot / 2f;
+            rect.set(tickX - barW / 2f, baseline - density, tickX + barW / 2f, baseline);
+            canvas.drawRect(rect, basePaint);
+        }
+        basePaint.setAlpha(38);
         for (int i2 = 0; i2 < n; i2++) {
             int data = rtl ? n - 1 - i2 : i2;
             float value = values[data];
@@ -141,12 +156,6 @@ public class BarChartView extends View {
                 rect.set(cx - barW / 2f, baseline - barH, cx + barW / 2f, baseline);
                 canvas.drawRect(rect, barPaint);
                 tallest = Math.max(tallest, barH);
-            } else {
-                // a day with no study is a day, not a hole: it gets its own mark on the baseline
-                rect.set(cx - barW / 2f, baseline - density, cx + barW / 2f, baseline);
-                basePaint.setAlpha(90);
-                canvas.drawRect(rect, basePaint);
-                basePaint.setAlpha(38);
             }
             if (data < labels.length) {
                 canvas.drawText(labels[data], cx, h - 2f, labelPaint);
@@ -171,5 +180,6 @@ public class BarChartView extends View {
             canvas.drawText(scaleLabel(value), cx, baseline - barH - valuePaint.getTextSize() * 0.4f,
                     valuePaint);
         }
+        canvas.restore();
     }
 }

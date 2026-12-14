@@ -78,15 +78,17 @@ public final class Updater {
             if (update == null) {
                 return;
             }
-            if (!isNewer(update.versionCode, BuildConfig.VERSION_CODE)) {
-                return;
-            }
-            if (String.valueOf(update.versionCode).equals(new Prefs(ctx).updateSkipped())) {
+            if (!shouldOffer(update.versionCode, BuildConfig.VERSION_CODE,
+                    new Prefs(ctx).updateSkipped())) {
                 return;
             }
             activity.runOnUiThread(() -> {
                 if (!activity.isFinishing() && !activity.isDestroyed()) {
-                    prompt(activity, update);
+                    try {
+                        prompt(activity, update);
+                    } catch (Throwable ignored) {
+                        // an update prompt must never be the reason a session ends
+                    }
                 }
             });
         }).start();
@@ -107,14 +109,20 @@ public final class Updater {
                 if (activity.isFinishing() || activity.isDestroyed()) {
                     return;
                 }
-                if (update == null) {
-                    android.widget.Toast.makeText(activity, R.string.update_failed,
-                            android.widget.Toast.LENGTH_LONG).show();
-                } else if (!isNewer(update.versionCode, BuildConfig.VERSION_CODE)) {
-                    android.widget.Toast.makeText(activity, R.string.update_latest,
-                            android.widget.Toast.LENGTH_LONG).show();
-                } else {
-                    prompt(activity, update);
+                try {
+                    if (update == null) {
+                        android.widget.Toast.makeText(activity, R.string.update_failed,
+                                android.widget.Toast.LENGTH_LONG).show();
+                    } else if (!shouldOffer(update.versionCode, BuildConfig.VERSION_CODE,
+                            new Prefs(activity).updateSkipped())) {
+                        // the same build is not an update, whatever the release advertises
+                        android.widget.Toast.makeText(activity, R.string.update_latest,
+                                android.widget.Toast.LENGTH_LONG).show();
+                    } else {
+                        prompt(activity, update);
+                    }
+                } catch (Throwable ignored) {
+                    // nothing an update check does may reach the person as a failure
                 }
             });
         }).start();
@@ -202,8 +210,17 @@ public final class Updater {
     }
 
     /** Build numbers only: the version name stays the same, so the build number is what moves. */
+    /** One place decides whether a prompt is owed: newer than this build, and not already skipped. */
+    static boolean shouldOffer(int remote, int local, String skipped) {
+        if (!isNewer(remote, local)) {
+            return false;
+        }
+        return skipped == null || !skipped.equals(String.valueOf(remote));
+    }
+
     static boolean isNewer(int candidate, int current) {
-        return candidate > current;
+        // strictly newer: the same build number is not an update, and neither is an older one
+        return candidate > 0 && candidate > current;
     }
 
     /**
@@ -253,7 +270,9 @@ public final class Updater {
     }
 
     private static void prompt(Activity activity, Update update) {
-        android.content.Context ctx = AppLocale.wrap(activity);
+        // the activity's own context already carries the app theme and the chosen language;
+        // wrapping it again dropped the theme the button's colours come from
+        android.content.Context ctx = activity;
         int pad = dp(ctx, 22);
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);

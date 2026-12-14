@@ -37,7 +37,6 @@ public class StatsFragment extends Fragment {
     private TextView avgSessionValue;
     private TextView longestStreakValue;
     private TextView sessionCountValue;
-    private TextView usefulHoursValue;
     private TextView distractionLine;
     private BarChartView barChart;
     private HeatmapView heatmap;
@@ -84,9 +83,7 @@ public class StatsFragment extends Fragment {
         avgSessionValue = root.findViewById(R.id.avg_session_value);
         longestStreakValue = root.findViewById(R.id.longest_streak_value);
         sessionCountValue = root.findViewById(R.id.session_count_value);
-        usefulHoursValue = root.findViewById(R.id.useful_hours_value);
         distractionLine = root.findViewById(R.id.distraction_line);
-        usefulHoursValue = root.findViewById(R.id.useful_hours_value);
         distractionLine = root.findViewById(R.id.distraction_line);
         barChart = root.findViewById(R.id.bar_chart);
         heatmap = root.findViewById(R.id.heatmap);
@@ -395,10 +392,7 @@ public class StatsFragment extends Fragment {
     }
 
     private void refreshTodayExtras(Db db, long todayStart, long tomorrowStart) {
-        int[] goals = db.goalCountsBetween(todayStart, tomorrowStart);
-        usefulHoursValue.setText(goals[1] == 0
-                ? getString(R.string.stats_goals_none)
-                : getString(R.string.stats_goals_of, Fmt.num(goals[0]), Fmt.num(goals[1])));
+
 
         Map<String, Integer> distractions = db.distractionsBetween(todayStart, tomorrowStart);
         int count = 0;

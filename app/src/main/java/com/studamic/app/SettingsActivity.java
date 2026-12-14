@@ -122,6 +122,30 @@ public class SettingsActivity extends com.studamic.app.ui.StudamicActivity {
                 }
             });
 
+    /** The crash log lives with the version, because that is where a person looks for it. */
+    private void wireCrashLog() {
+        CompoundButton on = findViewById(R.id.crash_log_switch);
+        CompoundButton keep = findViewById(R.id.crash_keep_switch);
+        TextView onHint = findViewById(R.id.crash_log_hint);
+        TextView keepHint = findViewById(R.id.crash_keep_hint);
+        on.setChecked(prefs.crashLogOn());
+        keep.setChecked(prefs.crashLogKeep());
+        onHint.setText(prefs.crashLogOn()
+                ? R.string.settings_crash_log_on : R.string.settings_crash_log_off);
+        keepHint.setText(prefs.crashLogKeep()
+                ? R.string.settings_crash_keep_on : R.string.settings_crash_keep_off);
+        on.setOnCheckedChangeListener((buttonView, checked) -> {
+            prefs.setCrashLogOn(checked);
+            onHint.setText(checked
+                    ? R.string.settings_crash_log_on : R.string.settings_crash_log_off);
+        });
+        keep.setOnCheckedChangeListener((buttonView, checked) -> {
+            prefs.setCrashLogKeep(checked);
+            keepHint.setText(checked
+                    ? R.string.settings_crash_keep_on : R.string.settings_crash_keep_off);
+        });
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -138,6 +162,7 @@ public class SettingsActivity extends com.studamic.app.ui.StudamicActivity {
         }
 
         prefs = new Prefs(this);
+        wireCrashLog();
         findViewById(R.id.settings_back).setOnClickListener(v -> finish());
         workValue = findViewById(R.id.work_minutes_value);
         breakValue = findViewById(R.id.break_minutes_value);

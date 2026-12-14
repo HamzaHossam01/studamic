@@ -255,6 +255,13 @@ public class SubsetShot {
             idle();
         }
         capture(settings, "t-settings2-" + suffix);
+        // the last rows (the crash log, next to the version) sit at the very end of the page
+        if (content instanceof android.view.ViewGroup) {
+            View scroll = ((android.view.ViewGroup) content).getChildAt(0);
+            scroll.scrollTo(0, 100000);
+            idle();
+        }
+        capture(settings, "t-settings3-" + suffix);
     }
 
     @Test

@@ -459,4 +459,10 @@
     <string name="groups_row">%1$d. %2$s — %3$d h (%4$d%%)</string>
     <string name="groups_studying">en train d\'étudier</string>
     <string name="groups_back">Retour</string>
+    <string name="settings_crash_log">Journal des erreurs</string>
+    <string name="settings_crash_log_off">Fermé : rien ne s\'ouvre tout seul.</string>
+    <string name="settings_crash_log_on">Ouvert : le journal s\'ouvre après un problème.</string>
+    <string name="settings_crash_keep">Garder les anciens journaux</string>
+    <string name="settings_crash_keep_off">Un nouveau journal remplace le précédent.</string>
+    <string name="settings_crash_keep_on">Chaque problème garde son journal ; les 10 derniers restent.</string>
 </resources>

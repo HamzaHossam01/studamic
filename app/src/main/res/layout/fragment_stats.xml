@@ -226,29 +226,6 @@
             android:layout_marginEnd="@dimen/gutter"
             android:gravity="center_vertical|end"
             android:orientation="horizontal">
-
-            <TextView
-                style="@style/Text.Label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/stats_useful" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="@string/middot"
-                android:textColor="?attr/tok_ink_label"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/useful_hours_value"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:fontFamily="@font/jetbrains_mono_bold"
-                android:textColor="?attr/tok_ink_label"
-                android:textSize="12sp" />
         </LinearLayout>
 
         <com.studamic.app.ui.HeatmapView

@@ -680,6 +680,24 @@ public class Prefs {
     }
 
     /** Whether other group members see the chosen frame next to his name. On unless turned off. */
+    /** Whether a problem opens the log by itself. Off until the person turns it on. */
+    public boolean crashLogOn() {
+        return flag("crash_log_on", false);
+    }
+
+    public void setCrashLogOn(boolean on) {
+        put("crash_log_on", String.valueOf(on));
+    }
+
+    /** Whether a new log is kept next to the old ones instead of replacing them. */
+    public boolean crashLogKeep() {
+        return flag("crash_log_keep", false);
+    }
+
+    public void setCrashLogKeep(boolean keep) {
+        put("crash_log_keep", String.valueOf(keep));
+    }
+
     public boolean showFrame() {
         return flag("show_frame", true);
     }

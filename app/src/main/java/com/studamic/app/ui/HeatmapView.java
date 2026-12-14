@@ -33,6 +33,7 @@ public class HeatmapView extends View {
     private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint blankPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dayPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
 
@@ -63,6 +64,8 @@ public class HeatmapView extends View {
     }
 
     private void init() {
+        blankPaint.setStyle(Paint.Style.STROKE);
+        blankPaint.setStrokeWidth(Math.max(1f, getResources().getDisplayMetrics().density * 0.6f));
         ringPaint.setStyle(Paint.Style.STROKE);
         ringPaint.setStrokeWidth(Math.max(2f, getResources().getDisplayMetrics().density * 1.5f));
         float density = getResources().getDisplayMetrics().density;
@@ -131,13 +134,21 @@ public class HeatmapView extends View {
         int days = month.lengthOfMonth();
         int firstCol = Fmt.weekdayColumn(month.atDay(1));
         LocalDate today = LocalDate.now();
-        for (int date = 1; date <= days; date++) {
-            LocalDate day = month.atDay(date);
-            int index = firstCol + date - 1;
-            int slot = rtl ? 6 - (index % 7) : index % 7;
+        // every week row is a full seven cells: the days before the first of the month and after
+        // the last are drawn empty, so a row never looks short and no weekday column goes missing
+        int rows = (firstCol + days + 6) / 7;
+        for (int cell = 0; cell < rows * 7; cell++) {
+            int date = cell - firstCol + 1;
+            int slot = rtl ? 6 - (cell % 7) : cell % 7;
             float left = slot * cellW + gap / 2f;
-            float top = labelH + (index / 7) * blockH + gap / 2f;
+            float top = labelH + (cell / 7) * blockH + gap / 2f;
             rect.set(left, top, left + cellW - gap, top + blockH - gap);
+            if (date < 1 || date > days) {
+                blankPaint.setColor(Tok.color(R.attr.tok_rule_row));
+                canvas.drawRect(rect, blankPaint);
+                continue;
+            }
+            LocalDate day = month.atDay(date);
             Long total = totals.get(day);
             long ms = total == null ? 0L : total;
             if (ms > 0L) {
@@ -150,15 +161,13 @@ public class HeatmapView extends View {
             }
             boolean isToday = day.equals(today);
             boolean isPicked = selected != null && day.equals(selected);
-            // the picked day wears the heaviest ring; today wears a dot, so neither can be
-            // mistaken for the other and the pick is visible even on a day with nothing on it
+            // the picked day wears the heaviest ring; today wears a dashed one and a dot
             if (isPicked) {
                 ringPaint.setColor(Tok.color(R.attr.tok_signal));
                 ringPaint.setStrokeWidth(Math.max(3f, getResources().getDisplayMetrics().density * 2f));
                 canvas.drawRect(rect, ringPaint);
                 ringPaint.setStrokeWidth(Math.max(2f, getResources().getDisplayMetrics().density * 1.5f));
             } else if (isToday) {
-                // today is a dashed ring: clearly a different mark from the picked day's solid one
                 ringPaint.setColor(Tok.color(R.attr.tok_signal));
                 float dash = getResources().getDisplayMetrics().density * 3f;
                 ringPaint.setPathEffect(new android.graphics.DashPathEffect(
