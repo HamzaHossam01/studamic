@@ -11,6 +11,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,15 +47,15 @@ public class DayLineView extends View {
 
     private void init() {
         float density = getResources().getDisplayMetrics().density;
-        trackPaint.setColor(ContextCompat.getColor(getContext(), R.color.divider));
+        trackPaint.setColor(Tok.color(R.attr.tok_rule_row));
         trackPaint.setStrokeWidth(density * 3f);
         trackPaint.setStrokeCap(Paint.Cap.ROUND);
-        fillPaint.setColor(ContextCompat.getColor(getContext(), R.color.brand));
+        fillPaint.setColor(Tok.color(R.attr.tok_signal));
         fillPaint.setStrokeWidth(density * 3f);
         fillPaint.setStrokeCap(Paint.Cap.ROUND);
-        tickPaint.setColor(ContextCompat.getColor(getContext(), R.color.accent_soft));
+        tickPaint.setColor(Tok.color(R.attr.tok_signal_ink));
         tickPaint.setStrokeWidth(density);
-        nowPaint.setColor(ContextCompat.getColor(getContext(), R.color.text_primary));
+        nowPaint.setColor(Tok.color(R.attr.tok_ink_primary));
         nowPaint.setStrokeWidth(density * 1.5f);
     }
 

@@ -3,5 +3,5 @@
     android:shape="oval">
     <stroke
         android:width="2dp"
-        android:color="@color/dev_gold" />
+        android:color="?attr/tok_dev_gold" />
 </shape>

@@ -1,5 +1,6 @@
 package com.studamic.app.ui;
 
+import android.widget.CompoundButton;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -20,6 +21,7 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 import com.studamic.app.data.Db;
 import com.studamic.app.data.Prefs;
 import com.studamic.app.sound.FocusSoundEngine;
@@ -40,9 +42,9 @@ public class TimerFragment extends Fragment {
     private RingProgressView ring;
     private TextView soundChip;
     private MaterialButtonToggleGroup modeGroup;
-    private com.google.android.material.materialswitch.MaterialSwitch strictRowSwitch;
+    private CompoundButton strictRowSwitch;
     private android.widget.TextView batteryState;
-    private com.google.android.material.materialswitch.MaterialSwitch floatingSwitch;
+    private CompoundButton floatingSwitch;
     private android.widget.TextView floatingHint;
     /** Set while the overlay permission screen is open, so we know to re-read it on return. */
     private boolean askedForOverlay;
@@ -52,12 +54,39 @@ public class TimerFragment extends Fragment {
 
     private final List<Db.Subject> subjects = new ArrayList<>();
 
+    /**
+     * On a short phone the timer used to run past the fold, so Start was half hidden and the note
+     * under it never showed. The ring gives up height first; nothing else changes.
+     */
+    private void fitShortScreen(View root) {
+        float density = getResources().getDisplayMetrics().density;
+        float dpHeight = getResources().getDisplayMetrics().heightPixels / density;
+        if (dpHeight >= 700f) {
+            return;
+        }
+        View box = root.findViewById(R.id.timer_ring_box);
+        View ring = root.findViewById(R.id.timer_ring);
+        if (box == null || ring == null) {
+            return;
+        }
+        float sideDp = Math.max(150f, Math.min(196f, dpHeight * 0.30f));
+        int side = Math.round(sideDp * density);
+        ViewGroup.LayoutParams boxParams = box.getLayoutParams();
+        boxParams.height = side;
+        box.setLayoutParams(boxParams);
+        ViewGroup.LayoutParams ringParams = ring.getLayoutParams();
+        ringParams.width = side;
+        ringParams.height = side;
+        ring.setLayoutParams(ringParams);
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_timer, container, false);
         Ui.styleSegments(root.findViewById(R.id.mode_group));
+        fitShortScreen(root);
         Ui.padForNavBar(root);
         spinner = root.findViewById(R.id.subject_spinner);
         timeView = root.findViewById(R.id.time_text);
@@ -88,6 +117,10 @@ public class TimerFragment extends Fragment {
         strictRowSwitch.setOnCheckedChangeListener((buttonView, checked) ->
                 // the choice becomes the default for the next session, as Settings does
                 new Prefs(requireContext()).setStrictFocus(checked));
+        // the whole row is the target: the switch itself is small on a phone, and these are
+        // preferences, so they must be settable at any time, before a session and during one
+        root.findViewById(R.id.timer_strict_row).setOnClickListener(v -> strictRowSwitch.toggle());
+        root.findViewById(R.id.timer_floating_row).setOnClickListener(v -> floatingSwitch.toggle());
 
         // Two controls, as the reference draws them: one primary that starts, pauses and resumes,
         // one secondary that finishes and stores the session.
@@ -103,7 +136,13 @@ public class TimerFragment extends Fragment {
                 startActivity(new android.content.Intent(getContext(),
                         com.studamic.app.SettingsActivity.class)));
 
+        modeGroup.check(TimerEngine.get(requireContext()).isPomodoro()
+                ? R.id.mode_pomodoro : R.id.mode_free);
+        paintSegment();
         modeGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (isChecked) {
+                paintSegment();
+            }
             if (isChecked && TimerEngine.get(requireContext()).isRunning()) {
                 Toast.makeText(getContext(), R.string.timer_mode_change_running, Toast.LENGTH_SHORT).show();
             }
@@ -190,7 +229,7 @@ public class TimerFragment extends Fragment {
             android.widget.RadioButton radio = new android.widget.RadioButton(getContext());
             radio.setId(1000 + i);
             radio.setText(labels[i]);
-            radio.setTextColor(requireContext().getColor(R.color.text_primary));
+            radio.setTextColor(Tok.color(R.attr.tok_ink_primary));
             radio.setChecked(values[i].equals(current));
             group.addView(radio);
         }
@@ -198,7 +237,7 @@ public class TimerFragment extends Fragment {
 
         android.widget.TextView volumeLabel = new android.widget.TextView(getContext());
         volumeLabel.setText(R.string.sound_volume);
-        volumeLabel.setTextColor(requireContext().getColor(R.color.text_secondary));
+        volumeLabel.setTextColor(Tok.color(R.attr.tok_ink_label));
         box.addView(volumeLabel);
 
         final android.widget.SeekBar volume = new android.widget.SeekBar(getContext());
@@ -333,6 +372,21 @@ public class TimerFragment extends Fragment {
         }
     }
 
+    /** The chosen cell is ink and semibold; the other keeps the hairline and steps back. */
+    private void paintSegment() {
+        if (modeGroup == null) {
+            return;
+        }
+        for (int i = 0; i < modeGroup.getChildCount(); i++) {
+            android.view.View child = modeGroup.getChildAt(i);
+            if (child instanceof android.widget.TextView) {
+                android.widget.TextView label = (android.widget.TextView) child;
+                boolean on = label.getId() == modeGroup.getCheckedButtonId();
+                label.setTypeface(on ? Faces.semibold(getContext()) : Faces.regular(getContext()));
+            }
+        }
+    }
+
     private void updateTexts() {
         if (getContext() == null) {
             return;
@@ -352,11 +406,10 @@ public class TimerFragment extends Fragment {
             phaseView.setText(engine.isRunning() ? R.string.timer_phase_running : R.string.timer_phase_stopped);
             // free mode has no cycles; repeating the mode name here says nothing
             cycleView.setVisibility(View.GONE);
-            long goal = com.studamic.app.util.Goals.goalMs(requireContext());
-            float progress = goal > 0L
-                    ? com.studamic.app.util.Goals.progress(requireContext())
-                    : Math.min(1f, engine.elapsedMs() / (2f * 3600000f));
-            ring.setProgress(progress);
+            // the ring belongs to the session: stopped, it is only the track
+            ring.setProgress(engine.isRunning() || engine.elapsedMs() > 0L
+                    ? Math.min(1f, engine.elapsedMs() / (2f * 3600000f))
+                    : 0f);
         }
     }
 
@@ -421,8 +474,7 @@ public class TimerFragment extends Fragment {
         }
         boolean exempt = com.studamic.app.util.Perms.batteryUnrestricted(requireContext());
         batteryState.setText(exempt ? R.string.battery_state_exempt : R.string.battery_state_restricted);
-        batteryState.setTextColor(requireContext().getColor(
-                exempt ? R.color.accent_soft : R.color.text_secondary));
+        batteryState.setTextColor(Tok.color(exempt ? R.attr.tok_signal_ink : R.attr.tok_ink_label));
     }
 
     /** Shows the session's strict setting: the default before a session, the live one during it. */
@@ -437,7 +489,8 @@ public class TimerFragment extends Fragment {
                 : new Prefs(requireContext()).strictFocus();
         strictRowSwitch.setOnCheckedChangeListener(null);
         strictRowSwitch.setChecked(on);
-        strictRowSwitch.setEnabled(!running);
+        // always settable: it is a preference, not session state
+        strictRowSwitch.setEnabled(true);
         strictRowSwitch.setOnCheckedChangeListener((buttonView, checked) ->
                 new Prefs(requireContext()).setStrictFocus(checked));
     }
@@ -500,11 +553,11 @@ public class TimerFragment extends Fragment {
         android.widget.TextView strictLabel = new android.widget.TextView(getContext());
         strictLabel.setText(R.string.session_strict_label);
         strictLabel.setTextSize(13f);
-        strictLabel.setTextColor(requireContext().getColor(R.color.text_secondary));
+        strictLabel.setTextColor(Tok.color(R.attr.tok_ink_label));
         box.addView(strictLabel);
         final android.widget.Switch strictSwitch = new android.widget.Switch(getContext());
         strictSwitch.setText(R.string.settings_strict);
-        strictSwitch.setTextColor(requireContext().getColor(R.color.text_primary));
+        strictSwitch.setTextColor(Tok.color(R.attr.tok_ink_primary));
         strictSwitch.setChecked(new Prefs(requireContext()).strictFocus());
         box.addView(strictSwitch);
 
@@ -590,7 +643,7 @@ public class TimerFragment extends Fragment {
         box.setPadding(pad, pad / 2, pad, 0);
         android.widget.TextView line = new android.widget.TextView(getContext());
         line.setText(body.toString());
-        line.setTextColor(requireContext().getColor(R.color.text_secondary));
+        line.setTextColor(Tok.color(R.attr.tok_ink_label));
         box.addView(line);
         box.addView(input);
 
@@ -603,7 +656,7 @@ public class TimerFragment extends Fragment {
                 android.widget.TextView offer = new android.widget.TextView(getContext());
                 offer.setText(getString(R.string.task_done_offer,
                         Db.get(requireContext()).taskTitle(taskId)));
-                offer.setTextColor(requireContext().getColor(R.color.accent_text));
+                offer.setTextColor(Tok.color(R.attr.tok_signal_ink));
                 box.addView(offer);
             }
         }

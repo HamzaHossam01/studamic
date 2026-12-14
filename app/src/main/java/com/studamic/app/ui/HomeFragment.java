@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment;
 
 import com.studamic.app.MainActivity;
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 import com.studamic.app.SettingsActivity;
 import com.studamic.app.data.Db;
 import com.studamic.app.util.Goals;
@@ -28,10 +29,9 @@ public class HomeFragment extends Fragment {
 
     private TextView todayTotal;
     private TextView autoStudy;
-    private TextView streakView;
     private TextView sessionsView;
     private TextView goalText;
-    private ProgressBar goalBar;
+    private BarWithTick goalBar;
     private LinearLayout subjectRows;
     private TextView emptyHint;
     private LinearLayout examCard;
@@ -44,16 +44,17 @@ public class HomeFragment extends Fragment {
     private SkyView skyView;
     private android.widget.TextView skyMonthLabel;
     private android.widget.TextView skyEmpty;
+    private View skyStar;
     private android.widget.TextView skyTotal;
-    private android.widget.ImageButton skyPrev;
-    private android.widget.ImageButton skyNext;
+    private android.widget.TextView skyPrev;
+    private android.widget.TextView skyNext;
     /** The month the card is showing. Home always opens on the current month. */
     private android.widget.TextView weekCompare;
     private java.time.YearMonth skyMonth = java.time.YearMonth.now();
     private TextView levelName;
+    private StampView levelStamp;
     private TextView levelPoints;
-    private ProgressBar levelBar;
-    private TextView shieldsCount;
+    private BarWithTick levelBar;
 
     @Nullable
     @Override
@@ -67,7 +68,13 @@ public class HomeFragment extends Fragment {
             mark.setImageBitmap(myPhoto);
         }
         todayTotal = root.findViewById(R.id.today_total);
-        streakView = root.findViewById(R.id.streak);
+        Faces.apply(root.findViewById(R.id.home_wordmark),
+                "ar".equals(com.studamic.app.util.AppLocale.languageTag(
+                        com.studamic.app.util.AppLocale.ui())));
+        android.widget.TextView headerDate = root.findViewById(R.id.home_header_date);
+        if (headerDate != null) {
+            headerDate.setText(Fmt.dateShort(java.time.LocalDate.now(java.time.ZoneId.systemDefault())));
+        }
         sessionsView = root.findViewById(R.id.sessions_count);
         goalText = root.findViewById(R.id.goal_text);
         goalBar = root.findViewById(R.id.goal_bar);
@@ -81,18 +88,26 @@ public class HomeFragment extends Fragment {
         skyView = root.findViewById(R.id.home_sky);
         skyMonthLabel = root.findViewById(R.id.home_sky_month);
         skyEmpty = root.findViewById(R.id.home_sky_empty);
+        skyStar = root.findViewById(R.id.sky_star);
         skyTotal = root.findViewById(R.id.home_sky_total);
         skyPrev = root.findViewById(R.id.home_sky_prev);
         skyNext = root.findViewById(R.id.home_sky_next);
+        // A star is one session: tapping it shows which one it was.
+        skyView.setOnStarTap(session -> showStarSession(session));
         skyPrev.setOnClickListener(v -> stepSky(-1));
         skyNext.setOnClickListener(v -> stepSky(1));
         root.findViewById(R.id.home_sky_share).setOnClickListener(v -> shareSky());
         levelName = root.findViewById(R.id.level_name);
         levelPoints = root.findViewById(R.id.level_points);
         levelBar = root.findViewById(R.id.level_bar);
-        shieldsCount = root.findViewById(R.id.shields_count);
+        levelStamp = root.findViewById(R.id.level_stamp);
         dayLine.setOnClickListener(v ->
                 startActivity(new Intent(getContext(), com.studamic.app.HistoryActivity.class)));
+        // The level line opens the achievements page: it is where everything earned lives, so
+        // it should be one tap from the home screen and not a hidden screen.
+        root.findViewById(R.id.level_block).setOnClickListener(v ->
+                startActivity(new Intent(getContext(),
+                        com.studamic.app.AchievementsActivity.class)));
         flashcardsRow = root.findViewById(R.id.flashcards_row);
         flashcardsDue = root.findViewById(R.id.flashcards_due);
         flashcardsRow.setOnClickListener(v ->
@@ -105,7 +120,7 @@ public class HomeFragment extends Fragment {
         });
         android.view.ViewGroup parent = (android.view.ViewGroup) todayTotal.getParent();
         autoStudy = new TextView(requireContext());
-        autoStudy.setTextColor(requireContext().getColor(R.color.text_secondary));
+        autoStudy.setTextColor(Tok.color(R.attr.tok_ink_label));
         autoStudy.setTextSize(12f);
         LinearLayout.LayoutParams autoParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -122,7 +137,7 @@ public class HomeFragment extends Fragment {
         cardParams.topMargin = cardPad;
         examCard.setLayoutParams(cardParams);
         examLine = new TextView(requireContext());
-        examLine.setTextColor(requireContext().getColor(R.color.text_primary));
+        examLine.setTextColor(Tok.color(R.attr.tok_ink_primary));
         examLine.setTextSize(13f);
         examCard.addView(examLine);
         examCard.setOnClickListener(v ->
@@ -187,8 +202,12 @@ public class HomeFragment extends Fragment {
         }
         skyTotal.setText(total > 0L ? Fmt.withUnit(Fmt.duration(total)) : "");
         if (skyEmpty != null) {
-            skyEmpty.setVisibility(total > 0L ? View.GONE : View.VISIBLE);
+            // the drawn star is the empty sky; the words only speak when the star cannot
+            skyEmpty.setVisibility(View.GONE);
             skyEmpty.setText(R.string.home_sky_empty);
+            if (skyStar != null) {
+                skyStar.setVisibility(total > 0L ? View.GONE : View.VISIBLE);
+            }
         }
         java.time.YearMonth now = java.time.YearMonth.now();
         skyNext.setEnabled(skyMonth.isBefore(now));
@@ -199,6 +218,77 @@ public class HomeFragment extends Fragment {
         boolean earlier = !Db.get(requireContext()).sessionsBetween(0L, targetEnd).isEmpty();
         skyPrev.setEnabled(earlier);
         skyPrev.setAlpha(earlier ? 1f : 0.3f);
+    }
+
+    /** The session behind one star: what was studied, when, and for how long. */
+    private void showStarSession(Db.Session session) {
+        if (getContext() == null || session == null) {
+            return;
+        }
+        android.content.Context ctx = requireContext();
+        java.time.ZonedDateTime start = java.time.Instant.ofEpochMilli(session.startMs)
+                .atZone(java.time.ZoneId.systemDefault());
+        java.time.ZonedDateTime end = java.time.Instant.ofEpochMilli(session.endMs)
+                .atZone(java.time.ZoneId.systemDefault());
+        java.util.Locale locale = Fmt.locale();
+        String date = Fmt.localizeDigits(start.format(java.time.format.DateTimeFormatter
+                .ofPattern("d MMMM yyyy", locale)));
+        String clock = getString(R.string.sky_star_range,
+                Fmt.localizeDigits(start.format(
+                        java.time.format.DateTimeFormatter.ofPattern("HH:mm", locale))),
+                Fmt.localizeDigits(end.format(
+                        java.time.format.DateTimeFormatter.ofPattern("HH:mm", locale))));
+        String subject = session.subjectName == null || session.subjectName.trim().isEmpty()
+                ? getString(R.string.sky_star_free) : session.subjectName;
+
+        android.widget.LinearLayout box = new android.widget.LinearLayout(ctx);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = Ui.dp(ctx, 20);
+        box.setPadding(pad, Ui.dp(ctx, 8), pad, 0);
+
+        android.widget.TextView name = new android.widget.TextView(ctx);
+        name.setText(subject);
+        name.setTextSize(17f);
+        name.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        name.setTextColor(Tok.color(R.attr.tok_ink_primary));
+        box.addView(name);
+
+        addStarLine(ctx, box, R.string.sky_star_when, date + " · " + clock);
+        addStarLine(ctx, box, R.string.sky_star_length, Fmt.duration(session.durationMs));
+        if (session.distractionCount == 0) {
+            android.widget.TextView clean = new android.widget.TextView(ctx);
+            clean.setText(R.string.sky_star_clean);
+            clean.setTextSize(12f);
+            clean.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+            clean.setTextColor(Tok.color(R.attr.tok_signal_ink));
+            clean.setPadding(0, Ui.dp(ctx, 8), 0, 0);
+            box.addView(clean);
+        }
+
+        new androidx.appcompat.app.AlertDialog.Builder(ctx)
+                .setTitle(R.string.sky_star_title)
+                .setView(box)
+                .setPositiveButton(R.string.ok, null)
+                .show();
+    }
+
+    private void addStarLine(android.content.Context ctx, android.widget.LinearLayout parent,
+                             int labelRes, String value) {
+        android.widget.LinearLayout row = new android.widget.LinearLayout(ctx);
+        row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        row.setPadding(0, Ui.dp(ctx, 8), 0, 0);
+        android.widget.TextView label = new android.widget.TextView(ctx);
+        label.setText(labelRes);
+        label.setTextSize(12f);
+        label.setTextColor(Tok.color(R.attr.tok_ink_label));
+        row.addView(label, new android.widget.LinearLayout.LayoutParams(
+                0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        android.widget.TextView text = new android.widget.TextView(ctx);
+        text.setText(value);
+        text.setTextSize(13f);
+        text.setTextColor(Tok.color(R.attr.tok_ink_primary));
+        row.addView(text);
+        parent.addView(row);
     }
 
     private void stepSky(int months) {
@@ -238,6 +328,13 @@ public class HomeFragment extends Fragment {
             }
         }
         long diff = thisWeek - lastWeek;
+        // With no week behind it there is nothing to compare against, so say that instead of
+        // claiming he beat a week that does not exist.
+        if (lastWeek <= 0L && thisWeek > 0L) {
+            weekCompare.setVisibility(View.VISIBLE);
+            weekCompare.setText(getString(R.string.week_delta_none, Fmt.duration(thisWeek)));
+            return;
+        }
         String tail;
         if (diff > 0L) {
             tail = getString(R.string.home_week_up, Fmt.duration(diff));
@@ -295,14 +392,14 @@ public class HomeFragment extends Fragment {
 
         Map<LocalDate, Long> totals = db.dailyTotals();
         com.studamic.app.util.Shields.reconcile(db, totals);
-        streakView.setText(getString(R.string.home_streak, Fmt.num(
-                com.studamic.app.util.Streak.current(db, totals, db.protectedDays()))));
+        // the streak lives in the footer bar now, so the page does not repeat it
         int shields = com.studamic.app.util.Shields.held(db);
-        shieldsCount.setText(getString(R.string.shields_count, Fmt.num(shields)));
-        shieldsCount.setVisibility(shields > 0 ? View.VISIBLE : View.GONE);
 
         int points = db.pointsTotal();
         levelName.setText(getString(com.studamic.app.util.Rewards.tierNameRes(points)));
+        if (levelStamp != null) {
+            levelStamp.setWord(levelName.getText());
+        }
         levelPoints.setText(getString(R.string.level_points,
                 Fmt.num(com.studamic.app.util.Rewards.intoLevel(points)),
                 Fmt.num(com.studamic.app.util.Rewards.POINTS_PER_LEVEL)));
@@ -313,6 +410,13 @@ public class HomeFragment extends Fragment {
             spans.add(new long[]{session.startMs, session.endMs});
         }
         dayLine.setDay(from, spans, System.currentTimeMillis());
+        // an empty timeline says nothing, so it steps out instead of drawing a bare rule
+        boolean hasTimeline = !spans.isEmpty();
+        dayLine.setVisibility(hasTimeline ? View.VISIBLE : View.GONE);
+        View caption = getView() == null ? null : getView().findViewById(R.id.day_line_caption);
+        if (caption != null) {
+            caption.setVisibility(hasTimeline ? View.VISIBLE : View.GONE);
+        }
 
         long goal = Goals.goalMs(requireContext());
         if (goal <= 0L) {
@@ -324,7 +428,8 @@ public class HomeFragment extends Fragment {
             goalText.setText(Goals.reached(requireContext())
                     ? getString(R.string.home_goal_done)
                     : getString(R.string.home_goal_line, Fmt.duration(goal),
-                            Math.round(Goals.progress(requireContext()) * 100f)));
+                            Fmt.ltr(Fmt.num(Math.round(
+                                    Goals.progress(requireContext()) * 100f)) + "%")));
             goalBar.setProgress(Math.round(Goals.progress(requireContext()) * 100f));
         }
 

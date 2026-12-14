@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
+    android:background="?attr/tok_surface"
     android:orientation="vertical">
 
     <FrameLayout
@@ -13,9 +13,20 @@
         android:layout_weight="1" />
 
     <View
+        android:id="@+id/streak_rule"
         android:layout_width="match_parent"
         android:layout_height="@dimen/hairline"
-        android:background="@color/divider" />
+        android:background="?attr/tok_rule_section" />
+
+    <com.studamic.app.ui.StreakFooter
+        android:id="@+id/streak_footer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/hairline"
+        android:background="?attr/tok_rule_row" />
     <com.studamic.app.ui.TabBar
         android:id="@+id/bottom_nav"
         android:layout_width="match_parent"

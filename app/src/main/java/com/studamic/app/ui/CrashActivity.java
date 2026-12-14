@@ -11,7 +11,7 @@ import com.studamic.app.MainActivity;
 import com.studamic.app.R;
 
 /** Shown instead of the launcher when something unexpected fails. */
-public class CrashActivity extends AppCompatActivity {
+public class CrashActivity extends com.studamic.app.ui.StudamicActivity {
 
     @Override
     protected void attachBaseContext(android.content.Context base) {

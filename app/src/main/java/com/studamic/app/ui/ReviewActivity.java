@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The review queue: one card at a time, three grades, SM-2 decides when it returns. */
-public class ReviewActivity extends AppCompatActivity {
+public class ReviewActivity extends com.studamic.app.ui.StudamicActivity {
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -38,6 +38,7 @@ public class ReviewActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_review);
+        findViewById(R.id.screen_back).setOnClickListener(v -> finish());
         subjectId = getIntent().getLongExtra("subject_id", -1L);
         counter = findViewById(R.id.review_counter);
         front = findViewById(R.id.review_front);
@@ -75,7 +76,9 @@ public class ReviewActivity extends AppCompatActivity {
         }
         revealed = false;
         Db.Card card = queue.get(index);
-        counter.setText(getString(R.string.review_counter, Fmt.num(index + 1), Fmt.num(queue.size())));
+        // one numeric run, held left to right so Arabic shows 1 / 3 and not 3 / 1
+        counter.setText("\u200E" + getString(R.string.review_counter,
+                Fmt.num(index + 1), Fmt.num(queue.size())) + "\u200E");
         front.setText(card.front);
         back.setText(card.back);
         back.setVisibility(View.GONE);

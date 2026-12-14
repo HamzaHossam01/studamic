@@ -30,7 +30,9 @@ import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.studamic.app.BuildConfig;
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 import com.studamic.app.cloud.Cloud;
+import com.studamic.app.cloud.Invites;
 import com.studamic.app.data.Db;
 import com.studamic.app.data.Prefs;
 
@@ -45,8 +47,18 @@ import java.util.List;
 public class GroupsFragment extends Fragment {
 
     private LinearLayout column;
+    /** The area under the three cards, where the open card puts its content. */
+    private LinearLayout content;
     private Prefs prefs;
     private String groupId = "";
+    /** True while the create/join forms are open on top of a group the person already has. */
+    private boolean adding;
+
+    /** Which of the three cards is open under the row. The groups card starts open. */
+    public static final int CARD_GROUPS = 1;
+    public static final int CARD_BOARDS = 2;
+    public static final int CARD_INVITES = 3;
+    private int open = CARD_GROUPS;
 
     private final ActivityResultLauncher<Intent> signIn = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -64,6 +76,7 @@ public class GroupsFragment extends Fragment {
                 }
                 task.addOnSuccessListener(x -> {
                     toast(getString(R.string.groups_signed_in, account.getEmail()));
+                    bindName();
                     build();
                 }).addOnFailureListener(e -> toast(getString(R.string.groups_signin_failed)));
             });
@@ -74,32 +87,25 @@ public class GroupsFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         LinearLayout root = new LinearLayout(requireContext());
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.bg));
+        root.setBackgroundColor(Tok.color(R.attr.tok_surface));
 
-        // Same brand row every other tab opens with: logo mark + wordmark.
+        // Same header every other tab opens with: the tab's own name in the script face.
         LinearLayout header = new LinearLayout(requireContext());
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(android.view.Gravity.CENTER_VERTICAL);
         header.setPadding(dp(16), dp(14), dp(16), dp(10));
 
-        android.widget.ImageView mark = new android.widget.ImageView(requireContext());
-        mark.setImageResource(R.drawable.logo_mark);
-        LinearLayout.LayoutParams markParams =
-                new LinearLayout.LayoutParams(dp(28), dp(28));
-        header.addView(mark, markParams);
-
         TextView title = new TextView(requireContext(), null, 0, R.style.Text_Wordmark);
         title.setText(getString(R.string.groups_title));
         LinearLayout.LayoutParams titleParams =
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        titleParams.setMarginStart(dp(10));
         header.addView(title, titleParams);
 
         root.addView(header, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         ScrollView scroll = new ScrollView(requireContext());
-        scroll.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.bg));
+        scroll.setBackgroundColor(Tok.color(R.attr.tok_surface));
         scroll.setClipToPadding(false);
         scroll.setFillViewport(true);
         column = new LinearLayout(requireContext());
@@ -126,6 +132,7 @@ public class GroupsFragment extends Fragment {
         }
         prefs = new Prefs(requireContext());
         column.removeAllViews();
+        content = column;
 
         if (!Cloud.signedIn()) {
             // A short screen: the explanation and the one action sit in the middle, not stuck
@@ -140,21 +147,685 @@ public class GroupsFragment extends Fragment {
         }
         column.setGravity(android.view.Gravity.TOP);
 
+        java.util.List<String[]> groups = prefs.groups();
         groupId = prefs.cloudGroup();
-        if (groupId.isEmpty()) {
+        if (groupId.isEmpty() && !groups.isEmpty()) {
+            groupId = groups.get(0)[0];
+            prefs.setCloudGroup(groupId);
+        }
+
+        // Three cards across the top, and the open one puts its content underneath, in place.
+        column.addView(cardsRow(groups), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        content = new LinearLayout(requireContext());
+        content.setOrientation(LinearLayout.VERTICAL);
+        column.addView(content, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        if (open == CARD_GROUPS) {
+            buildGroups(groups);
+        } else if (open == CARD_BOARDS) {
+            showBoards();
+        } else if (open == CARD_INVITES) {
+            showInvitesBoxes();
+        }
+    }
+
+    /** The open card's own content: his groups, then the actions and the group he picked. */
+    private void buildGroups(java.util.List<String[]> groups) {
+        if (!groups.isEmpty()) {
+            showGroupsList(groups);
+        }
+        showGroupActions();
+        if (adding) {
+            if (!groupId.isEmpty()) {
+                AppButton cancel = Ui.secondary(requireContext(), R.string.groups_cancel_add, 0);
+                cancel.setOnClickListener(v -> {
+                    adding = false;
+                    build();
+                });
+                content.addView(cancel, Ui.actionParams(requireContext()));
+            }
             showCreate();
             showJoin();
-        } else {
+        } else if (!groupId.isEmpty()) {
             showGroup();
         }
     }
 
+    // ------------------------------------------------------------- the three cards
+
+    /** The row itself: groups on the reading side, then the boards, then the invitations. */
+    private LinearLayout cardsRow(java.util.List<String[]> groups) {
+        return cardsRow(requireContext(), open, groups.size(), which -> {
+            open = which;
+            build();
+        });
+    }
+
+    /** The three cards, built apart from the screen so they can be looked at on their own. */
+    public static LinearLayout cardsRow(android.content.Context context, final int openCard,
+                                        int groupCount, final java.util.function.IntConsumer onPick) {
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        int density = Math.round(context.getResources().getDisplayMetrics().density);
+        row.setPadding(0, density * 6, 0, density * 2);
+
+        int gap = density * 8;
+        row.addView(card(context, openCard, CARD_GROUPS, context.getString(R.string.groups_card_groups),
+                context.getString(R.string.groups_card_groups_sub, Fmt.num(groupCount)),
+                onPick, gap, 0));
+        row.addView(card(context, openCard, CARD_BOARDS, context.getString(R.string.groups_card_boards),
+                context.getString(R.string.groups_card_boards_sub), onPick, gap, gap));
+        row.addView(card(context, openCard, CARD_INVITES, context.getString(R.string.groups_card_invites),
+                context.getString(R.string.groups_card_invites_sub), onPick, 0, gap));
+        return row;
+    }
+
+    private static LinearLayout card(android.content.Context context, int openCard, final int which,
+                                     String title, String sub,
+                                     final java.util.function.IntConsumer onPick,
+                                     int startGap, int endGap) {
+        int density = Math.round(context.getResources().getDisplayMetrics().density);
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundResource(openCard == which
+                ? R.drawable.bg_card_selected : R.drawable.bg_card);
+        int pad = density * 10;
+        box.setPadding(pad, pad, pad, pad);
+        box.setMinimumHeight(density * 64);
+
+        TextView name = new TextView(context);
+        name.setText(title);
+        name.setTextSize(13f);
+        name.setTypeface(Typeface.DEFAULT_BOLD);
+        name.setTextColor(Tok.color(R.attr.tok_ink_primary));
+        box.addView(name);
+
+        TextView line = new TextView(context);
+        line.setText(sub);
+        line.setTextSize(10f);
+        line.setTextColor(Tok.color(R.attr.tok_ink_label));
+        line.setPadding(0, density * 3, 0, 0);
+        box.addView(line);
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        params.setMarginStart(startGap);
+        params.setMarginEnd(endGap);
+        box.setLayoutParams(params);
+        box.setOnClickListener(v -> onPick.accept(openCard == which ? 0 : which));
+        return box;
+    }
+
+    // ------------------------------------------------------------- the boards card
+
+    /** The two app-wide boards: groups for the month, people for today. */
+    private void showBoards() {
+        LinearLayout groupBox = boxWithHeading(R.string.groups_board_groups_title);
+        final TextView groupNote = noteInto(groupBox, getString(R.string.groups_board_loading));
+        LinearLayout peopleBox = boxWithHeading(R.string.groups_board_people_title);
+        final TextView peopleNote = noteInto(peopleBox, getString(R.string.groups_board_loading));
+
+        // The period comes from the server's clock, never from the phone.
+        Cloud.serverNow().addOnSuccessListener(now -> {
+            if (getContext() == null) {
+                return;
+            }
+            java.util.Calendar calendar = java.util.Calendar.getInstance();
+            calendar.setTimeInMillis(now);
+            String monthKey = String.format(java.util.Locale.US, "%04d-%02d",
+                    calendar.get(java.util.Calendar.YEAR), calendar.get(java.util.Calendar.MONTH) + 1);
+            String dayKey = String.format(java.util.Locale.US, "%04d-%02d-%02d",
+                    calendar.get(java.util.Calendar.YEAR), calendar.get(java.util.Calendar.MONTH) + 1,
+                    calendar.get(java.util.Calendar.DAY_OF_MONTH));
+            fillGroupBoard(groupBox, groupNote, monthKey);
+            fillPeopleBoard(peopleBox, peopleNote, dayKey);
+        }).addOnFailureListener(e -> {
+            if (getContext() == null) {
+                return;
+            }
+            groupNote.setText(R.string.groups_board_failed);
+            peopleNote.setText(R.string.groups_board_failed);
+        });
+    }
+
+    private void fillGroupBoard(LinearLayout box, TextView note, String monthKey) {
+        Cloud.topGroups(monthKey, 10).addOnSuccessListener(top -> {
+            if (getContext() == null) {
+                return;
+            }
+            java.util.List<BoardRow> rows = new java.util.ArrayList<>();
+            int place = 1;
+            for (DocumentSnapshot doc : top.getDocuments()) {
+                BoardRow row = new BoardRow();
+                row.gid = doc.getId();
+                row.name = doc.getString("name");
+                Object minutes = doc.get("monthMinutes");
+                row.minutes = minutes instanceof Number ? ((Number) minutes).longValue() : 0L;
+                row.place = place++;
+                row.mine = row.gid.equals(groupId);
+                rows.add(row);
+            }
+            note.setVisibility(View.GONE);
+            box.addView(boardRows(requireContext(), rows, groupId));
+            if (groupId == null || groupId.isEmpty()) {
+                return;
+            }
+            for (BoardRow row : rows) {
+                if (row.mine) {
+                    return;
+                }
+            }
+            // His group is outside the top ten: it still gets its own line with its real place.
+            Cloud.boardRow(groupId).addOnSuccessListener(mine -> {
+                if (getContext() == null || !mine.exists()
+                        || !monthKey.equals(mine.getString("monthKey"))) {
+                    return;
+                }
+                Object minutes = mine.get("monthMinutes");
+                final long total = minutes instanceof Number ? ((Number) minutes).longValue() : 0L;
+                final String name = mine.getString("name");
+                Cloud.groupsAbove(monthKey, total).addOnSuccessListener(above -> {
+                    if (getContext() == null) {
+                        return;
+                    }
+                    BoardRow row = new BoardRow();
+                    row.gid = groupId;
+                    row.name = name;
+                    row.minutes = total;
+                    row.place = above.size() + 1;
+                    row.mine = true;
+                    box.addView(noteInto(box, getString(R.string.groups_board_yours)));
+                    java.util.List<BoardRow> one = new java.util.ArrayList<>();
+                    one.add(row);
+                    box.addView(boardRows(requireContext(), one, groupId));
+                });
+            });
+        }).addOnFailureListener(e -> {
+            if (getContext() != null) {
+                note.setText(failureText(e));
+            }
+        });
+    }
+
+    private void fillPeopleBoard(LinearLayout box, TextView note, String dayKey) {
+        Cloud.topPeople(dayKey, 10).addOnSuccessListener(top -> {
+            if (getContext() == null) {
+                return;
+            }
+            java.util.List<BoardRow> rows = new java.util.ArrayList<>();
+            int place = 1;
+            for (DocumentSnapshot doc : top.getDocuments()) {
+                BoardRow row = new BoardRow();
+                row.gid = doc.getId();
+                row.name = doc.getString("name");
+                Object minutes = doc.get("dayMinutes");
+                row.minutes = minutes instanceof Number ? ((Number) minutes).longValue() : 0L;
+                row.place = place++;
+                row.mine = row.gid.equals(Cloud.uid());
+                row.tagRes = R.string.board_you;
+                rows.add(row);
+            }
+            note.setVisibility(View.GONE);
+            box.addView(boardRows(requireContext(), rows, Cloud.uid()));
+            for (BoardRow row : rows) {
+                if (row.mine) {
+                    return;
+                }
+            }
+            Cloud.peopleRow(Cloud.uid()).addOnSuccessListener(mine -> {
+                if (getContext() == null || !mine.exists()
+                        || !dayKey.equals(mine.getString("dayKey"))) {
+                    return;
+                }
+                Object minutes = mine.get("dayMinutes");
+                final long total = minutes instanceof Number ? ((Number) minutes).longValue() : 0L;
+                final String name = mine.getString("name");
+                Cloud.peopleAbove(dayKey, total).addOnSuccessListener(above -> {
+                    if (getContext() == null) {
+                        return;
+                    }
+                    BoardRow row = new BoardRow();
+                    row.gid = Cloud.uid();
+                    row.name = name;
+                    row.minutes = total;
+                    row.place = above.size() + 1;
+                    row.mine = true;
+                    row.tagRes = R.string.board_you;
+                    box.addView(noteInto(box, getString(R.string.groups_board_you)));
+                    java.util.List<BoardRow> one = new java.util.ArrayList<>();
+                    one.add(row);
+                    box.addView(boardRows(requireContext(), one, Cloud.uid()));
+                });
+            });
+        }).addOnFailureListener(e -> {
+            if (getContext() != null) {
+                note.setText(failureText(e));
+            }
+        });
+    }
+
+    // ---------------------------------------------------------- the invitations card
+
+    /** Everything he sent and everything he received, in two boxes. */
+    private void showInvitesBoxes() {
+        LinearLayout sentBox = boxWithHeading(R.string.invites_sent_title);
+        final TextView sentNote = noteInto(sentBox, getString(R.string.invites_loading));
+        LinearLayout gotBox = boxWithHeading(R.string.invites_got_title);
+        final TextView gotNote = noteInto(gotBox, getString(R.string.invites_loading));
+
+        Invites.sent().addOnSuccessListener(snapshot -> {
+            if (getContext() == null) {
+                return;
+            }
+            sentNote.setVisibility(View.GONE);
+            java.util.List<DocumentSnapshot> rows = new java.util.ArrayList<>(snapshot.getDocuments());
+            java.util.Collections.sort(rows, (a, b) -> {
+                Long left = a.getLong("createdAt");
+                Long right = b.getLong("createdAt");
+                return Long.compare(right == null ? 0L : right, left == null ? 0L : left);
+            });
+            if (rows.isEmpty()) {
+                noteInto(sentBox, getString(R.string.invites_sent_empty));
+                return;
+            }
+            for (DocumentSnapshot invite : rows) {
+                sentBox.addView(sentInviteRow(invite));
+            }
+        }).addOnFailureListener(e -> {
+            if (getContext() != null) {
+                sentNote.setText(failureText(e));
+            }
+        });
+
+        Invites.received().addOnSuccessListener(snapshot -> {
+            if (getContext() == null) {
+                return;
+            }
+            gotNote.setVisibility(View.GONE);
+            java.util.List<DocumentSnapshot> rows = new java.util.ArrayList<>(snapshot.getDocuments());
+            java.util.Collections.sort(rows, (a, b) -> {
+                Long left = a.getLong("createdAt");
+                Long right = b.getLong("createdAt");
+                return Long.compare(right == null ? 0L : right, left == null ? 0L : left);
+            });
+            if (rows.isEmpty()) {
+                noteInto(gotBox, getString(R.string.invites_got_empty));
+                return;
+            }
+            for (DocumentSnapshot invite : rows) {
+                gotBox.addView("pending".equals(invite.getString("status"))
+                        ? inviteRow(invite) : answeredInviteRow(invite));
+            }
+        }).addOnFailureListener(e -> {
+            if (getContext() != null) {
+                gotNote.setText(failureText(e));
+            }
+        });
+    }
+
+    /** One invitation waiting for an answer: who sent it, for which group, and two buttons. */
+    private View inviteRow(DocumentSnapshot invite) {
+        LinearLayout box = new LinearLayout(requireContext());
+        box.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(6);
+        box.setLayoutParams(params);
+
+        TextView text = new TextView(requireContext());
+        String from = invite.getString("fromName");
+        String group = invite.getString("groupName");
+        text.setText(getString(R.string.invite_from, from == null ? "" : from,
+                group == null || group.isEmpty() ? getString(R.string.groups_untitled) : group));
+        text.setTextSize(13f);
+        text.setTextColor(Tok.color(R.attr.tok_ink_primary));
+        box.addView(text);
+
+        LinearLayout actions = new LinearLayout(requireContext());
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setGravity(android.view.Gravity.START);
+        actions.setPadding(0, dp(6), 0, 0);
+        AppButton accept = Ui.primary(requireContext(), R.string.invite_accept, 0);
+        AppButton decline = Ui.secondary(requireContext(), R.string.invite_decline, 0);
+        accept.setOnClickListener(v -> Invites.accept(requireContext(), invite)
+                .addOnSuccessListener(x -> build())
+                .addOnFailureListener(e -> toast(getString(inviteText(e)))));
+        decline.setOnClickListener(v -> Invites.decline(invite)
+                .addOnSuccessListener(x -> build())
+                .addOnFailureListener(e -> toast(getString(inviteText(e)))));
+        LinearLayout.LayoutParams acceptParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams declineParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        declineParams.setMarginStart(dp(10));
+        actions.addView(accept, acceptParams);
+        actions.addView(decline, declineParams);
+        box.addView(actions);
+        return box;
+    }
+
+    /** One invitation he sent: the group and where it stands. */
+    private View sentInviteRow(DocumentSnapshot invite) {
+        TextView view = new TextView(requireContext());
+        String group = invite.getString("groupName");
+        view.setText(getString(R.string.invites_sent_row,
+                group == null || group.isEmpty() ? getString(R.string.groups_untitled) : group,
+                statusWord(invite.getString("status"))));
+        view.setTextSize(13f);
+        view.setTextColor(Tok.color(R.attr.tok_ink_primary));
+        view.setPadding(0, dp(6), 0, dp(6));
+        return view;
+    }
+
+    /** One invitation he already answered: what he did, with no buttons left. */
+    private View answeredInviteRow(DocumentSnapshot invite) {
+        TextView view = new TextView(requireContext());
+        String group = invite.getString("groupName");
+        view.setText(getString(R.string.invites_got_row,
+                invite.getString("fromName") == null ? "" : invite.getString("fromName"),
+                group == null || group.isEmpty() ? getString(R.string.groups_untitled) : group,
+                statusWord(invite.getString("status"))));
+        view.setTextSize(13f);
+        view.setTextColor(Tok.color(R.attr.tok_ink_label));
+        view.setPadding(0, dp(6), 0, dp(6));
+        return view;
+    }
+
+    /**
+     * What to tell him when a read fails. A refusal from the server is not the same as no
+     * connection, and saying the wrong one sends him chasing the wrong problem.
+     */
+    private int failureText(Throwable error) {
+        if (error instanceof com.google.firebase.firestore.FirebaseFirestoreException) {
+            com.google.firebase.firestore.FirebaseFirestoreException failure =
+                    (com.google.firebase.firestore.FirebaseFirestoreException) error;
+            if (failure.getCode()
+                    == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                return R.string.groups_no_access;
+            }
+            if (failure.getCode()
+                    == com.google.firebase.firestore.FirebaseFirestoreException.Code.FAILED_PRECONDITION) {
+                return R.string.groups_needs_index;
+            }
+        }
+        if (!com.studamic.app.cloud.Cloud.signedIn()) {
+            return R.string.groups_needs_signin;
+        }
+        return R.string.groups_offline;
+    }
+
+    /**
+     * What to tell him when an invitation cannot be answered or sent. The reason comes from the
+     * write itself, so a refusal, a lost connection and a group that is full each say their own
+     * thing instead of all sounding like a network problem.
+     */
+    private int inviteText(Throwable error) {
+        String why = com.studamic.app.cloud.Invites.reason(error);
+        if (error instanceof IllegalStateException && error.getMessage() != null) {
+            why = error.getMessage();
+        }
+        if ("full".equals(why)) {
+            return R.string.invite_full;
+        }
+        if ("gone".equals(why)) {
+            return R.string.invite_gone;
+        }
+        if ("refused".equals(why)) {
+            return R.string.invite_refused;
+        }
+        if ("offline".equals(why)) {
+            return R.string.groups_offline;
+        }
+        if ("signed-out".equals(why)) {
+            return R.string.groups_needs_signin;
+        }
+        return R.string.invite_failed;
+    }
+
+    private String statusWord(String status) {
+        int text = "accepted".equals(status) ? R.string.invite_status_accepted
+                : "declined".equals(status) ? R.string.invite_status_declined
+                : R.string.invite_status_pending;
+        return getString(text);
+    }
+
+    /** A box under the cards: its heading, then its content. */
+    private LinearLayout boxWithHeading(int titleRes) {
+        LinearLayout box = box(requireContext(), getString(titleRes));
+        content.addView(box);
+        return box;
+    }
+
+    /** One box, built apart from the screen so it can be looked at on its own. */
+    public static LinearLayout box(android.content.Context context, String title) {
+        int density = Math.round(context.getResources().getDisplayMetrics().density);
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundResource(R.drawable.bg_card);
+        int pad = density * 14;
+        box.setPadding(pad, pad, pad, pad);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = density * 10;
+        box.setLayoutParams(params);
+        headingInto(box, context, title);
+        return box;
+    }
+
+    private TextView noteInto(LinearLayout box, String text) {
+        return note(requireContext(), box, text);
+    }
+
+    public static TextView note(android.content.Context context, LinearLayout box, String text) {
+        int density = Math.round(context.getResources().getDisplayMetrics().density);
+        TextView view = new TextView(context);
+        view.setText(text);
+        view.setTextSize(13f);
+        view.setTextColor(Tok.color(R.attr.tok_ink_label));
+        view.setPadding(0, density * 4, 0, density * 4);
+        box.addView(view);
+        return view;
+    }
+
+    /** Every group this person is in, one card each: name, role, members and his hours. */
+    private void showGroupsList(java.util.List<String[]> groups) {
+        LinearLayout holder = new LinearLayout(requireContext());
+        holder.setOrientation(LinearLayout.VERTICAL);
+        content.addView(holder);
+        headingInto(holder, requireContext(), getString(R.string.groups_your_groups));
+        for (String[] group : groups) {
+            holder.addView(groupCard(group[0], group[1]));
+        }
+    }
+
+    /** One group in the list. Tapping it makes it the group the ranking below is about. */
+    private View groupCard(final String gid, String fallbackName) {
+        final boolean selected = gid.equals(groupId);
+        final LinearLayout card = groupCardView(requireContext(),
+                fallbackName == null || fallbackName.isEmpty()
+                        ? getString(R.string.groups_untitled) : fallbackName,
+                getString(R.string.groups_loading), selected);
+        final TextView name = (TextView) card.getChildAt(0);
+        final TextView meta = (TextView) card.getChildAt(1);
+        card.setOnClickListener(v -> {
+            prefs.setCloudGroup(gid);
+            adding = false;
+            build();
+        });
+
+        Cloud.group(gid).addOnSuccessListener(doc -> {
+            if (getContext() == null) {
+                return;
+            }
+            String real = doc.getString("name");
+            if (real != null && !real.equals(prefs.nameOf(gid))) {
+                prefs.rememberGroup(gid, real);
+            }
+            int members = doc.contains("memberCount")
+                    ? ((Number) doc.get("memberCount")).intValue() : 0;
+            boolean owner = Cloud.uid().equals(doc.getString("ownerUid"));
+            name.setText(real == null || real.isEmpty() ? getString(R.string.groups_untitled) : real);
+            Cloud.myMembership(gid).addOnSuccessListener(mine -> {
+                if (getContext() == null) {
+                    return;
+                }
+                long minutes = mine != null && mine.contains("monthMinutes")
+                        ? ((Number) mine.get("monthMinutes")).longValue() : 0L;
+                meta.setText(getString(R.string.groups_card_meta,
+                        getString(owner ? R.string.groups_owner_badge : R.string.groups_role_member),
+                        Fmt.num(members), Fmt.durationWords((int) minutes)));
+            }).addOnFailureListener(e -> {
+                if (getContext() != null) {
+                    meta.setText(getString(R.string.groups_card_meta,
+                            getString(owner ? R.string.groups_owner_badge : R.string.groups_role_member),
+                            Fmt.num(members), Fmt.durationWords(0)));
+                }
+            });
+        }).addOnFailureListener(e -> {
+            if (getContext() != null) {
+                meta.setText(R.string.groups_offline);
+            }
+        });
+        return card;
+    }
+
+    /**
+     * The card itself: the group's name, then its role, how many members it has and his hours in
+     * it this month. Shared with the screenshots so what is checked is what ships.
+     */
+    public static LinearLayout groupCardView(android.content.Context context, CharSequence title,
+                                             CharSequence meta, boolean selected) {
+        float density = context.getResources().getDisplayMetrics().density;
+        LinearLayout card = new LinearLayout(context);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_card);
+        int pad = Math.round(14 * density);
+        card.setPadding(pad, pad, pad, pad);
+        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cardParams.topMargin = Math.round(8 * density);
+        card.setLayoutParams(cardParams);
+
+        TextView name = new TextView(context);
+        name.setTextSize(15f);
+        name.setTypeface(Typeface.DEFAULT_BOLD);
+        name.setTextColor(Tok.color(R.attr.tok_ink_primary));
+        name.setText(title);
+        card.addView(name);
+
+        TextView line = new TextView(context);
+        line.setTextSize(12f);
+        line.setTextColor(Tok.color(R.attr.tok_ink_label));
+        line.setPadding(0, Math.round(4 * density), 0, 0);
+        line.setText(meta);
+        card.addView(line);
+
+        if (selected) {
+            TextView mark = new TextView(context);
+            mark.setText(R.string.groups_selected);
+            mark.setTextSize(11f);
+            mark.setTextColor(Tok.color(R.attr.tok_signal_ink));
+            mark.setPadding(0, Math.round(4 * density), 0, 0);
+            card.addView(mark);
+        }
+        return card;
+    }
+
+    /** «مجموعة جديدة» و«انضم بكود» جنب بعض، تحت قائمة المجموعات. */
+    private void showGroupActions() {
+        content.addView(groupsActionsRow(requireContext(), () -> {
+            adding = true;
+            build();
+        }, () -> {
+            adding = true;
+            build();
+        }), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    /** The two actions under the list, side by side and the same width. Shared with the screenshots. */
+    public static LinearLayout groupsActionsRow(android.content.Context context,
+                                                final Runnable onAdd, final Runnable onJoin) {
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER);
+        int gap = Ui.dp(context, 10);
+        row.setPadding(0, Ui.dp(context, 14), 0, 0);
+        AppButton add = Ui.secondary(context, R.string.groups_add, R.drawable.ic_plus);
+        AppButton join = Ui.secondary(context, R.string.groups_join, R.drawable.ic_key);
+        add.setOnClickListener(v -> onAdd.run());
+        join.setOnClickListener(v -> onJoin.run());
+        LinearLayout.LayoutParams addParams = new LinearLayout.LayoutParams(
+                0, Ui.dp(context, 48), 1f);
+        addParams.setMarginEnd(gap);
+        row.addView(add, addParams);
+        row.addView(join, new LinearLayout.LayoutParams(0, Ui.dp(context, 48), 1f));
+        return row;
+    }
+
+    /** The groups this person is in, as chips: tap one to switch, tap the last one to add. */
+    private View switcher(java.util.List<String[]> groups) {
+        return switcherView(requireContext(), prefs, groupId, picked -> {
+            adding = false;
+            prefs.setCloudGroup(picked);
+            build();
+        }, () -> {
+            adding = true;
+            build();
+        });
+    }
+
+    /** Built outside the fragment too, so the switcher can be looked at on its own. */
+    public static View switcherView(android.content.Context context, Prefs prefs, String selectedId,
+                                    java.util.function.Consumer<String> onPick, Runnable onAdd) {
+        android.widget.HorizontalScrollView scroll =
+                new android.widget.HorizontalScrollView(context);
+        scroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        int pad = Ui.dp(context, 16);
+        row.setPadding(pad, Ui.dp(context, 6), pad, Ui.dp(context, 2));
+        for (String[] group : prefs.groups()) {
+            boolean on = group[0].equals(selectedId);
+            String label = group[1] == null || group[1].isEmpty()
+                    ? context.getString(R.string.groups_untitled) : group[1];
+            TextView chip = chipView(context, label, on);
+            chip.setOnClickListener(v -> onPick.accept(group[0]));
+            row.addView(chip);
+        }
+        TextView add = chipView(context, context.getString(R.string.groups_add), false);
+        add.setOnClickListener(v -> onAdd.run());
+        row.addView(add);
+        scroll.addView(row);
+        return scroll;
+    }
+
+    private static TextView chipView(android.content.Context context, String label, boolean selected) {
+        TextView chip = new TextView(context);
+        chip.setText(label);
+        chip.setTextSize(13f);
+        chip.setTextColor(Tok.color(context,
+                selected ? R.attr.tok_signal_on_dark : R.attr.tok_ink_primary));
+        chip.setBackgroundResource(selected ? R.drawable.bg_chip_on : R.drawable.bg_chip);
+        int hp = Ui.dp(context, 14);
+        int vp = Ui.dp(context, 8);
+        chip.setPadding(hp, vp, hp, vp);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(Ui.dp(context, 8));
+        chip.setLayoutParams(lp);
+        return chip;
+    }
+
+
     private void showCreate() {
-        column.addView(createForm(requireContext(), prefs, this::build));
+        content.addView(createForm(requireContext(), prefs, this::build));
     }
 
     private void showJoin() {
-        column.addView(joinForm(requireContext(), prefs, this::build));
+        content.addView(joinForm(requireContext(), prefs, this::build));
     }
 
     /** The create-group form: labelled fields, one filled button. Shared with the screenshots. */
@@ -175,7 +846,7 @@ public class GroupsFragment extends Fragment {
         goal.setText(Fmt.hourMinute(DEFAULT_WEEKLY_MINUTES));
         final TextView goalWords = new TextView(context);
         goalWords.setTextSize(13f);
-        goalWords.setTextColor(ContextCompat.getColor(context, R.color.accent_soft));
+        goalWords.setTextColor(Tok.color(R.attr.tok_signal_ink));
         goalWords.setPadding(Ui.dp(context, 4), Ui.dp(context, 6), Ui.dp(context, 4), 0);
         goalWords.setText(Fmt.durationWords(DEFAULT_WEEKLY_MINUTES));
         goal.addTextChangedListener(new TextWatcher() {
@@ -199,7 +870,7 @@ public class GroupsFragment extends Fragment {
         publicRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
         final android.widget.CheckBox isPublic = new android.widget.CheckBox(context);
         isPublic.setText(R.string.groups_public);
-        isPublic.setTextColor(ContextCompat.getColor(context, R.color.text_primary));
+        isPublic.setTextColor(Tok.color(R.attr.tok_ink_primary));
         publicRow.addView(isPublic, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         form.addView(goalWords, new LinearLayout.LayoutParams(
@@ -354,13 +1025,13 @@ public class GroupsFragment extends Fragment {
         }
     }
 
-    private static void headingInto(LinearLayout parent, android.content.Context context,
+    public static void headingInto(LinearLayout parent, android.content.Context context,
                                     String text) {
         TextView view = new TextView(context);
         view.setText(text);
         view.setTextSize(18f);
         view.setTypeface(Typeface.DEFAULT_BOLD);
-        view.setTextColor(ContextCompat.getColor(context, R.color.text_primary));
+        view.setTextColor(Tok.color(R.attr.tok_ink_primary));
         view.setPadding(0, Ui.dp(context, 12), 0, Ui.dp(context, 6));
         parent.addView(view);
     }
@@ -371,7 +1042,7 @@ public class GroupsFragment extends Fragment {
         TextView caption = new TextView(context);
         caption.setText(label);
         caption.setTextSize(13f);
-        caption.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
+        caption.setTextColor(Tok.color(R.attr.tok_ink_label));
         caption.setPadding(Ui.dp(context, 4), Ui.dp(context, 12), Ui.dp(context, 4),
                 Ui.dp(context, 4));
         parent.addView(caption);
@@ -380,8 +1051,8 @@ public class GroupsFragment extends Fragment {
         edit.setBackgroundResource(R.drawable.bg_input);
         edit.setPadding(Ui.dp(context, 14), Ui.dp(context, 12), Ui.dp(context, 14),
                 Ui.dp(context, 12));
-        edit.setTextColor(ContextCompat.getColor(context, R.color.text_primary));
-        edit.setHintTextColor(ContextCompat.getColor(context, R.color.text_secondary));
+        edit.setTextColor(Tok.color(R.attr.tok_ink_primary));
+        edit.setHintTextColor(Tok.color(R.attr.tok_ink_label));
         edit.setSingleLine(true);
         edit.setTextSize(15f);
         // set last: a single-line field can drop a hint that was set before it
@@ -403,22 +1074,37 @@ public class GroupsFragment extends Fragment {
             if (getContext() == null || column == null) {
                 return;
             }
-            column.removeAllViews();
             heading(getString(R.string.groups_title));
             String name = doc.getString("name");
+            if (name != null && !name.equals(prefs.nameOf(groupId))) {
+                // first time this group is opened: keep its name for the switcher
+                prefs.rememberGroup(groupId, name);
+                build();
+                return;
+            }
             String code = doc.getString("inviteCode");
             body(name == null ? groupId : name);
             if (code != null) {
                 body(getString(R.string.groups_code_is, code));
             }
+            AppButton invite = Ui.primary(requireContext(), R.string.invite_open, R.drawable.ic_plus);
+            invite.setOnClickListener(v -> askInvite(name == null ? "" : name));
+            content.addView(invite, Ui.actionParams(requireContext()));
+            final boolean owner = Cloud.uid().equals(doc.getString("ownerUid"));
             AppButton leave = Ui.secondary(requireContext(), R.string.groups_leave, 0);
             leave.setOnClickListener(v -> {
-                Cloud.leaveGroup(groupId);
-                prefs.setCloudGroup("");
-                groupId = "";
-                build();
+                if (owner) {
+                    new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.groups_leave_owner_title)
+                            .setMessage(R.string.groups_leave_owner_body)
+                            .setPositiveButton(R.string.groups_leave_owner_ok, (d, w) -> leaveNow())
+                            .setNegativeButton(R.string.cancel, null)
+                            .show();
+                    return;
+                }
+                leaveNow();
             });
-            column.addView(leave, Ui.actionParams(requireContext()));
+            content.addView(leave, Ui.actionParams(requireContext()));
             showRanking(doc);
         }).addOnFailureListener(e -> {
             if (getContext() == null || column == null) {
@@ -432,7 +1118,7 @@ public class GroupsFragment extends Fragment {
                 groupId = "";
                 build();
             });
-            column.addView(back, Ui.actionParams(requireContext()));
+            content.addView(back, Ui.actionParams(requireContext()));
         });
     }
 
@@ -442,7 +1128,7 @@ public class GroupsFragment extends Fragment {
         heading(getString(R.string.groups_ranking));
         final LinearLayout rows = new LinearLayout(requireContext());
         rows.setOrientation(LinearLayout.VERTICAL);
-        column.addView(rows);
+        content.addView(rows);
         Cloud.membersQuery(groupId).get().addOnSuccessListener(snapshot -> {
             if (getContext() == null) {
                 return;
@@ -457,10 +1143,198 @@ public class GroupsFragment extends Fragment {
             String ownerUid = group.getString("ownerUid");
             for (Cloud.RankRow row : rank) {
                 row.isOwner = ownerUid != null && ownerUid.equals(row.uid);
-                rows.addView(rankRow(requireContext(), row, place, isDeveloper(row)));
+                LinearLayout line = rankRow(requireContext(), row, place, isDeveloper(row));
+                // Tapping a member opens their profile, which is where the invite lives.
+                line.setBackgroundResource(android.R.drawable.list_selector_background);
+                line.setOnClickListener(v -> openMember(row));
+                rows.addView(line);
                 place++;
             }
         }).addOnFailureListener(e -> body(getString(R.string.groups_offline)));
+    }
+
+    /** One member's profile, and the invite that sits on it. */
+    private void openMember(final Cloud.RankRow row) {
+        if (getActivity() == null) {
+            return;
+        }
+        final com.studamic.app.ui.MemberSheet.Member member =
+                com.studamic.app.ui.MemberSheet.fromRow(row);
+        com.studamic.app.ui.MemberSheet.show(getActivity(), member, v ->
+                com.studamic.app.cloud.Nudges.send(requireContext(), row.uid, member.name)
+                        .addOnSuccessListener(done -> toast(getString(R.string.call_sent)))
+                        .addOnFailureListener(e -> {
+                            String reason = e.getMessage() == null ? "" : e.getMessage();
+                            toast("muted".equals(reason) ? getString(R.string.call_muted)
+                                    : "daily-limit".equals(reason) ? getString(R.string.call_limit)
+                                    : "self".equals(reason) ? getString(R.string.call_muted)
+                                    : getString(R.string.call_failed));
+                        }));
+    }
+
+    /** The name the person already had gets pinned to the account the moment they sign in. */
+    private void bindName() {
+        if (prefs == null || !prefs.boundName().isEmpty()) {
+            return;
+        }
+        String name = prefs.profileName();
+        if (name == null || name.trim().isEmpty()) {
+            return;
+        }
+        com.studamic.app.cloud.Names.claim(name)
+                .addOnSuccessListener(bound -> prefs.setBoundName(bound));
+    }
+
+    /** Invitations waiting for this account: accepting is the only thing that adds a member. */
+    private void askInvite(final String groupName) {
+        String mine = prefs.profileName();
+        if (mine == null || mine.trim().isEmpty() || prefs.boundName().isEmpty()) {
+            Toast.makeText(requireContext(), R.string.invite_need_name, Toast.LENGTH_LONG).show();
+            ProfileSheet.show(requireActivity());
+            return;
+        }
+        inviteDialog(requireContext(), groupId, groupName, this::build).show();
+    }
+
+    /** The invitation dialog, built apart from the screen so it can be looked at on its own. */
+    public static androidx.appcompat.app.AlertDialog inviteDialog(
+            final android.content.Context context, final String groupId,
+            final String groupName, final Runnable onSent) {
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Ui.dp(context, 20);
+        box.setPadding(pad, pad, pad, Ui.dp(context, 14));
+        EditText input = fieldInto(box, context, context.getString(R.string.invite_name_label),
+                context.getString(R.string.invite_name_hint));
+        input.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        final TextView status = new TextView(context);
+        status.setTextSize(13f);
+        status.setPadding(Ui.dp(context, 4), Ui.dp(context, 8), Ui.dp(context, 4), 0);
+        status.setTextColor(Tok.color(R.attr.tok_ink_label));
+        box.addView(status);
+
+        LinearLayout actions = new LinearLayout(context);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setGravity(android.view.Gravity.START);
+        actions.setPadding(0, Ui.dp(context, 16), 0, 0);
+        final AppButton send = Ui.primary(context, R.string.invite_send, 0);
+        AppButton cancel = Ui.secondary(context, R.string.cancel, 0);
+        LinearLayout.LayoutParams sendParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams cancelParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cancelParams.setMarginStart(Ui.dp(context, 10));
+        actions.addView(send, sendParams);
+        actions.addView(cancel, cancelParams);
+        box.addView(actions);
+
+        final androidx.appcompat.app.AlertDialog dialog =
+                new androidx.appcompat.app.AlertDialog.Builder(context)
+                        .setTitle(R.string.invite_open).setView(box).create();
+        send.setOnClickListener(v -> {
+            final String typed = com.studamic.app.cloud.Names.normalize(
+                    input.getText().toString());
+            if (!com.studamic.app.cloud.Names.valid(typed)) {
+                status.setText(R.string.invite_name_invalid);
+                return;
+            }
+            send.setEnabled(false);
+            Invites.send(context, groupId, groupName, typed)
+                    .addOnSuccessListener(x -> {
+                        Toast.makeText(context, R.string.invite_sent, Toast.LENGTH_SHORT).show();
+                        dialog.dismiss();
+                    })
+                    .addOnFailureListener(e -> {
+                        send.setEnabled(true);
+                        String reason = e.getMessage() == null ? "" : e.getMessage();
+                        int text = "no-user".equals(reason) ? R.string.invite_no_user
+                                : "self".equals(reason) ? R.string.invite_self
+                                : "already-member".equals(reason) ? R.string.invite_already_member
+                                : "already-invited".equals(reason) ? R.string.invite_already_invited
+                                : "refused".equals(com.studamic.app.cloud.Invites.reason(e))
+                                ? R.string.invite_refused
+                                : "offline".equals(com.studamic.app.cloud.Invites.reason(e))
+                                ? R.string.groups_offline
+                                : "invalid".equals(reason) ? R.string.invite_name_invalid
+                                : R.string.invite_failed;
+                        status.setText(text);
+                    });
+        });
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        return dialog;
+    }
+
+
+    // ------------------------------------------------------- the app-wide board
+
+    /** One line of the app-wide ranking: place, group name and the group's hours this month. */
+    public static class BoardRow {
+        public String gid;
+        public String name;
+        public long minutes;
+        public int place;
+        public boolean mine;
+        /** What the tag on his own row says: a group word on the group board, «أنت» on people. */
+        public int tagRes;
+    }
+
+    /** The ranking lines, built apart from the screen so they can be looked at on their own. */
+    public static LinearLayout boardRows(android.content.Context context,
+                                         java.util.List<BoardRow> rows, String myGroupId) {
+        LinearLayout list = new LinearLayout(context);
+        list.setOrientation(LinearLayout.VERTICAL);
+        if (rows.isEmpty()) {
+            TextView empty = new TextView(context);
+            empty.setText(R.string.groups_board_empty);
+            empty.setTextSize(13f);
+            empty.setTextColor(Tok.color(R.attr.tok_ink_label));
+            list.addView(empty);
+            return list;
+        }
+        for (BoardRow row : rows) {
+            list.addView(boardRowView(context, row));
+        }
+        return list;
+    }
+
+    private static LinearLayout boardRowView(android.content.Context context, BoardRow row) {
+        LinearLayout line = new LinearLayout(context);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        line.setPadding(0, Ui.dp(context, 7), 0, Ui.dp(context, 7));
+
+        TextView text = new TextView(context);
+        String name = row.name == null || row.name.trim().isEmpty()
+                ? context.getString(R.string.groups_untitled) : row.name;
+        String label = context.getString(R.string.groups_board_row,
+                Fmt.num(row.place), name, Fmt.durationWords((int) row.minutes));
+        text.setText(label);
+        text.setTextSize(14f);
+        text.setTextColor(Tok.color(context,
+                row.mine ? R.attr.tok_signal_ink : R.attr.tok_ink_primary));
+        line.addView(text, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (row.mine) {
+            TextView tag = new TextView(context);
+            tag.setText(row.tagRes != 0 ? row.tagRes : R.string.groups_board_mine);
+            tag.setTextSize(11f);
+            tag.setTextColor(Tok.color(R.attr.tok_signal_ink));
+            LinearLayout.LayoutParams tagParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tagParams.setMarginStart(Ui.dp(context, 8));
+            line.addView(tag, tagParams);
+        }
+        return line;
+    }
+
+    /** Leaving one group never touches the others: only this id is forgotten. */
+    private void leaveNow() {
+        Cloud.leaveGroup(groupId);
+        prefs.forgetGroup(groupId);
+        groupId = prefs.cloudGroup();
+        adding = false;
+        build();
     }
 
     // ------------------------------------------------------------- helpers
@@ -491,9 +1365,9 @@ public class GroupsFragment extends Fragment {
         view.setText(text);
         view.setTextSize(18f);
         view.setTypeface(Typeface.DEFAULT_BOLD);
-        view.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
+        view.setTextColor(Tok.color(R.attr.tok_ink_primary));
         view.setPadding(0, dp(12), 0, dp(6));
-        column.addView(view);
+        content.addView(view);
     }
 
     private TextView body(String text) {
@@ -501,24 +1375,29 @@ public class GroupsFragment extends Fragment {
         view.setText(text);
         view.setTextSize(14f);
         view.setLineSpacing(dp(4), 1f);
-        view.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
+        view.setTextColor(Tok.color(R.attr.tok_ink_label));
         view.setPadding(0, dp(4), 0, dp(4));
-        column.addView(view);
+        content.addView(view);
         return view;
     }
 
-    /** A real app button: brand fill, rounded, the Google mark on the start side, text centred. */
+    /** A hairline button with the Google mark on the reading-start side, like every other control. */
     private Button googleButton(String label) {
         com.google.android.material.button.MaterialButton button =
                 new com.google.android.material.button.MaterialButton(requireContext(), null,
-                        R.style.Button_Studamic_Primary);
+                        R.style.Button_Studamic_Secondary);
         button.setText(label);
         button.setAllCaps(false);
         button.setGravity(android.view.Gravity.CENTER);
         button.setInsetTop(0);
         button.setInsetBottom(0);
-        // The mark sits on the left, exactly as asked, whatever the layout direction.
-        button.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_google, 0, 0, 0);
+        // Material paints its own filled background unless it is told not to.
+        button.setBackground(androidx.core.content.ContextCompat
+                .getDrawable(requireContext(), R.drawable.bg_button_secondary));
+        button.setBackgroundTintList(null);
+        button.setTextColor(Tok.color(R.attr.tok_ink_primary));
+        // the mark sits at the reading start, so it swaps sides with the language
+        button.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_google, 0, 0, 0);
         button.setCompoundDrawablePadding(dp(10));
         button.setPadding(dp(26), 0, dp(26), 0);
         button.setMinimumWidth(0);
@@ -528,16 +1407,12 @@ public class GroupsFragment extends Fragment {
 
     /** True for the developer account, taken from the build config, never from the display name. */
     private boolean isDeveloper(Cloud.RankRow row) {
-        String developer = BuildConfig.DEV_EMAIL == null ? "" : BuildConfig.DEV_EMAIL.trim();
-        if (developer.isEmpty()) {
-            return false;
-        }
-        if (row.email != null && row.email.trim().equalsIgnoreCase(developer)) {
+        if (row.email != null && Cloud.isDeveloperEmail(row.email)) {
             return true;
         }
         // Older member records carry no email: the signed-in developer still gets the badge.
         return (row.email == null || row.email.isEmpty())
-                && developer.equalsIgnoreCase(Cloud.email())
+                && Cloud.isDeveloperEmail(Cloud.email())
                 && row.uid != null && row.uid.equals(Cloud.uid());
     }
 
@@ -549,7 +1424,9 @@ public class GroupsFragment extends Fragment {
                                        int place, boolean developer) {
         float density = context.getResources().getDisplayMetrics().density;
         int gap = Math.round(8 * density);
-        String name = row.name == null || row.name.isEmpty() ? "—" : row.name;
+        String handle = row.handle == null || row.handle.trim().isEmpty()
+                ? com.studamic.app.cloud.Names.handleFor(row.uid) : row.handle;
+        String name = com.studamic.app.cloud.Names.shown(row.name, handle, row.uid);
         String studying = row.studying ? " ● " + context.getString(R.string.groups_studying) : "";
         String label = context.getString(R.string.groups_row, place, name,
                 row.minutes / 60, row.goalPercent) + studying;
@@ -585,13 +1462,13 @@ public class GroupsFragment extends Fragment {
             int start = label.indexOf(name);
             if (start >= 0) {
                 styled.setSpan(new android.text.style.ForegroundColorSpan(
-                                ContextCompat.getColor(context, R.color.dev_gold)),
+                                Tok.color(R.attr.tok_dev_gold)),
                         start, start + name.length(),
                         android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
         }
         text.setText(styled);
-        text.setTextColor(ContextCompat.getColor(context, R.color.text_primary));
+        text.setTextColor(Tok.color(R.attr.tok_ink_primary));
         text.setTextSize(14f);
 
         // The name and the owner label sit together, so the label reads as part of the name.
@@ -606,6 +1483,7 @@ public class GroupsFragment extends Fragment {
             pillParams.setMarginStart(Math.round(6 * density));
             nameRow.addView(ownerPill(context, density), pillParams);
         }
+
         line.addView(nameRow, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -626,7 +1504,7 @@ public class GroupsFragment extends Fragment {
         TextView word = new TextView(context);
         word.setText(R.string.groups_owner_badge);
         word.setTextSize(11f);
-        word.setTextColor(ContextCompat.getColor(context, R.color.accent_soft));
+        word.setTextColor(Tok.color(R.attr.tok_signal_ink));
         pill.addView(word);
         return pill;
     }
@@ -649,7 +1527,7 @@ public class GroupsFragment extends Fragment {
         word.setText(R.string.dev_badge);
         word.setTextSize(11f);
         word.setTypeface(Typeface.DEFAULT_BOLD);
-        word.setTextColor(ContextCompat.getColor(context, R.color.dev_gold));
+        word.setTextColor(Tok.color(R.attr.tok_dev_gold));
         LinearLayout.LayoutParams wordParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         wordParams.setMarginStart(Math.round(3 * density));
@@ -669,18 +1547,18 @@ public class GroupsFragment extends Fragment {
         TextView caption = new TextView(requireContext());
         caption.setText(label);
         caption.setTextSize(13f);
-        caption.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
+        caption.setTextColor(Tok.color(R.attr.tok_ink_label));
         caption.setPadding(dp(4), dp(12), dp(4), dp(4));
-        column.addView(caption);
+        content.addView(caption);
 
         EditText edit = new EditText(requireContext());
         edit.setBackgroundResource(R.drawable.bg_input);
         edit.setPadding(dp(14), dp(12), dp(14), dp(12));
         edit.setHint(hint);
-        edit.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
-        edit.setHintTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
+        edit.setTextColor(Tok.color(R.attr.tok_ink_primary));
+        edit.setHintTextColor(Tok.color(R.attr.tok_ink_label));
         edit.setSingleLine(true);
-        column.addView(edit);
+        content.addView(edit);
         return edit;
     }
 

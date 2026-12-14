@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The chosen cell takes the same accent hairline as the way forward; the other keeps the rule. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/tok_cta_border" android:state_checked="true" />
+    <item android:color="?attr/tok_rule_row" />
+</selector>

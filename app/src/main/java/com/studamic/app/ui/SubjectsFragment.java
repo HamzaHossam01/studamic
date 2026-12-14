@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 import com.studamic.app.data.Db;
 
 import java.util.ArrayList;
@@ -126,12 +127,12 @@ public class SubjectsFragment extends Fragment {
         more.setGravity(Gravity.CENTER);
         more.setText("+");
         more.setTextSize(20f);
-        more.setTextColor(getResources().getColor(R.color.text_primary));
+        more.setTextColor(Tok.color(R.attr.tok_ink_primary));
         GradientDrawable moreBg = new GradientDrawable();
         moreBg.setShape(GradientDrawable.OVAL);
         moreBg.setColor(0x00000000);
         moreBg.setStroke((int) (1.5f * getResources().getDisplayMetrics().density),
-                getResources().getColor(R.color.divider));
+                Tok.color(R.attr.tok_rule_row));
         more.setBackground(moreBg);
         more.setOnClickListener(v -> ColorPickerDialog.show(getContext(), picked[0], color -> {
             picked[0] = color;
@@ -139,7 +140,7 @@ public class SubjectsFragment extends Fragment {
             chosen.setShape(GradientDrawable.OVAL);
             chosen.setColor(color);
             chosen.setStroke((int) (1.5f * getResources().getDisplayMetrics().density),
-                    getResources().getColor(R.color.accent_soft));
+                    Tok.color(R.attr.tok_signal_ink));
             more.setBackground(chosen);
             more.setText("");
         }));
@@ -281,7 +282,9 @@ public class SubjectsFragment extends Fragment {
             holder.name.setText(s.name);
             GradientDrawable bg = new GradientDrawable();
             bg.setShape(GradientDrawable.OVAL);
-            bg.setColor(s.color);
+            bg.setColor(android.graphics.Color.TRANSPARENT);
+            bg.setStroke(Math.round(2f * holder.dot.getResources().getDisplayMetrics().density),
+                    s.color);
             holder.dot.setBackground(bg);
             long total = 0L;
             for (java.util.Map.Entry<String, Long> e :
@@ -325,8 +328,10 @@ public class SubjectsFragment extends Fragment {
             return;
         }
         int type = new com.studamic.app.data.Prefs(getContext()).studentType();
+        // each type gets suggestions that fit it; the focus type studies in bursts, not in courses
         String[] names = getResources().getStringArray(type == 1
                 ? R.array.subject_suggestions_university
+                : type == 2 ? R.array.subject_suggestions_focus
                 : R.array.subject_suggestions_school);
         android.widget.HorizontalScrollView scroller = new android.widget.HorizontalScrollView(getContext());
         scroller.setHorizontalScrollBarEnabled(false);
@@ -338,7 +343,7 @@ public class SubjectsFragment extends Fragment {
             TextView chip = new TextView(getContext());
             chip.setText(name);
             chip.setTextSize(13f);
-            chip.setTextColor(getContext().getColor(R.color.text_primary));
+            chip.setTextColor(Tok.color(R.attr.tok_ink_primary));
             chip.setBackgroundResource(R.drawable.bg_chip);
             int hp = Math.round(14 * getResources().getDisplayMetrics().density);
             int vp = Math.round(8 * getResources().getDisplayMetrics().density);

@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 import com.studamic.app.data.Db;
 
 import java.time.LocalDate;
@@ -40,6 +41,9 @@ public class StatsFragment extends Fragment {
     private TextView distractionLine;
     private BarChartView barChart;
     private HeatmapView heatmap;
+    private TextView last7Label;
+    /** The day picked in the calendar, or null while the seven day view is showing. */
+    private LocalDate pickedDay;
     private LinearLayout breakdown;
     private TextView breakdownTitle;
 
@@ -86,6 +90,7 @@ public class StatsFragment extends Fragment {
         distractionLine = root.findViewById(R.id.distraction_line);
         barChart = root.findViewById(R.id.bar_chart);
         heatmap = root.findViewById(R.id.heatmap);
+        last7Label = root.findViewById(R.id.last7_label);
         breakdown = root.findViewById(R.id.breakdown_container);
         breakdownTitle = root.findViewById(R.id.breakdown_title);
 
@@ -94,8 +99,7 @@ public class StatsFragment extends Fragment {
                         com.studamic.app.SettingsActivity.class)));
         ((com.google.android.material.button.MaterialButtonToggleGroup)
                 root.findViewById(R.id.period_group)).check(R.id.period_month);
-        barChart.setColors(requireContext().getColor(R.color.text_secondary),
-                requireContext().getColor(R.color.text_secondary));
+        barChart.setColors(Tok.color(R.attr.tok_signal), Tok.color(R.attr.tok_ink_tertiary));
 
         root.findViewById(R.id.period_today).setOnClickListener(v -> {
             period = "today";
@@ -124,7 +128,7 @@ public class StatsFragment extends Fragment {
                 startActivity(new android.content.Intent(getContext(),
                         com.studamic.app.HistoryActivity.class)));
 
-        heatmap.setOnDayClick((day, totalMs) -> showDaySessions(day));
+        heatmap.setOnDayClick(this::pickDay);
 
         com.studamic.app.ui.AppButton yearButton =
                 Ui.secondary(requireContext(), R.string.year_open, 0);
@@ -166,16 +170,48 @@ public class StatsFragment extends Fragment {
         weekValue.setText(Fmt.duration(db.totalBetween(weekStart, tomorrowStart)));
         monthValue.setText(Fmt.duration(db.totalBetween(monthStart, tomorrowStart)));
 
-        float[] values = new float[7];
-        String[] labels = new String[7];
-        for (int i = 0; i < 7; i++) {
-            LocalDate d = today.minusDays(6 - i);
-            long from = d.atStartOfDay(zone).toInstant().toEpochMilli();
-            long to = d.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
-            values[i] = db.totalBetween(from, to) / 3600000f;
-            labels[i] = Fmt.weekdayHeaders()[Fmt.weekdayColumn(d)];
+        if (pickedDay != null) {
+            // one day, hour by hour: the calendar is the control and the heading names the day
+            long from = pickedDay.atStartOfDay(zone).toInstant().toEpochMilli();
+            long to = pickedDay.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
+            float[] hours = new float[24];
+            String[] hourLabels = new String[24];
+            for (int h = 0; h < 24; h++) {
+                hourLabels[h] = h % 6 == 0 ? String.valueOf(h) : "";
+            }
+            for (Db.Session session : db.sessionsBetween(from, to)) {
+                long at = Math.max(from, Math.min(to, session.startMs));
+                int hour = (int) ((at - from) / 3_600_000L);
+                hour = Math.max(0, Math.min(23, hour));
+                hours[hour] += session.durationMs / 3_600_000f;
+            }
+            barChart.setData(hours, hourLabels);
+            boolean emptyDay = true;
+            for (float hour : hours) {
+                if (hour > 0f) {
+                    emptyDay = false;
+                }
+            }
+            if (last7Label != null) {
+                // the heading names the day and says how to get back, so the state is never a trap
+                last7Label.setText(Fmt.dayLongYear(pickedDay) + " · "
+                        + getString(emptyDay ? R.string.stats_day_empty : R.string.stats_day_back));
+            }
+        } else {
+            float[] values = new float[7];
+            String[] labels = new String[7];
+            for (int i = 0; i < 7; i++) {
+                LocalDate d = today.minusDays(6 - i);
+                long from = d.atStartOfDay(zone).toInstant().toEpochMilli();
+                long to = d.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
+                values[i] = db.totalBetween(from, to) / 3600000f;
+                labels[i] = Fmt.weekdayHeaders()[Fmt.weekdayColumn(d)];
+            }
+            barChart.setData(values, labels);
+            if (last7Label != null) {
+                last7Label.setText(R.string.stats_last7);
+            }
         }
-        barChart.setData(values, labels);
 
         refreshDeepStats(db);
         refreshTodayExtras(db, todayStart, tomorrowStart);
@@ -273,34 +309,39 @@ public class StatsFragment extends Fragment {
         android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(w, h,
                 android.graphics.Bitmap.Config.ARGB_8888);
         android.graphics.Canvas canvas = new android.graphics.Canvas(bmp);
-        canvas.drawColor(requireContext().getColor(R.color.bg));
+        canvas.drawColor(Tok.color(R.attr.tok_surface));
 
         android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(requireContext().getColor(R.color.brand));
+        boolean rtlCard = getResources().getConfiguration().getLayoutDirection()
+                == android.view.View.LAYOUT_DIRECTION_RTL;
+        paint.setTextAlign(rtlCard ? android.graphics.Paint.Align.RIGHT
+                : android.graphics.Paint.Align.LEFT);
+        float textX = rtlCard ? w - 72 : 72;
+        paint.setColor(Tok.color(R.attr.tok_signal));
         canvas.drawRect(0, 0, w, 20, paint);
 
-        paint.setColor(requireContext().getColor(R.color.text_secondary));
+        paint.setColor(Tok.color(R.attr.tok_ink_label));
         paint.setTextSize(42f);
         paint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        canvas.drawText(getString(R.string.widget_title), 72, 150, paint);
+        canvas.drawText(getString(R.string.widget_title), textX, 150, paint);
 
-        paint.setColor(requireContext().getColor(R.color.text_primary));
+        paint.setColor(Tok.color(R.attr.tok_ink_primary));
         paint.setTextSize(130f);
-        canvas.drawText(Fmt.duration(com.studamic.app.util.Goals.todayMs(requireContext())), 72, 320, paint);
+        canvas.drawText(Fmt.duration(com.studamic.app.util.Goals.todayMs(requireContext())), textX, 320, paint);
 
-        paint.setColor(requireContext().getColor(R.color.text_secondary));
+        paint.setColor(Tok.color(R.attr.tok_ink_label));
         paint.setTextSize(38f);
         paint.setTypeface(android.graphics.Typeface.DEFAULT);
-        canvas.drawText(getString(R.string.share_hours_label), 72, 380, paint);
+        canvas.drawText(getString(R.string.share_hours_label), textX, 380, paint);
 
-        paint.setColor(requireContext().getColor(R.color.accent_text));
+        paint.setColor(Tok.color(R.attr.tok_signal_ink));
         paint.setTextSize(46f);
         paint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        canvas.drawText(getString(R.string.share_streak, Fmt.num(currentStreak())), 72, 470, paint);
+        canvas.drawText(getString(R.string.share_streak, Fmt.num(currentStreak())), textX, 470, paint);
 
         paint.setTypeface(android.graphics.Typeface.DEFAULT);
         paint.setTextSize(40f);
-        paint.setColor(requireContext().getColor(R.color.text_primary));
+        paint.setColor(Tok.color(R.attr.tok_ink_primary));
         int y = 580;
         ZoneId zone = ZoneId.systemDefault();
         LocalDate today = LocalDate.now();
@@ -310,11 +351,11 @@ public class StatsFragment extends Fragment {
             if (y > h - 160) {
                 break;
             }
-            canvas.drawText(e.getKey() + "  ·  " + Fmt.duration(e.getValue()), 72, y, paint);
+            canvas.drawText(e.getKey() + "  ·  " + Fmt.duration(e.getValue()), textX, y, paint);
             y += 66;
         }
 
-        paint.setColor(requireContext().getColor(R.color.brand));
+        paint.setColor(Tok.color(R.attr.tok_signal));
         canvas.drawRect(0, h - 20, w, h, paint);
         return bmp;
     }
@@ -354,7 +395,10 @@ public class StatsFragment extends Fragment {
     }
 
     private void refreshTodayExtras(Db db, long todayStart, long tomorrowStart) {
-        usefulHoursValue.setText(Fmt.duration(db.usefulTotalBetween(todayStart, tomorrowStart)));
+        int[] goals = db.goalCountsBetween(todayStart, tomorrowStart);
+        usefulHoursValue.setText(goals[1] == 0
+                ? getString(R.string.stats_goals_none)
+                : getString(R.string.stats_goals_of, Fmt.num(goals[0]), Fmt.num(goals[1])));
 
         Map<String, Integer> distractions = db.distractionsBetween(todayStart, tomorrowStart);
         int count = 0;
@@ -512,6 +556,7 @@ public class StatsFragment extends Fragment {
         monthLabel.setText(Fmt.monthLabel(YearMonth.from(shownWeek)));
         heatmap.setWeek(shownWeek);
         heatmap.setTotals(Db.get(getContext()).dailyTotals());
+        heatmap.setSelected(pickedDay);
         if (getView() != null) {
             PlanView.bind(requireContext(),
                     getView().findViewById(R.id.plan_stats_rows), Db.get(getContext()));
@@ -520,6 +565,12 @@ public class StatsFragment extends Fragment {
                 delta.setText(weekDeltaText(Db.get(getContext())));
             }
         }
+    }
+
+    /** Tapping a day shows it hour by hour; tapping the same day goes back to the week. */
+    private void pickDay(LocalDate day, long totalMs) {
+        pickedDay = day.equals(pickedDay) ? null : day;
+        refreshAll();
     }
 
     private void showDaySessions(LocalDate day) {

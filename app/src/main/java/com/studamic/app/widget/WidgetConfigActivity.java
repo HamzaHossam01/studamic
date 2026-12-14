@@ -1,5 +1,6 @@
 package com.studamic.app.widget;
 
+import android.widget.CompoundButton;
 import android.appwidget.AppWidgetManager;
 import android.content.Intent;
 import android.os.Bundle;
@@ -10,12 +11,13 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 import com.studamic.app.data.Db;
 
 import java.util.List;
 
 /** Runs when the widget is added: pick a subject, or "no subject". */
-public class WidgetConfigActivity extends AppCompatActivity {
+public class WidgetConfigActivity extends com.studamic.app.ui.StudamicActivity {
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -49,33 +51,33 @@ public class WidgetConfigActivity extends AppCompatActivity {
         title.setText(R.string.widget_config_title);
         title.setTextSize(20f);
         title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
-        title.setTextColor(getColor(R.color.text_primary));
+        title.setTextColor(Tok.color(R.attr.tok_ink_primary));
         column.addView(title);
 
         TextView hint = new TextView(this);
         hint.setText(R.string.widget_config_hint);
         hint.setTextSize(13f);
-        hint.setTextColor(getColor(R.color.text_secondary));
+        hint.setTextColor(Tok.color(R.attr.tok_ink_label));
         hint.setPadding(0, pad / 2, 0, pad);
         column.addView(hint);
 
         final android.widget.TextView strictLabel = new TextView(this);
         strictLabel.setText(R.string.widget_config_strict);
         strictLabel.setTextSize(13f);
-        strictLabel.setTextColor(getColor(R.color.text_secondary));
+        strictLabel.setTextColor(Tok.color(R.attr.tok_ink_label));
         strictLabel.setPadding(0, pad / 2, 0, pad / 4);
         column.addView(strictLabel);
 
-        final com.google.android.material.materialswitch.MaterialSwitch strictSwitch =
-                new com.google.android.material.materialswitch.MaterialSwitch(this);
+        final com.studamic.app.ui.DesignToggle strictSwitch =
+                new com.studamic.app.ui.DesignToggle(this);
         strictSwitch.setChecked(StudamicWidgetProvider.strictFor(this, widgetId));
         strictSwitch.setText(R.string.settings_strict);
-        strictSwitch.setTextColor(getColor(R.color.text_primary));
+        strictSwitch.setTextColor(Tok.color(R.attr.tok_ink_primary));
         strictSwitch.setTextSize(15f);
         strictSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
-                getSharedPreferences("widget", MODE_PRIVATE).edit()
-                        .putBoolean("strict_" + widgetId, isChecked)
-                        .apply());
+                com.studamic.app.data.Safe.put(
+                        StudamicWidgetProvider.prefs(this), "strict_" + widgetId,
+                        String.valueOf(isChecked)));
         column.addView(strictSwitch);
 
         column.addView(option(getString(R.string.widget_config_general), -1L));
@@ -98,7 +100,7 @@ public class WidgetConfigActivity extends AppCompatActivity {
         TextView row = new TextView(this);
         row.setText(label);
         row.setTextSize(16f);
-        row.setTextColor(getColor(R.color.text_primary));
+        row.setTextColor(Tok.color(R.attr.tok_ink_primary));
         row.setBackgroundResource(R.drawable.bg_card);
         int pad = Math.round(16 * getResources().getDisplayMetrics().density);
         row.setPadding(pad, pad, pad, pad);
@@ -111,9 +113,8 @@ public class WidgetConfigActivity extends AppCompatActivity {
     }
 
     private void choose(long subjectId) {
-        getSharedPreferences("widget", MODE_PRIVATE).edit()
-                .putLong("subject_" + widgetId, subjectId)
-                .apply();
+        com.studamic.app.data.Safe.put(StudamicWidgetProvider.prefs(this),
+                "subject_" + widgetId, String.valueOf(subjectId));
         StudamicWidgetProvider.refresh(this);
         Intent result = new Intent();
         result.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);

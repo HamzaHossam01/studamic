@@ -4,7 +4,7 @@
     <!-- One small radius everywhere: cards 12, buttons 10, inputs 10, chips 8. -->
 
     <style name="Button.Studamic.Primary" parent="Widget.Material3.Button">
-        <item name="android:textColor">@color/on_brand</item>
+        <item name="android:textColor">?attr/tok_signal_on_dark</item>
         <item name="backgroundTint">@null</item>
         <item name="android:backgroundTint">@null</item>
         <item name="android:background">@drawable/bg_primary_button</item>
@@ -26,11 +26,11 @@
 
     <style name="Button.Studamic.Secondary" parent="Widget.Material3.Button.OutlinedButton">
         <item name="materialThemeOverlay">@style/ThemeOverlay.Studamic.Secondary</item>
-        <item name="android:textColor">@color/accent_soft_text</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
         <item name="backgroundTint">@null</item>
         <item name="android:backgroundTint">@null</item>
         <item name="android:background">@drawable/bg_button_secondary</item>
-        <item name="strokeColor">@color/accent_soft</item>
+        <item name="strokeColor">?attr/tok_rule_section</item>
         <item name="strokeWidth">1dp</item>
         <item name="cornerRadius">@dimen/radius_button</item>
         <item name="android:insetTop">0dp</item>
@@ -48,7 +48,7 @@
     </style>
 
     <style name="Button.Studamic.Quiet" parent="Widget.Material3.Button.TextButton">
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/tok_ink_label</item>
         <item name="cornerRadius">@dimen/radius_button</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
@@ -65,14 +65,14 @@
          so the script stays joined; values-en/fr add the wide tracking + caps. -->
     <style name="Text.Label" parent="android:style/TextAppearance">
         <item name="android:textSize">12sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/tok_ink_label</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Text.Wordmark" parent="android:style/TextAppearance">
         <item name="android:textSize">13sp</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:includeFontPadding">false</item>
@@ -80,30 +80,31 @@
 
     <!-- JetBrains Mono Bold, bundled: every figure in the app. -->
     <style name="Text.Mono.Display" parent="android:style/TextAppearance">
-        <item name="android:fontFamily">@font/jetbrains_mono_bold</item>
+        <item name="android:fontFamily">@font/plex_mono_light</item>
         <item name="android:textSize">40sp</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Text.Mono.Clock" parent="android:style/TextAppearance">
-        <item name="android:fontFamily">@font/jetbrains_mono_bold</item>
-        <item name="android:textSize">52sp</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textSize">44sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Text.Mono.Stat" parent="android:style/TextAppearance">
-        <item name="android:fontFamily">@font/jetbrains_mono_bold</item>
+        <item name="android:fontFamily">@font/plex_mono_light</item>
         <item name="android:textSize">24sp</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Text.Mono.Value" parent="android:style/TextAppearance">
-        <item name="android:fontFamily">@font/jetbrains_mono_bold</item>
+        <item name="android:fontFamily">@font/plex_mono_light</item>
         <item name="android:textSize">14sp</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
@@ -116,7 +117,7 @@
         <item name="materialThemeOverlay">@style/ThemeOverlay.Studamic.Segment</item>
         <item name="android:textColor">@color/seg_text</item>
         <item name="backgroundTint">@color/seg_bg</item>
-        <item name="strokeColor">@color/divider</item>
+        <item name="strokeColor">@color/seg_stroke</item>
         <item name="strokeWidth">1dp</item>
         <item name="cornerRadius">@dimen/radius_chip</item>
         <item name="android:insetTop">0dp</item>
@@ -136,35 +137,35 @@
     <!-- Belt and braces: even if a Material component reads its fill from the theme
          colour role instead of the drawable, the role itself is the graphite surface. -->
     <style name="ThemeOverlay.Studamic.Secondary" parent="ThemeOverlay.Material3.Button">
-        <item name="colorPrimary">@color/surface_alt</item>
-        <item name="colorOnPrimary">@color/brand</item>
-        <item name="colorSurface">@color/surface_alt</item>
-        <item name="colorOnSurface">@color/brand</item>
-        <item name="colorOutline">@color/brand</item>
+        <item name="colorPrimary">?attr/tok_surface_alt</item>
+        <item name="colorOnPrimary">?attr/tok_signal</item>
+        <item name="colorSurface">?attr/tok_surface_alt</item>
+        <item name="colorOnSurface">?attr/tok_signal</item>
+        <item name="colorOutline">?attr/tok_signal</item>
     </style>
 
     <style name="ThemeOverlay.Studamic.Segment" parent="ThemeOverlay.Material3.Button">
-        <item name="colorPrimary">@color/surface_alt</item>
-        <item name="colorOnPrimary">@color/text_primary</item>
-        <item name="colorSurface">@color/surface_alt</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorOutline">@color/divider</item>
+        <item name="colorPrimary">?attr/tok_surface_alt</item>
+        <item name="colorOnPrimary">?attr/tok_ink_primary</item>
+        <item name="colorSurface">?attr/tok_surface_alt</item>
+        <item name="colorOnSurface">?attr/tok_ink_primary</item>
+        <item name="colorOutline">?attr/tok_rule_row</item>
     </style>
 
 
     <!-- Dialogs belong to the app, not to the platform: same dark card, same
          one accent colour, same 12dp corners as every other surface. -->
     <style name="Theme.Studamic.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorSurface">@color/card_bg</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorSurfaceContainer">@color/card_bg</item>
-        <item name="colorSurfaceContainerHigh">@color/card_bg</item>
-        <item name="colorSurfaceContainerHighest">@color/card_bg</item>
-        <item name="colorSurfaceVariant">@color/surface_alt</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
-        <item name="colorPrimary">@color/brand</item>
-        <item name="colorOnPrimary">@color/on_brand</item>
-        <item name="colorOutline">@color/divider</item>
+        <item name="colorSurface">?attr/tok_sky_base</item>
+        <item name="colorOnSurface">?attr/tok_ink_primary</item>
+        <item name="colorSurfaceContainer">?attr/tok_sky_base</item>
+        <item name="colorSurfaceContainerHigh">?attr/tok_sky_base</item>
+        <item name="colorSurfaceContainerHighest">?attr/tok_sky_base</item>
+        <item name="colorSurfaceVariant">?attr/tok_surface_alt</item>
+        <item name="colorOnSurfaceVariant">?attr/tok_ink_label</item>
+        <item name="colorPrimary">?attr/tok_signal</item>
+        <item name="colorOnPrimary">?attr/tok_signal_on_dark</item>
+        <item name="colorOutline">?attr/tok_rule_row</item>
         <item name="materialAlertDialogTheme">@style/Theme.Studamic.Dialog</item>
         <item name="buttonBarPositiveButtonStyle">@style/Button.Studamic.DialogText</item>
         <item name="buttonBarNegativeButtonStyle">@style/Button.Studamic.DialogText</item>
@@ -173,11 +174,11 @@
     </style>
 
     <style name="Theme.Studamic.AlertDialog" parent="Theme.AppCompat.Dialog.Alert">
-        <item name="colorAccent">@color/brand</item>
-        <item name="colorPrimary">@color/brand</item>
-        <item name="android:colorBackground">@color/card_bg</item>
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="colorAccent">?attr/tok_signal</item>
+        <item name="colorPrimary">?attr/tok_signal</item>
+        <item name="android:colorBackground">?attr/tok_sky_base</item>
+        <item name="android:textColorPrimary">?attr/tok_ink_primary</item>
+        <item name="android:textColorSecondary">?attr/tok_ink_label</item>
         <item name="android:windowBackground">@drawable/bg_dialog</item>
         <item name="android:windowMinWidthMajor">86%</item>
         <item name="android:windowMinWidthMinor">86%</item>
@@ -185,7 +186,7 @@
     </style>
 
     <style name="Button.Studamic.DialogText" parent="Widget.Material3.Button.TextButton.Dialog">
-        <item name="android:textColor">@color/brand</item>
+        <item name="android:textColor">?attr/tok_signal</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
     </style>
@@ -194,7 +195,7 @@
     <style name="Text.SectionHeader" parent="android:style/TextAppearance">
         <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
@@ -202,11 +203,11 @@
     <!-- The app uses the platform AlertDialog in many places; the framework
          attribute is what those dialogs actually read. -->
     <style name="Theme.Studamic.PlatformDialog" parent="android:Theme.Material.Dialog.Alert">
-        <item name="android:colorAccent">@color/brand</item>
-        <item name="android:colorBackground">@color/card_bg</item>
+        <item name="android:colorAccent">?attr/tok_signal</item>
+        <item name="android:colorBackground">?attr/tok_sky_base</item>
         <item name="android:windowBackground">@drawable/bg_dialog</item>
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:textColorPrimary">?attr/tok_ink_primary</item>
+        <item name="android:textColorSecondary">?attr/tok_ink_label</item>
         <item name="android:windowMinWidthMajor">86%</item>
         <item name="android:windowMinWidthMinor">86%</item>
         <item name="android:buttonBarPositiveButtonStyle">@style/Button.Studamic.PlatformDialog</item>
@@ -215,9 +216,186 @@
     </style>
 
     <style name="Button.Studamic.PlatformDialog" parent="android:Widget.Material.Button.Borderless">
-        <item name="android:textColor">@color/brand</item>
+        <item name="android:textColor">?attr/tok_signal</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textSize">14sp</item>
     </style>
 
+
+    <!-- ===================== the approved design: type scale (Arabic) ===================== -->
+    <style name="TextAppearance.Studamic.Body" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="S.Wordmark" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/ruqaa_bold</item>
+        <item name="android:textSize">23sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
+        <item name="android:includeFontPadding">true</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.HeaderDate" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">10.5sp</item>
+        <item name="android:textColor">?attr/tok_ink_tertiary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.WeekLabel" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">?attr/tok_ink_tertiary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.Total" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">31sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.Delta" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_regular</item>
+        <item name="android:textSize">10.5sp</item>
+        <item name="android:textColor">?attr/tok_signal</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textDirection">ltr</item>
+    </style>
+    <style name="S.SectionTitle" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_semibold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/tok_ink_secondary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.ShareLink" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">?attr/tok_signal</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.SkyCaption" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">?attr/tok_ink_tertiary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.SkyDate" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_mono_light</item>
+        <item name="android:textSize">9.5sp</item>
+        <item name="android:textColor">?attr/tok_ink_faint</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textDirection">ltr</item>
+    </style>
+    <style name="S.Month" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_semibold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/tok_ink_secondary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.Chevron" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/tok_ink_faint</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.StreakLabel" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">?attr/tok_ink_tertiary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.StreakValueSans" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">27sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
+        <item name="android:includeFontPadding">true</item>
+    </style>
+    <style name="S.StreakFooter" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/ruqaa_bold</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
+        <item name="android:includeFontPadding">true</item>
+    </style>
+    <style name="S.StreakFooterSans" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
+        <item name="android:includeFontPadding">true</item>
+    </style>
+    <style name="S.StreakValue" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/ruqaa_bold</item>
+        <item name="android:textSize">27sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
+        <item name="android:includeFontPadding">true</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.Stamp" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/ruqaa_bold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">?attr/tok_delta</item>
+        <item name="android:includeFontPadding">true</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.Points" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">?attr/tok_ink_body</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.PointsFaint" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">?attr/tok_ink_faint</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.Cta" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">?attr/tok_signal_on_dark</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.RowLabel" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/tok_ink_label</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.Plan" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">?attr/tok_ink_tertiary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:lineSpacingMultiplier">1.75</item>
+    </style>
+    <style name="S.NavLabel" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_light</item>
+        <item name="android:textSize">9sp</item>
+        <item name="android:textColor">?attr/tok_ink_faint</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <!-- Small captions: the regular weight, because the light face's joins disappear at this size. -->
+    <style name="S.Caption" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_ar_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/tok_ink_label</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
 </resources>

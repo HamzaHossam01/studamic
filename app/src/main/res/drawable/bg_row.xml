@@ -7,7 +7,7 @@
     </item>
     <item android:left="-2dp" android:right="-2dp" android:top="-2dp">
         <shape android:shape="rectangle">
-            <stroke android:width="@dimen/hairline" android:color="@color/divider" />
+            <stroke android:width="@dimen/hairline" android:color="?attr/tok_rule_row" />
         </shape>
     </item>
 </layer-list>

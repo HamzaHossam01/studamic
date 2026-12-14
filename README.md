@@ -4,14 +4,14 @@
   <p align="center"><strong>ذاكر بتركيز، واعرف وقتك راح فين.</strong></p>
   <p align="center">
     <img src="https://img.shields.io/badge/Android-1E6BFF" alt="Android">
-    <img src="https://img.shields.io/badge/version-1.0.0-1E6BFF" alt="الإصدار 1.0.0">
+    <img src="https://img.shields.io/badge/version-1.0.2-1E6BFF" alt="الإصدار 1.0.2">
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-All%20rights%20reserved-1E6BFF" alt="جميع الحقوق محفوظة"></a>
     <img src="https://img.shields.io/badge/price-Free-1E6BFF" alt="مجاني">
   </p>
   <p>ستوداميك تطبيق مجاني لأندرويد. شغّل مؤقت المذاكرة، اقفل التطبيقات اللي بتشتتك وقت التركيز، وخطّط ليومك وراجع الوقت اللي ذاكرته في كل مادة.</p>
   <p align="center">
     <a href="https://hamzahossam01.github.io/studamic-site/">الموقع</a> ·
-    <a href="https://github.com/HamzaHossam01/studamic-site/releases/latest/download/Studamic.apk">تحميل التطبيق (APK)</a> ·
+    <a href="https://github.com/HamzaHossam01/studamic/releases/latest/download/Studamic-1.0.2.apk">تحميل التطبيق (APK)</a> ·
     <a href="https://hamzahossam01.github.io/studamic-site/privacy.html">سياسة الخصوصية</a> ·
     <a href="#english">English</a>
   </p>
@@ -63,7 +63,7 @@
   <p>تقدر تبني نسخة لاستخدامك الشخصي غير التجاري. النشر والتوزيع والاستخدام التجاري محتاجين إذن كتابي.</p>
   <ol>
     <li>ثبّت Android Studio وJDK 17 وAndroid SDK Platform 34، وافتح مجلد المشروع في Android Studio.</li>
-    <li>سجّل تطبيق أندرويد باسم الحزمة <code>com.studamic.app</code> في مشروع Firebase بتاعك. نزّل <code>google-services.json</code> وحطّه في <code>app/google-services.json</code>. الملف مش موجود في الريبو. عشان تجرّب المجموعات، فعّل تسجيل الدخول بجوجل، وضيف بصمة شهادة توقيع نسخة الـdebug، وجهّز Cloud Firestore. عشان تجرّب النسخ الاحتياطي، فعّل Google Drive API في مشروع Google Cloud المرتبط.</li>
+    <li>سجّل تطبيق أندرويد باسم الحزمة <code>com.studamic.app</code> في مشروع Firebase بتاعك. نزّل <code>google-services.json</code> وحطّه في <code>app/google-services.json</code>. الملف مش موجود في الريبو لأنه بيحمل مفاتيح المشروع. عشان تجرّب المجموعات، فعّل تسجيل الدخول بجوجل، وضيف بصمة شهادة توقيع نسخة الـdebug، وجهّز Cloud Firestore. عشان تجرّب النسخ الاحتياطي، فعّل Google Drive API في مشروع Google Cloud المرتبط.</li>
     <li>اعمل Sync لـGradle وشغّل <code>app</code> على موبايل أندرويد أو محاكي. تقدر تبني نسخة debug بالأمر <code>./gradlew assembleDebug</code> (أو <code>gradlew.bat assembleDebug</code> على Windows). هتلاقي الـAPK في <code>app/build/outputs/apk/debug/</code>.</li>
   </ol>
   <p>مفتاح توقيع الإصدار الرسمي مش موجود في الريبو. لو هتبني نسخة release، استخدم مفتاح التوقيع بتاعك.</p>
@@ -83,7 +83,7 @@
 
 Studamic is a free Android app for timing study sessions, blocking distractions, and planning and tracking your study time.
 
-[Website](https://hamzahossam01.github.io/studamic-site/) · [Download the APK](https://github.com/HamzaHossam01/studamic-site/releases/latest/download/Studamic.apk) · [Privacy policy](https://hamzahossam01.github.io/studamic-site/privacy.html)
+[Website](https://hamzahossam01.github.io/studamic-site/) · [Download the APK](https://github.com/HamzaHossam01/studamic/releases/latest/download/Studamic-1.0.2.apk) · [Privacy policy](https://hamzahossam01.github.io/studamic-site/privacy.html)
 
 ## Features
 
@@ -151,7 +151,7 @@ Timers, subjects, study history, and planning work on your device. Studamic has 
 You may build the app for your own non-commercial use. Publishing, distributing, or commercial use requires written permission.
 
 1. Install Android Studio, JDK 17, and Android SDK Platform 34. Open the repository directory in Android Studio.
-2. In your own Firebase project, register the Android app `com.studamic.app`. Download your `google-services.json` and place it in `app/google-services.json`. The config is not included in this repository. For group sign-in, enable Google authentication, add your debug signing certificate fingerprint, and set up Cloud Firestore. For Drive backup, enable the Google Drive API in the associated Google Cloud project.
+2. In your own Firebase project, register the Android app `com.studamic.app`. Download your `google-services.json` and place it in `app/google-services.json`. The config is not included in this repository because it carries project keys. For group sign-in, enable Google authentication, add your debug signing certificate fingerprint, and set up Cloud Firestore. For Drive backup, enable the Google Drive API in the associated Google Cloud project.
 3. Sync Gradle and run the `app` configuration on an Android device or emulator. To build a debug APK from a terminal, run `./gradlew assembleDebug` (`gradlew.bat assembleDebug` on Windows). The APK is written to `app/build/outputs/apk/debug/`.
 
 The official release signing key is not included. Use your own signing key for any release builds from this repository.

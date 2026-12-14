@@ -14,18 +14,27 @@
 
         <TextView
             android:id="@+id/session_subject"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textColor="@color/text_primary"
+            android:maxWidth="220dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <TextView
             android:id="@+id/session_duration"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/accent_soft"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="0dp"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -35,7 +44,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/tok_ink_label"
         android:textSize="12sp" />
 
 </LinearLayout>

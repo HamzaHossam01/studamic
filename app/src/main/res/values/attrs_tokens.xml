@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One attribute per colour token. A theme is a token set; no screen names a colour. -->
+<resources>
+    <attr name="tok_surface" format="color" />
+    <attr name="tok_surface_alt" format="color" />
+    <attr name="tok_sky_base" format="color" />
+    <attr name="tok_sky_radial" format="color" />
+    <attr name="tok_sky_border" format="color" />
+    <attr name="tok_rule_section" format="color" />
+    <attr name="tok_rule_row" format="color" />
+    <attr name="tok_ink_primary" format="color" />
+    <attr name="tok_ink_body" format="color" />
+    <attr name="tok_ink_secondary" format="color" />
+    <attr name="tok_ink_label" format="color" />
+    <attr name="tok_ink_tertiary" format="color" />
+    <attr name="tok_ink_faint" format="color" />
+    <attr name="tok_signal" format="color" />
+    <attr name="tok_signal_ink" format="color" />
+    <attr name="tok_signal_on_dark" format="color" />
+    <attr name="tok_cta_fill" format="color" />
+    <attr name="tok_cta_border" format="color" />
+    <attr name="tok_stamp_border" format="color" />
+    <attr name="tok_stamp_inset" format="color" />
+    <attr name="tok_star_body" format="color" />
+    <attr name="tok_star_stroke" format="color" />
+    <attr name="tok_star_ring" format="color" />
+    <attr name="tok_star_glow" format="color" />
+    <attr name="tok_pencil_ink" format="color" />
+    <attr name="tok_track" format="color" />
+    <attr name="tok_nav_idle" format="color" />
+    <attr name="tok_nav_active" format="color" />
+    <attr name="tok_overlay" format="color" />
+    <attr name="tok_dev_gold" format="color" />
+    <attr name="tok_dev_gold_fill" format="color" />
+    <attr name="tok_glow_start" format="color" />
+    <attr name="tok_glow_mid" format="color" />
+    <attr name="tok_glow_end" format="color" />
+    <attr name="tok_heat_0" format="color" />
+    <attr name="tok_heat_1" format="color" />
+    <attr name="tok_heat_2" format="color" />
+    <attr name="tok_heat_3" format="color" />
+    <attr name="tok_heat_4" format="color" />
+    <attr name="tok_delta" format="color" />
+    <attr name="tok_star_stroke_w" format="dimension" />
+    <attr name="tok_light_bars" format="boolean" />
+</resources>

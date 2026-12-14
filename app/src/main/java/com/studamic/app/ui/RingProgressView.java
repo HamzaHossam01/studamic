@@ -11,6 +11,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 
 /** The timer's ring: a thin track, filled clockwise in the signal blue as the session runs. */
 public class RingProgressView extends View {
@@ -36,13 +37,15 @@ public class RingProgressView extends View {
     }
 
     private void init() {
-        float stroke = getResources().getDisplayMetrics().density * 3f;
+        float stroke = getResources().getDisplayMetrics().density * 2f;
         trackPaint.setStyle(Paint.Style.STROKE);
         trackPaint.setStrokeWidth(stroke);
-        trackPaint.setColor(ContextCompat.getColor(getContext(), R.color.ring_track));
+        trackPaint.setColor(Tok.color(R.attr.tok_track));
+        trackPaint.setStrokeCap(Paint.Cap.BUTT);
         arcPaint.setStyle(Paint.Style.STROKE);
         arcPaint.setStrokeWidth(stroke);
-        arcPaint.setColor(ContextCompat.getColor(getContext(), R.color.brand));
+        arcPaint.setColor(Tok.color(R.attr.tok_signal));
+        arcPaint.setStrokeCap(Paint.Cap.BUTT);
     }
 
     public void setProgress(float value) {

@@ -29,12 +29,13 @@ public final class Fmt {
     }
 
     /** Numbers stay Western in every language; dates keep the locale's own digits. */
+    /**
+     * Numbers follow the app language, Arabic-Indic digits included: one screen never mixes
+     * «3» with «٣». Places that need Latin digits (invite codes, hour:minute fields) convert
+     * on the way in and out with plainDigits.
+     */
     private static Locale numLocale() {
-        Locale base = locale();
-        if (base.getLanguage().equals("ar")) {
-            return Locale.forLanguageTag(base.toLanguageTag() + "-u-nu-latn");
-        }
-        return base;
+        return locale();
     }
 
     /** Follows the language the user picked, not the device language. */
@@ -51,8 +52,27 @@ public final class Fmt {
         return com.studamic.app.util.AppLocale.safeText(res);
     }
 
+    /**
+     * Wraps a token that mixes figures and a unit so it reads in one direction instead of being
+     * reordered by the Arabic sentence around it: "2س 25د" stays "2س 25د".
+     */
+    public static String ltr(String text) {
+        return text == null ? null : "\u2066" + text + "\u2069";
+    }
+
     public static String num(long value) {
-        return NumberFormat.getIntegerInstance(numLocale()).format(value);
+        // The approved design uses Latin digits in both languages, always left to right.
+        return NumberFormat.getIntegerInstance(java.util.Locale.US).format(value);
+    }
+
+    /**
+     * Turns the Latin digits inside an already formatted text into the language's own digits, so
+     * a date or a clock reads in the same numerals as the rest of the screen.
+     */
+    public static String localizeDigits(String text) {
+        // The approved design keeps Latin digits in both languages; this stays as the one place
+        // that decides, so nothing else has to know.
+        return text;
     }
 
     public static String num(int value) {
@@ -66,6 +86,11 @@ public final class Fmt {
         return nf.format(ms / 3600000.0);
     }
 
+    /** The streak written the way the language counts it: one day, two days, six days. */
+    public static CharSequence streak(android.content.Context ctx, int days) {
+        return ctx.getResources().getQuantityString(R.plurals.streak_days, days, days);
+    }
+
     public static String duration(long ms) {
         long totalMinutes = ms / 60000L;
         if (ms > 0 && totalMinutes == 0) {
@@ -73,36 +98,66 @@ public final class Fmt {
         }
         long h = totalMinutes / 60L;
         long m = totalMinutes % 60L;
-        if (h > 0) {
-            return com.studamic.app.util.AppLocale.safeText(R.string.duration_hm, num(h), twoDigits(m));
+        if (isArabic()) {
+            // Arabic says the unit as a word: a single letter next to a figure turns into
+            // "س 00 د 2" when the sentence reorders it, and it reads like a label, not a person.
+            if (h > 0 && m > 0) {
+                return arCount((int) h, "ساعة", "ساعتين", "ساعات", "ساعة")
+                        + " و" + arCount((int) m, "دقيقة", "دقيقتين", "دقائق", "دقيقة");
+            }
+            if (h > 0) {
+                return arCount((int) h, "ساعة", "ساعتين", "ساعات", "ساعة");
+            }
+            return arCount((int) m, "دقيقة", "دقيقتين", "دقائق", "دقيقة");
         }
-        return com.studamic.app.util.AppLocale.safeText(R.string.duration_m, num(m));
+        if (h > 0 && m > 0) {
+            return num(h) + "h " + num(m) + "m";
+        }
+        if (h > 0) {
+            return num(h) + "h";
+        }
+        return num(m) + "m";
     }
 
-    /** "0m" reads better with the unit half the size of the figure. */
+    /** 1 «ساعة», 2 «ساعتين», 3–10 «ساعات», 11 and up «ساعة». */
+    private static String arCount(int n, String one, String two, String few, String many) {
+        if (n == 1) {
+            return one;
+        }
+        if (n == 2) {
+            return two;
+        }
+        if (n >= 3 && n <= 10) {
+            return num(n) + " " + few;
+        }
+        return num(n) + " " + many;
+    }
+
+    private static boolean isArabic() {
+        return "ar".equals(android.content.res.Resources.getSystem()
+                .getConfiguration().getLocales().get(0).getLanguage())
+                || "ar".equals(java.util.Locale.getDefault().getLanguage())
+                || "ar".equals(AppLocaleLanguage());
+    }
+
+    private static String AppLocaleLanguage() {
+        try {
+            return com.studamic.app.util.AppLocale.languageTag(
+                    com.studamic.app.util.AppLocale.ui());
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
     public static CharSequence withUnit(String text) {
-        android.text.SpannableString sp = new android.text.SpannableString(text);
-        int end = text.length();
-        int start = end;
-        while (start > 0) {
-            char c = text.charAt(start - 1);
-            if (Character.isDigit(c) || c == ' ') {
-                break;
-            }
-            start--;
-        }
-        // Only a real unit shrinks: in "أقل من دقيقة" the last word is part of the sentence,
-        // not a unit, and shrinking it made one word look big and the next one small.
-        if (start < end && start > 0 && end - start <= 3) {
-            sp.setSpan(new android.text.style.RelativeSizeSpan(0.58f), start, end,
-                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        return sp;
+        // A unit is never set at a different size from its figure: the design keeps one size
+        // for the whole token, so this stays a plain pass-through.
+        return text;
     }
 
     /** Minutes inside an hour read as 05, not 5. */
     private static String twoDigits(long value) {
-        NumberFormat nf = NumberFormat.getIntegerInstance(numLocale());
+        NumberFormat nf = NumberFormat.getIntegerInstance(java.util.Locale.US);
         nf.setMinimumIntegerDigits(2);
         nf.setGroupingUsed(false);
         return nf.format(value);
@@ -110,11 +165,12 @@ public final class Fmt {
 
     /** A number written the way the app's language writes it: Arabic-Indic in Arabic. */
     public static String localNum(long value) {
-        return NumberFormat.getIntegerInstance(locale()).format(value);
+        // Latin digits in both languages, per the approved design
+        return NumberFormat.getIntegerInstance(java.util.Locale.US).format(value);
     }
 
     private static String localTwoDigits(int value) {
-        NumberFormat nf = NumberFormat.getIntegerInstance(locale());
+        NumberFormat nf = NumberFormat.getIntegerInstance(java.util.Locale.US);
         nf.setMinimumIntegerDigits(2);
         nf.setGroupingUsed(false);
         return nf.format(value);
@@ -195,7 +251,7 @@ public final class Fmt {
         long h = total / 3600L;
         long m = (total % 3600L) / 60L;
         long sec = total % 60L;
-        NumberFormat nf = NumberFormat.getIntegerInstance(numLocale());
+        NumberFormat nf = NumberFormat.getIntegerInstance(java.util.Locale.US);
         nf.setMinimumIntegerDigits(2);
         nf.setGroupingUsed(false);
         if (h > 0) {
@@ -212,6 +268,11 @@ public final class Fmt {
         return DateTimeFormatter.ofPattern("EEEE d MMMM", locale()).format(d);
     }
 
+    /** «السبت 12 ديسمبر 2026» — a day a person can point at. */
+    public static String dayLongYear(LocalDate d) {
+        return DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", locale()).format(d);
+    }
+
     public static String dateShort(LocalDate d) {
         return DateTimeFormatter.ofPattern("d MMM yyyy", locale()).format(d);
     }
@@ -226,14 +287,14 @@ public final class Fmt {
     }
 
     public static String timeAt(int hour, int minute) {
-        NumberFormat nf = NumberFormat.getIntegerInstance(numLocale());
+        NumberFormat nf = NumberFormat.getIntegerInstance(java.util.Locale.US);
         nf.setMinimumIntegerDigits(2);
         nf.setGroupingUsed(false);
         return nf.format(hour) + ":" + nf.format(minute);
     }
 
     public static String hourRange(int hour) {
-        NumberFormat nf = NumberFormat.getIntegerInstance(numLocale());
+        NumberFormat nf = NumberFormat.getIntegerInstance(java.util.Locale.US);
         nf.setMinimumIntegerDigits(2);
         nf.setGroupingUsed(false);
         int next = (hour + 1) % 24;

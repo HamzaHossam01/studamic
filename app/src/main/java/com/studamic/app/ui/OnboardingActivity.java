@@ -27,7 +27,7 @@ import com.studamic.app.data.Prefs;
 import com.studamic.app.util.Perms;
 
 /** Five permission cards, one at a time. Every card is optional and skippable. */
-public class OnboardingActivity extends AppCompatActivity {
+public class OnboardingActivity extends com.studamic.app.ui.StudamicActivity {
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -133,7 +133,10 @@ public class OnboardingActivity extends AppCompatActivity {
             }
         });
         refreshDriveButton();
-        findViewById(R.id.onboarding_skip).setOnClickListener(v -> finishFlow());
+        AppButton skip = findViewById(R.id.onboarding_skip);
+        // the way forward carries the wash; leaving is a quiet hairline beside it
+        skip.setQuiet();
+        skip.setOnClickListener(v -> finishFlow());
         next.setOnClickListener(v -> {
             if (step < STEPS - 1) {
                 step++;
@@ -201,7 +204,7 @@ public class OnboardingActivity extends AppCompatActivity {
         };
         for (int i = 0; i < STEPS; i++) {
             states[i].setText(ok[i] ? R.string.perm_granted : R.string.perm_denied);
-            states[i].setTextColor(getColor(ok[i] ? R.color.accent_soft : R.color.text_secondary));
+            states[i].setTextColor(Tok.color(ok[i] ? R.attr.tok_signal_ink : R.attr.tok_ink_label));
         }
     }
 

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sky card: a quiet base, a soft radial lift at its centre, and a 1 dp edge. No radius. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/tok_sky_base" />
+            <stroke android:width="1dp" android:color="?attr/tok_sky_border" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.5"
+                android:centerY="0.52"
+                android:gradientRadius="300"
+                android:startColor="?attr/tok_sky_radial"
+                android:endColor="?attr/tok_sky_base" />
+        </shape>
+    </item>
+</layer-list>

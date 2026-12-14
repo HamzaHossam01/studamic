@@ -1,5 +1,6 @@
 package com.studamic.app;
 
+import com.studamic.app.ui.Tok;
 import android.app.Activity;
 import android.app.Application;
 import android.os.Bundle;
@@ -24,6 +25,8 @@ public class StudamicApp extends Application {
 
     @Override
     public void onCreate() {
+        com.studamic.app.ui.ThemeManager.apply(this);
+        com.studamic.app.ui.Tok.init(this);
         super.onCreate();
         try {
             com.google.firebase.FirebaseApp.initializeApp(this);
@@ -35,6 +38,14 @@ public class StudamicApp extends Application {
         // النداء لـ setApplicationLocales هنا كان بيخلي النظام يعيد تشغيل العملية
         // قبل ما أي شاشة تفتح، وده اللي كان بيخلي أيقونة التطبيق متفتحش.
         com.studamic.app.data.Prefs localePrefs = new com.studamic.app.data.Prefs(this);
+        // لو مفتاح التشفير مش متاح، بنقولها مرة واحدة بدل ما نكتب أي حاجة من غير تشفير.
+        if (!com.studamic.app.data.Sealed.problem.isEmpty()) {
+            try {
+                android.widget.Toast.makeText(this, R.string.secure_store_reset,
+                        android.widget.Toast.LENGTH_LONG).show();
+            } catch (Throwable ignored) {
+            }
+        }
         if (!localePrefs.arabicMigrated()) {
             if (localePrefs.languageTag().isEmpty()) {
                 localePrefs.setLanguageTag("ar");

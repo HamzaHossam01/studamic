@@ -57,47 +57,45 @@ public class TimerEngine {
 
     private TimerEngine(Context ctx) {
         sp = ctx.getSharedPreferences(SP, Context.MODE_PRIVATE);
+        // Everything this file holds is sealed before it reaches the disk.
+        com.studamic.app.data.Safe.convert(sp);
         load();
     }
 
     // ------------------------------------------------------------- persistence
 
     private void load() {
-        running = sp.getBoolean("running", false);
-        mode = sp.getString("mode", MODE_FREE);
-        phase = sp.getString("phase", PHASE_WORK);
-        subjectId = sp.getLong("subject_id", -1L);
-        subjectName = sp.getString("subject_name", "");
-        sessionStart = sp.getLong("session_start", 0L);
-        accumulated = sp.getLong("accumulated", 0L);
-        resumeAt = sp.getLong("resume_at", 0L);
-        workMs = sp.getLong("work_ms", 0L);
-        breakMs = sp.getLong("break_ms", 0L);
-        cycles = sp.getInt("cycles", 0);
-        intention = sp.getString("intention", "");
-        taskId = sp.getLong("task_id", -1L);
-        sessionStrict = sp.getBoolean("strict_session", false);
-        intention = sp.getString("intention", "");
+        running = com.studamic.app.data.Safe.flag(sp, "running", false);
+        mode = com.studamic.app.data.Safe.text(sp, "mode", MODE_FREE);
+        phase = com.studamic.app.data.Safe.text(sp, "phase", PHASE_WORK);
+        subjectId = com.studamic.app.data.Safe.longNumber(sp, "subject_id", -1L);
+        subjectName = com.studamic.app.data.Safe.text(sp, "subject_name", "");
+        sessionStart = com.studamic.app.data.Safe.longNumber(sp, "session_start", 0L);
+        accumulated = com.studamic.app.data.Safe.longNumber(sp, "accumulated", 0L);
+        resumeAt = com.studamic.app.data.Safe.longNumber(sp, "resume_at", 0L);
+        workMs = com.studamic.app.data.Safe.longNumber(sp, "work_ms", 0L);
+        breakMs = com.studamic.app.data.Safe.longNumber(sp, "break_ms", 0L);
+        cycles = com.studamic.app.data.Safe.number(sp, "cycles", 0);
+        intention = com.studamic.app.data.Safe.text(sp, "intention", "");
+        taskId = com.studamic.app.data.Safe.longNumber(sp, "task_id", -1L);
+        sessionStrict = com.studamic.app.data.Safe.flag(sp, "strict_session", false);
     }
 
     private void save() {
-        sp.edit()
-                .putBoolean("running", running)
-                .putString("mode", mode)
-                .putString("phase", phase)
-                .putLong("subject_id", subjectId)
-                .putString("subject_name", subjectName)
-                .putLong("session_start", sessionStart)
-                .putLong("accumulated", accumulated)
-                .putLong("resume_at", resumeAt)
-                .putLong("work_ms", workMs)
-                .putLong("break_ms", breakMs)
-                .putInt("cycles", cycles)
-                .putString("intention", intention)
-                .putString("intention", intention)
-                .putLong("task_id", taskId)
-                .putBoolean("strict_session", sessionStrict)
-                .apply();
+        com.studamic.app.data.Safe.put(sp, "running", String.valueOf(running));
+        com.studamic.app.data.Safe.put(sp, "mode", mode);
+        com.studamic.app.data.Safe.put(sp, "phase", phase);
+        com.studamic.app.data.Safe.put(sp, "subject_id", String.valueOf(subjectId));
+        com.studamic.app.data.Safe.put(sp, "subject_name", subjectName);
+        com.studamic.app.data.Safe.put(sp, "session_start", String.valueOf(sessionStart));
+        com.studamic.app.data.Safe.put(sp, "accumulated", String.valueOf(accumulated));
+        com.studamic.app.data.Safe.put(sp, "resume_at", String.valueOf(resumeAt));
+        com.studamic.app.data.Safe.put(sp, "work_ms", String.valueOf(workMs));
+        com.studamic.app.data.Safe.put(sp, "break_ms", String.valueOf(breakMs));
+        com.studamic.app.data.Safe.put(sp, "cycles", String.valueOf(cycles));
+        com.studamic.app.data.Safe.put(sp, "intention", intention);
+        com.studamic.app.data.Safe.put(sp, "task_id", String.valueOf(taskId));
+        com.studamic.app.data.Safe.put(sp, "strict_session", String.valueOf(sessionStrict));
     }
 
     // ------------------------------------------------------------------ getters
@@ -230,6 +228,8 @@ public class TimerEngine {
         long now = System.currentTimeMillis();
         this.sessionStart = now;
         this.accumulated = 0L;
+        // Starting to study is what answers an invitation that is still inside its half hour.
+        com.studamic.app.cloud.NudgeSync.onSessionStart(ctx);
         this.resumeAt = now;
         this.workMs = prefs.workMinutes() * 60_000L;
         this.breakMs = prefs.breakMinutes() * 60_000L;

@@ -22,14 +22,14 @@
             android:id="@+id/app_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="15sp" />
 
         <TextView
             android:id="@+id/app_package"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="11sp" />
 
     </LinearLayout>

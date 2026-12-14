@@ -27,7 +27,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-public class InstalledAppsActivity extends AppCompatActivity {
+public class InstalledAppsActivity extends com.studamic.app.ui.StudamicActivity {
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -63,6 +63,10 @@ public class InstalledAppsActivity extends AppCompatActivity {
         if (getIntent() != null && MODE_ALLOW.equals(getIntent().getStringExtra(EXTRA_MODE))) {
             mode = MODE_ALLOW;
         }
+        findViewById(R.id.screen_back).setOnClickListener(v -> finish());
+        ((TextView) findViewById(R.id.apps_screen_title)).setText(MODE_ALLOW.equals(mode)
+                ? R.string.apps_title_allow
+                : R.string.apps_title_block);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle(MODE_ALLOW.equals(mode)
                     ? R.string.apps_title_allow

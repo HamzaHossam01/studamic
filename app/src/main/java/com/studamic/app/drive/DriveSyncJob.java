@@ -21,21 +21,62 @@ public class DriveSyncJob extends JobService {
     private static final int JOB_ID = 4711;
     private Handler handler;
 
-    public static void schedule(Context ctx, boolean on) {
-        JobScheduler scheduler = (JobScheduler) ctx.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+    /**
+     * Turns the periodic job on or off. Returns true when the system really accepted it.
+     *
+     * The job controller can refuse a schedule for reasons that have nothing to do with the app:
+     * a cloned-app or second-profile context, a user that is being torn down, or a quota the
+     * controller will not grant. It answers by throwing out of a binder call, so nothing here may
+     * be allowed to reach the screen that asked; a refusal is a false, not a crash.
+     */
+    public static boolean schedule(Context ctx, boolean on) {
+        final JobScheduler real = (JobScheduler) ctx.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+        if (real == null) {
+            return false;
+        }
+        return scheduleWith(new Scheduler() {
+            @Override
+            public int schedule(JobInfo job) {
+                return real.schedule(job);
+            }
+
+            @Override
+            public void cancel(int id) {
+                real.cancel(id);
+            }
+        }, ctx, on);
+    }
+
+    /** The two calls this job needs, so a refusing system can be proven instead of assumed. */
+    interface Scheduler {
+        int schedule(JobInfo job);
+
+        void cancel(int id);
+    }
+
+    static boolean scheduleWith(Scheduler scheduler, Context ctx, boolean on) {
         if (scheduler == null) {
-            return;
+            return false;
         }
-        scheduler.cancel(JOB_ID);
+        try {
+            scheduler.cancel(JOB_ID);
+        } catch (Throwable ignored) {
+            // cancelling what is not there is not a failure worth reporting
+        }
         if (!on) {
-            return;
+            return true;
         }
-        JobInfo job = new JobInfo.Builder(JOB_ID, new ComponentName(ctx, DriveSyncJob.class))
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setPeriodic(6L * 60L * 60L * 1000L)
-                .setPersisted(true)
-                .build();
-        scheduler.schedule(job);
+        try {
+            JobInfo job = new JobInfo.Builder(JOB_ID, new ComponentName(ctx, DriveSyncJob.class))
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                    .setPeriodic(6L * 60L * 60L * 1000L)
+                    .setPersisted(true)
+                    .build();
+            return scheduler.schedule(job) == JobScheduler.RESULT_SUCCESS;
+        } catch (Throwable t) {
+            new Prefs(ctx).setDriveLastError(DriveSync.reason(t));
+            return false;
+        }
     }
 
     @Override
@@ -48,9 +89,11 @@ public class DriveSyncJob extends JobService {
                 if (account != null && new Prefs(this).driveAuto()) {
                     DriveBackup.upload(this, account);
                     new Prefs(this).setDriveLastMs(System.currentTimeMillis());
+                    new Prefs(this).setDriveLastError("");
                     ok = true;
                 }
-            } catch (Throwable ignored) {
+            } catch (Throwable t) {
+                new Prefs(this).setDriveLastError(DriveSync.reason(t));
                 ok = false;
             }
             final boolean done = ok;

@@ -11,6 +11,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,20 +44,20 @@ public class TrendView extends View {
 
     private void init() {
         float density = getResources().getDisplayMetrics().density;
-        linePaint.setColor(ContextCompat.getColor(getContext(), R.color.brand));
+        linePaint.setColor(Tok.color(R.attr.tok_ink_primary));
         linePaint.setStyle(Paint.Style.STROKE);
         linePaint.setStrokeWidth(density * 2f);
         linePaint.setStrokeJoin(Paint.Join.ROUND);
         linePaint.setStrokeCap(Paint.Cap.ROUND);
-        fillPaint.setColor(ContextCompat.getColor(getContext(), R.color.brand));
+        fillPaint.setColor(Tok.color(R.attr.tok_ink_primary));
         fillPaint.setAlpha(38);
         fillPaint.setStyle(Paint.Style.FILL);
-        averagePaint.setColor(ContextCompat.getColor(getContext(), R.color.text_secondary));
+        averagePaint.setColor(Tok.color(R.attr.tok_ink_label));
         averagePaint.setStyle(Paint.Style.STROKE);
         averagePaint.setStrokeWidth(density);
         averagePaint.setPathEffect(new android.graphics.DashPathEffect(
                 new float[]{density * 4f, density * 4f}, 0f));
-        dotPaint.setColor(ContextCompat.getColor(getContext(), R.color.accent_soft));
+        dotPaint.setColor(Tok.color(R.attr.tok_ink_primary));
         dotPaint.setStyle(Paint.Style.FILL);
     }
 

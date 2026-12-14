@@ -13,17 +13,18 @@ import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 
 /**
- * The app's one button. 52dp tall, app corner radius, an icon on the leading side (mirrors on a
- * right-to-left screen), a centred label, and a width that wraps the label with a sensible
- * minimum, so an action never turns into a bar across the screen.
+ * The app's one button, drawn as the design draws it: a wash of the accent inside a single
+ * hairline, square corners, a centred label, and the small mark after the label in reading order.
  */
 public class AppButton extends LinearLayout {
 
     private final ImageView icon;
     private final TextView label;
     private final boolean filled;
+    private boolean quiet;
 
     public AppButton(Context context) {
         this(context, true);
@@ -56,24 +57,27 @@ public class AppButton extends LinearLayout {
         setGravity(Gravity.CENTER);
         setClickable(true);
         setFocusable(true);
-        setBackgroundResource(filled ? R.drawable.bg_primary_button : R.drawable.bg_button_secondary);
+        // The design has one button: a wash of the accent, one hairline edge, square corners,
+        // and no ripple or shadow anywhere.
+        setBackgroundResource(R.drawable.bg_cta);
+        setElevation(0f);
         int pad = Ui.dp(context, 20);
         setPadding(pad, 0, pad, 0);
         setMinimumWidth(Ui.dp(context, 148));
         setMinimumHeight(Ui.dp(context, 52));
 
-        int iconSize = Ui.dp(context, 18);
-        icon.setVisibility(GONE);
-        LayoutParams iconParams = new LayoutParams(iconSize, iconSize);
-        iconParams.setMarginEnd(Ui.dp(context, 8));
-        addView(icon, iconParams);
-
-        label.setTextSize(15f);
+        label.setTextAppearance(context, R.style.S_Cta);
         label.setGravity(Gravity.CENTER);
-        label.setTextColor(ContextCompat.getColor(context,
-                filled ? R.color.on_brand : R.color.accent_soft));
+        label.setSingleLine(true);
+        label.setIncludeFontPadding(false);
         addView(label, new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // the mark follows the label in reading order, so it lands on the left in Arabic
+        icon.setVisibility(GONE);
+        LayoutParams iconParams = new LayoutParams(Ui.dp(context, 9), Ui.dp(context, 11));
+        iconParams.setMarginStart(Ui.dp(context, 12));
+        addView(icon, iconParams);
 
         if (attrs != null) {
             TypedArray array = context.obtainStyledAttributes(attrs, R.styleable.AppButton);
@@ -87,6 +91,18 @@ public class AppButton extends LinearLayout {
                 setIcon(iconRes);
             }
         }
+        // the quiet variant is settled last, so the style above cannot repaint it
+        if (!filled) {
+            applyQuiet();
+        }
+    }
+
+    /** The mark's own size, for a wide mark that would be lost at the small chevron size. */
+    public void setIconSize(int px) {
+        LayoutParams params = (LayoutParams) icon.getLayoutParams();
+        params.width = px;
+        params.height = px;
+        icon.setLayoutParams(params);
     }
 
     public void setText(CharSequence text) {
@@ -109,10 +125,31 @@ public class AppButton extends LinearLayout {
             return;
         }
         drawable = drawable.mutate();
-        drawable.setTint(ContextCompat.getColor(getContext(),
-                filled ? R.color.on_brand : R.color.accent_soft));
+        drawable.setTint(Tok.color(quiet ? R.attr.tok_signal : R.attr.tok_signal_on_dark));
         icon.setImageDrawable(drawable);
         icon.setVisibility(VISIBLE);
+    }
+
+    /**
+     * The quiet variant: no accent wash, a hairline in the ink colour and an ink label, so the
+     * eye can tell the way forward from the way out when two buttons sit side by side.
+     */
+    public void setQuiet() {
+        applyQuiet();
+        if (icon.getVisibility() == VISIBLE) {
+            icon.getDrawable().mutate().setTint(Tok.color(R.attr.tok_signal));
+        }
+    }
+
+    private void applyQuiet() {
+        quiet = true;
+        setBackgroundResource(R.drawable.bg_secondary);
+        label.setTextColor(Tok.color(R.attr.tok_ink_label));
+    }
+
+    /** True when this button is the quiet variant: same hairline as the primary, no wash. */
+    public boolean isQuiet() {
+        return quiet;
     }
 
     @Override

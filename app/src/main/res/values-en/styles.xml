@@ -1,18 +1,182 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Text.Label" parent="android:style/TextAppearance">
-        <item name="android:textSize">11sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:letterSpacing">0.12</item>
-        <item name="android:textAllCaps">true</item>
+    <!-- Same style names as the Arabic set: only the faces, sizes and tracking the design
+         specifies for English differ, so every layout stays single. -->
+    <style name="TextAppearance.Studamic.Body" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
         <item name="android:includeFontPadding">false</item>
     </style>
-    <style name="Text.Wordmark" parent="android:style/TextAppearance">
-        <item name="android:textSize">13sp</item>
-        <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0.18</item>
-        <item name="android:textAllCaps">true</item>
+
+    <style name="S.Wordmark" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/cormorant_semibold</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
+        <item name="android:includeFontPadding">true</item>
+        <item name="android:letterSpacing">0.0077</item>
+    </style>
+    <style name="S.HeaderDate" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">10.5sp</item>
+        <item name="android:textColor">?attr/tok_ink_tertiary</item>
         <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.WeekLabel" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">?attr/tok_ink_tertiary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.Total" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">31sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">-0.016</item>
+    </style>
+    <style name="S.Delta" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_mono_light</item>
+        <item name="android:textSize">10.5sp</item>
+        <item name="android:textColor">?attr/tok_signal</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textDirection">ltr</item>
+    </style>
+    <style name="S.SectionTitle" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_semibold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/tok_ink_secondary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.ShareLink" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">?attr/tok_signal</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.SkyCaption" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">?attr/tok_ink_faint</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.SkyDate" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_mono_light</item>
+        <item name="android:textSize">9.5sp</item>
+        <item name="android:textColor">?attr/tok_ink_faint</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textDirection">ltr</item>
+    </style>
+    <style name="S.Month" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_semibold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/tok_ink_secondary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.Chevron" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/tok_ink_faint</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.StreakLabel" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">?attr/tok_ink_tertiary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.StreakValueSans" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">27sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
+        <item name="android:includeFontPadding">true</item>
+        <item name="android:letterSpacing">-0.0107</item>
+    </style>
+    <style name="S.StreakFooter" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
+        <item name="android:includeFontPadding">true</item>
+    </style>
+    <style name="S.StreakFooterSans" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
+        <item name="android:includeFontPadding">true</item>
+    </style>
+    <style name="S.StreakValue" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">27sp</item>
+        <item name="android:textColor">?attr/tok_ink_primary</item>
+        <item name="android:includeFontPadding">true</item>
+        <item name="android:letterSpacing">-0.011</item>
+    </style>
+    <style name="S.Stamp" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_semibold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/tok_delta</item>
+        <item name="android:includeFontPadding">true</item>
+        <item name="android:letterSpacing">0.2</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+    <style name="S.Points" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">?attr/tok_ink_body</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.PointsFaint" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">?attr/tok_ink_faint</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.Cta" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">?attr/tok_signal_on_dark</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.RowLabel" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/tok_ink_label</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="S.Plan" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">?attr/tok_ink_tertiary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:lineSpacingMultiplier">1.75</item>
+    </style>
+    <style name="S.NavLabel" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_light</item>
+        <item name="android:textSize">9sp</item>
+        <item name="android:textColor">?attr/tok_ink_faint</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <!-- Small captions: the regular weight, because the light face's joins disappear at this size. -->
+    <style name="S.Caption" parent="android:style/TextAppearance">
+        <item name="android:fontFamily">@font/plex_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/tok_ink_label</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 </resources>

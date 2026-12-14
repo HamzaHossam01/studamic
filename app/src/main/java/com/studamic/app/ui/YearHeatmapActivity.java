@@ -12,7 +12,7 @@ import com.studamic.app.data.Db;
 import java.time.LocalDate;
 
 /** One screen for the whole year of study days. */
-public class YearHeatmapActivity extends AppCompatActivity {
+public class YearHeatmapActivity extends com.studamic.app.ui.StudamicActivity {
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -31,7 +31,7 @@ public class YearHeatmapActivity extends AppCompatActivity {
 
         final YearHeatmapView view = new YearHeatmapView(this);
         final TextView selected = new TextView(this);
-        selected.setTextColor(getColor(R.color.text_primary));
+        selected.setTextColor(Tok.color(R.attr.tok_ink_primary));
         selected.setTextSize(15f);
         selected.setPadding(0, pad, 0, 0);
 
@@ -46,7 +46,7 @@ public class YearHeatmapActivity extends AppCompatActivity {
 
         TextView hint = new TextView(this);
         hint.setText(R.string.year_hint);
-        hint.setTextColor(getColor(R.color.text_secondary));
+        hint.setTextColor(Tok.color(R.attr.tok_ink_label));
         hint.setTextSize(13f);
         hint.setPadding(0, 0, 0, pad);
 

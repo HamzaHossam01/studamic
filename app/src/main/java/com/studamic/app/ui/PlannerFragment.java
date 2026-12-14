@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 import com.studamic.app.data.Db;
 
 import java.time.LocalDate;
@@ -109,7 +110,7 @@ public class PlannerFragment extends Fragment {
         estimate.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
         final android.widget.TextView estimateWords = new android.widget.TextView(getContext());
         estimateWords.setTextSize(13f);
-        estimateWords.setTextColor(getContext().getColor(R.color.accent_soft));
+        estimateWords.setTextColor(Tok.color(R.attr.tok_signal_ink));
         estimate.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence c, int a, int b, int d) { }
             public void onTextChanged(CharSequence c, int a, int b, int d) { }
@@ -209,8 +210,28 @@ public class PlannerFragment extends Fragment {
         if (getContext() == null) {
             return;
         }
-        dayLabel.setText(Fmt.dayLong(day)
-                + (day.equals(LocalDate.now()) ? getString(R.string.planner_day_suffix_today) : ""));
+        String dayText = Fmt.dayLong(day);
+        if (day.equals(LocalDate.now())) {
+            // the font draws a middle dot low enough to read as a full stop, so the separator is
+            // scaled down to sit between the two words instead of ending a sentence
+            String word = getString(R.string.planner_today);
+            android.text.SpannableStringBuilder line =
+                    new android.text.SpannableStringBuilder(dayText + " \u2022 " + word);
+            int dot = dayText.length() + 1;
+            line.setSpan(new android.text.style.RelativeSizeSpan(0.5f), dot, dot + 1,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            line.setSpan(new android.text.style.SuperscriptSpan(), dot, dot + 1,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            dayLabel.setText(line);
+        } else {
+            dayLabel.setText(dayText);
+        }
+        android.view.View todayChip = getView() == null ? null
+                : getView().findViewById(R.id.day_today);
+        if (todayChip != null) {
+            todayChip.setVisibility(day.equals(LocalDate.now()) ? android.view.View.GONE
+                    : android.view.View.VISIBLE);
+        }
         ZoneId zone = ZoneId.systemDefault();
         long from = day.atStartOfDay(zone).toInstant().toEpochMilli();
         long to = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
@@ -253,7 +274,7 @@ public class PlannerFragment extends Fragment {
             live.id = -1L;
             live.subjectId = engine.subjectId();
             live.subjectColor = engine.subjectId() == 0L
-                    ? getContext().getColor(R.color.accent_soft) : 0xFF1E6BFF;
+                    ? Tok.color(getContext(), R.attr.tok_signal_ink) : 0xFF1E6BFF;
             live.startMs = now - engine.elapsedMs();
             live.endMs = now;
             sessions.add(live);

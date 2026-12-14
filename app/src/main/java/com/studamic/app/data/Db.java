@@ -17,6 +17,20 @@ import com.studamic.app.R;
 
 public class Db extends SQLiteOpenHelper {
 
+    /**
+     * What a session was called. A session with no subject is a free session and can never be
+     * described as a deleted subject; only a real subject that is gone says so.
+     */
+    private static String sessionSubject(android.database.Cursor c, int nameIndex, int idIndex) {
+        if (c.getLong(idIndex) == 0L) {
+            return com.studamic.app.util.AppLocale.safeText(R.string.free_time);
+        }
+        return c.isNull(nameIndex)
+                ? com.studamic.app.util.AppLocale.safeText(R.string.subjects_deleted)
+                : c.getString(nameIndex);
+    }
+
+
     private static Db sInstance;
 
     public static synchronized Db get(Context ctx) {
@@ -34,7 +48,7 @@ public class Db extends SQLiteOpenHelper {
     }
 
     private Db(Context ctx) {
-        super(ctx, "studamic.db", null, 8);
+        super(ctx, "studamic.db", null, 9);
         this.appCtx = ctx;
     }
 
@@ -54,6 +68,7 @@ public class Db extends SQLiteOpenHelper {
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_cards_due ON cards(due_ms)");
         db.execSQL("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL DEFAULT 0)");
         db.execSQL("CREATE TABLE IF NOT EXISTS protected_days (day TEXT PRIMARY KEY)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS bonus (pair_key TEXT PRIMARY KEY, ts INTEGER NOT NULL, points INTEGER NOT NULL)");
         db.execSQL("CREATE TABLE IF NOT EXISTS exams (id INTEGER PRIMARY KEY AUTOINCREMENT, subject_id INTEGER NOT NULL, title TEXT NOT NULL, date_ms INTEGER NOT NULL, units INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL)");
         db.execSQL("CREATE TABLE IF NOT EXISTS attendance (id INTEGER PRIMARY KEY AUTOINCREMENT, subject_id INTEGER NOT NULL, day TEXT NOT NULL, status TEXT NOT NULL)");
         db.execSQL("CREATE TABLE IF NOT EXISTS distractions (id INTEGER PRIMARY KEY AUTOINCREMENT, package TEXT NOT NULL, ts INTEGER NOT NULL)");
@@ -62,6 +77,9 @@ public class Db extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        if (oldVersion < 9) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS bonus (pair_key TEXT PRIMARY KEY, ts INTEGER NOT NULL, points INTEGER NOT NULL)");
+        }
         if (oldVersion < 8) {
             db.execSQL("ALTER TABLE tasks ADD COLUMN repeat INTEGER NOT NULL DEFAULT 0");
             db.execSQL("ALTER TABLE tasks ADD COLUMN repeat_day INTEGER NOT NULL DEFAULT 0");
@@ -396,8 +414,72 @@ public class Db extends SQLiteOpenHelper {
         return id;
     }
 
+    /**
+     * Everything the account has earned: the points stored with each finished session plus the
+     * bonuses a friend's invite earned. The bonus rows are keyed so one pair can only ever hold
+     * one bonus a day, which is what keeps an invite from being farmed.
+     */
+    /** Every minute ever studied on this phone, all subjects together. */
+    public long totalStudyMs() {
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT COALESCE(SUM(duration_ms), 0) FROM sessions", null);
+        long total = 0L;
+        if (c.moveToFirst()) {
+            total = c.getLong(0);
+        }
+        c.close();
+        return total;
+    }
+
+    /** How many invitations to study this account answered, which is what the title counts. */
+    public int answeredInvites() {
+        Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM bonus", null);
+        int total = 0;
+        if (c.moveToFirst()) {
+            total = c.getInt(0);
+        }
+        c.close();
+        return total;
+    }
+
     public int pointsTotal() {
-        Cursor c = getReadableDatabase().rawQuery("SELECT COALESCE(SUM(points), 0) FROM sessions", null);
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT COALESCE(SUM(points), 0) FROM sessions", null);
+        int total = 0;
+        if (c.moveToFirst()) {
+            total = c.getInt(0);
+        }
+        c.close();
+        Cursor b = getReadableDatabase().rawQuery("SELECT COALESCE(SUM(points), 0) FROM bonus", null);
+        if (b.moveToFirst()) {
+            total += b.getInt(0);
+        }
+        b.close();
+        return total;
+    }
+
+    /**
+     * Adds a bonus once. The key is the day plus the friend, so a second invite from the same
+     * person the same day is ignored here and cannot pay twice. Returns whether it was added.
+     */
+    public boolean creditBonus(String pairKey, long ts, int points) {
+        if (pairKey == null || pairKey.isEmpty() || points <= 0) {
+            return false;
+        }
+        ContentValues v = new ContentValues();
+        v.put("pair_key", pairKey);
+        v.put("ts", ts);
+        v.put("points", points);
+        long id = getWritableDatabase().insertWithOnConflict("bonus", null, v,
+                SQLiteDatabase.CONFLICT_IGNORE);
+        return id != -1;
+    }
+
+    /** The bonus earned on one day, for the day line and the day's totals. */
+    public int bonusBetween(long fromMs, long toMs) {
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT COALESCE(SUM(points), 0) FROM bonus WHERE ts >= ? AND ts < ?",
+                new String[]{String.valueOf(fromMs), String.valueOf(toMs)});
         int total = 0;
         if (c.moveToFirst()) {
             total = c.getInt(0);
@@ -484,6 +566,22 @@ public class Db extends SQLiteOpenHelper {
     }
 
     /** Study time that had an intention set, in ms. */
+    /** How many sessions were written with a goal, out of how many were studied. */
+    public int[] goalCountsBetween(long fromMs, long toMs) {
+        int withGoal = 0;
+        int all = 0;
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT CASE WHEN intention IS NOT NULL AND TRIM(intention) <> '' THEN 1 ELSE 0 END "
+                        + "FROM sessions WHERE start_ms >= ? AND start_ms < ?",
+                new String[]{String.valueOf(fromMs), String.valueOf(toMs)});
+        while (c.moveToNext()) {
+            all++;
+            withGoal += c.getInt(0);
+        }
+        c.close();
+        return new int[]{withGoal, all};
+    }
+
     public long usefulTotalBetween(long fromMs, long toMs) {
         Cursor c = getReadableDatabase().rawQuery(
                 "SELECT COALESCE(SUM(duration_ms), 0) FROM sessions "
@@ -580,7 +678,7 @@ public class Db extends SQLiteOpenHelper {
             s.endMs = c.getLong(3);
             s.durationMs = c.getLong(4);
             s.mode = c.getString(5);
-            s.subjectName = c.isNull(6) ? com.studamic.app.util.AppLocale.safeText(R.string.subjects_deleted) : c.getString(6);
+            s.subjectName = sessionSubject(c, 6, 1);
             s.subjectColor = c.isNull(7) ? 0xFF9E9E9E : c.getInt(7);
             s.intention = c.isNull(8) ? "" : c.getString(8);
             s.note = c.isNull(9) ? "" : c.getString(9);
@@ -616,7 +714,7 @@ public class Db extends SQLiteOpenHelper {
             s.endMs = c.getLong(3);
             s.durationMs = c.getLong(4);
             s.mode = c.getString(5);
-            s.subjectName = c.isNull(6) ? com.studamic.app.util.AppLocale.safeText(R.string.subjects_deleted) : c.getString(6);
+            s.subjectName = sessionSubject(c, 6, 1);
             s.subjectColor = c.isNull(7) ? 0xFF9E9E9E : c.getInt(7);
             s.intention = c.isNull(8) ? "" : c.getString(8);
             s.note = c.isNull(9) ? "" : c.getString(9);

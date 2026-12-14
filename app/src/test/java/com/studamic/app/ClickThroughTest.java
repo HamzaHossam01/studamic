@@ -134,8 +134,9 @@ public class ClickThroughTest {
         int gutter = home.getResources().getDimensionPixelSize(R.dimen.gutter);
         assertEquals("the sky must be full width inside the gutters",
                 home.getWidth() - 2 * gutter, sky.getWidth());
-        MaterialButton share = home.findViewById(R.id.home_sky_share);
-        assertNotNull("the sky needs its share button on Home", share);
+        // the sky's share control is the app's text link, not a filled button
+        TextView share = home.findViewById(R.id.home_sky_share);
+        assertNotNull("the sky needs its share control on Home", share);
         click(share);
         Intent chooser = shadowOf((Activity) activity).getNextStartedActivity();
         assertNotNull("share from Home must open the share sheet", chooser);
@@ -263,7 +264,7 @@ public class ClickThroughTest {
     @Test
     public void timerStrictSwitchIsOnTheScreenAndSticks() {
         View timer = tab(R.id.nav_timer).getView();
-        com.google.android.material.materialswitch.MaterialSwitch strict =
+        com.studamic.app.ui.DesignToggle strict =
                 timer.findViewById(R.id.timer_strict_switch);
         assertNotNull("the strict switch must be on the Timer screen", strict);
         assertTrue("it must be in view before a session starts", strict.isEnabled());
@@ -600,7 +601,8 @@ public class ClickThroughTest {
     public void floatingTimerAsksForThePermissionInsteadOfGoingOn() {
         org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(false);
         View timer = tab(R.id.nav_timer).getView();
-        com.google.android.material.materialswitch.MaterialSwitch floating =
+        // the floating row is the app's own toggle, so the check points at that control
+        com.studamic.app.ui.DesignToggle floating =
                 timer.findViewById(R.id.timer_floating_switch);
         TextView hint = timer.findViewById(R.id.timer_floating_hint);
         assertNotNull("the floating timer row must be on the Timer screen", floating);

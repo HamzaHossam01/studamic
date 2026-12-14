@@ -18,8 +18,8 @@
         android:paddingEnd="14dp"
         android:paddingTop="12dp"
         android:paddingBottom="12dp"
-        android:textColor="@color/text_primary"
-        android:textColorHint="@color/text_secondary"
+        android:textColor="?attr/tok_ink_primary"
+        android:textColorHint="?attr/tok_ink_label"
         android:textSize="15sp" />
 
     <TextView
@@ -27,7 +27,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:text="@string/subjects_color"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/tok_ink_label"
         android:textSize="13sp" />
 
     <LinearLayout

@@ -17,7 +17,7 @@ import com.studamic.app.ui.Fmt;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HistoryActivity extends AppCompatActivity {
+public class HistoryActivity extends com.studamic.app.ui.StudamicActivity {
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -31,6 +31,7 @@ public class HistoryActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_history);
         com.studamic.app.ui.Ui.padForSystemBar(findViewById(R.id.history_list));
+        findViewById(R.id.screen_back).setOnClickListener(v -> finish());
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle(R.string.history_title);
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -78,9 +79,11 @@ public class HistoryActivity extends AppCompatActivity {
             holder.duration.setText(Fmt.duration(s.durationMs));
             String mode = getString("pomodoro".equals(s.mode)
                     ? R.string.timer_mode_pomodoro : R.string.timer_mode_free);
-            String day = java.time.Instant.ofEpochMilli(s.startMs)
-                    .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString();
-            String meta = day + " · " + Fmt.time(s.startMs) + " - " + Fmt.time(s.endMs) + " · " + mode;
+            String day = Fmt.dateShort(java.time.Instant.ofEpochMilli(s.startMs)
+                    .atZone(java.time.ZoneId.systemDefault()).toLocalDate());
+            // the two times are one numeric run: without the marks an Arabic line shows them reversed
+            String range = "\u200E" + Fmt.time(s.startMs) + " - " + Fmt.time(s.endMs) + "\u200E";
+            String meta = day + " · " + range + " · " + mode;
             if (!s.note.isEmpty()) {
                 meta = meta + "\n" + getString(R.string.session_note_prefix, s.note);
             }

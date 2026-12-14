@@ -43,7 +43,7 @@ public class DevBadgeShot {
         me.minutes = 180;
         me.goalPercent = 45;
         me.studying = true;
-        me.email = BuildConfig.DEV_EMAIL;
+        me.email = "dev@example.com";
         column.addView(com.studamic.app.ui.GroupsFragment.rankRow(context, me, 1, true));
 
         com.studamic.app.cloud.Cloud.RankRow friend = new com.studamic.app.cloud.Cloud.RankRow();
@@ -54,7 +54,7 @@ public class DevBadgeShot {
         column.addView(com.studamic.app.ui.GroupsFragment.rankRow(context, friend, 2, false));
 
         TextView note = new TextView(context);
-        note.setText("Badge comes from BuildConfig.DEV_EMAIL = " + BuildConfig.DEV_EMAIL);
+        note.setText("Badge comes from the developer address, compared by hash");
         note.setTextSize(11f);
         note.setTextColor(0xFF8A8F98);
         column.addView(note);

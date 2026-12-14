@@ -64,10 +64,21 @@ public final class DriveSync {
                     return;
                 }
                 DriveBackup.upload(app, account);
-            } catch (Throwable ignored) {
-                // offline, or the account needs signing in again: try next time
+                new Prefs(app).setDriveLastError("");
+            } catch (Throwable t) {
+                // Offline, or the account needs signing in again. The reason is kept so the
+                // settings screen can say what happened instead of failing without a word.
+                new Prefs(app).setDriveLastError(reason(t));
             }
         }, "studamic-backup").start();
+    }
+
+    /** A short, plain reason: the class name plus the message when there is one. */
+    public static String reason(Throwable t) {
+        String message = t.getMessage();
+        return message == null || message.isEmpty()
+                ? t.getClass().getSimpleName()
+                : t.getClass().getSimpleName() + ": " + message;
     }
 
     /** Looks for a backup in Drive once, after a sign-in or on opening the app. */

@@ -1,5 +1,6 @@
 package com.studamic.app.ui;
 
+import android.widget.CompoundButton;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -18,6 +19,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 import com.studamic.app.data.Prefs;
 import com.studamic.app.cloud.Cloud;
 import com.studamic.app.data.Avatar;
@@ -27,7 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The frame gallery: every frame and what it is earned by, in one grid. */
-public class FramesActivity extends AppCompatActivity {
+public class FramesActivity extends com.studamic.app.ui.StudamicActivity {
 
     private final List<Frames.Frame> all = new ArrayList<>();
     private final List<Frames.Frame> shown = new ArrayList<>();
@@ -56,13 +58,13 @@ public class FramesActivity extends AppCompatActivity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(ContextCompat.getColor(this, R.color.bg));
+        root.setBackgroundColor(Tok.color(R.attr.tok_surface));
         root.addView(header());
 
         TextView hint = new TextView(this);
         hint.setText(R.string.frames_hint);
         hint.setTextSize(13f);
-        hint.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+        hint.setTextColor(Tok.color(R.attr.tok_ink_label));
         int pad = dp(16);
         hint.setPadding(pad, 0, pad, dp(10));
         root.addView(hint);
@@ -73,8 +75,7 @@ public class FramesActivity extends AppCompatActivity {
         applyFilter();
 
         RecyclerView grid = new RecyclerView(this);
-        // Arabic reading order: the first frame sits top-right and each family runs right to left.
-        grid.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        // Reading order follows the app language: right to left in Arabic, left to right in English.
         grid.setLayoutManager(new GridLayoutManager(this, 3));
         grid.setClipToPadding(false);
         grid.setPadding(dp(10), dp(6), dp(10), dp(24));
@@ -127,7 +128,7 @@ public class FramesActivity extends AppCompatActivity {
         currentName.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         currentName.setTextSize(14f);
         currentName.setTypeface(Typeface.DEFAULT_BOLD);
-        currentName.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+        currentName.setTextColor(Tok.color(R.attr.tok_ink_primary));
         LinearLayout.LayoutParams nameParams =
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         nameParams.setMarginStart(dp(14));
@@ -167,12 +168,12 @@ public class FramesActivity extends AppCompatActivity {
         ar.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         ar.setTextSize(14f);
         ar.setTypeface(Typeface.DEFAULT_BOLD);
-        ar.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+        ar.setTextColor(Tok.color(R.attr.tok_ink_primary));
         TextView en = new TextView(this);
         en.setText(R.string.frame_show_groups_en);
         en.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         en.setTextSize(12f);
-        en.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+        en.setTextColor(Tok.color(R.attr.tok_ink_label));
         labels.addView(ar);
         labels.addView(en);
         LinearLayout.LayoutParams labelParams =
@@ -180,8 +181,8 @@ public class FramesActivity extends AppCompatActivity {
         labelParams.setMarginEnd(dp(10));
         row.addView(labels, labelParams);
 
-        com.google.android.material.materialswitch.MaterialSwitch toggle =
-                new com.google.android.material.materialswitch.MaterialSwitch(this);
+        com.studamic.app.ui.DesignToggle toggle =
+                new com.studamic.app.ui.DesignToggle(this);
         toggle.setChecked(prefs.showFrame());
         toggle.setOnCheckedChangeListener((button, checked) -> {
             prefs.setShowFrame(checked);
@@ -248,8 +249,8 @@ public class FramesActivity extends AppCompatActivity {
 
     private void styleChip(TextView view, boolean on) {
         view.setBackgroundResource(on ? R.drawable.bg_chip_on : R.drawable.bg_chip_off);
-        view.setTextColor(ContextCompat.getColor(this,
-                on ? R.color.text_primary : R.color.text_secondary));
+        view.setTextColor(Tok.color(this,
+                on ? R.attr.tok_ink_primary : R.attr.tok_ink_label));
     }
 
     private class Adapter extends RecyclerView.Adapter<Adapter.Cell> {
@@ -283,7 +284,7 @@ public class FramesActivity extends AppCompatActivity {
             title.setTextSize(11f);
             title.setGravity(Gravity.CENTER);
             title.setMaxLines(2);
-            title.setTextColor(ContextCompat.getColor(FramesActivity.this, R.color.text_primary));
+            title.setTextColor(Tok.color(R.attr.tok_ink_primary));
             LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             titleParams.topMargin = dp(6);
@@ -293,7 +294,7 @@ public class FramesActivity extends AppCompatActivity {
             sub.setTextSize(9f);
             sub.setGravity(Gravity.CENTER);
             sub.setMaxLines(2);
-            sub.setTextColor(ContextCompat.getColor(FramesActivity.this, R.color.text_secondary));
+            sub.setTextColor(Tok.color(R.attr.tok_ink_label));
             cell.addView(sub);
             return new Cell(cell, avatar, lock, check, title, sub);
         }
@@ -306,17 +307,22 @@ public class FramesActivity extends AppCompatActivity {
             holder.avatar.setDimmed(!open);
             holder.lock.setVisibility(open ? View.GONE : View.VISIBLE);
             holder.check.setVisibility(open ? View.VISIBLE : View.GONE);
-            if (frame.exclusive) {
-                holder.title.setText(R.string.frame_dev);
-                holder.sub.setText(R.string.frame_dev_en);
-            } else {
-                holder.title.setText(Frames.requirementAr(FramesActivity.this, frame));
-                holder.sub.setText(Frames.requirementEn(FramesActivity.this, frame));
-            }
+            boolean english = com.studamic.app.util.AppLocale.languageTag(FramesActivity.this)
+                    .toLowerCase(java.util.Locale.ROOT).startsWith("en");
+            String requirement = english
+                    ? (frame.exclusive ? getString(R.string.frame_dev_en)
+                    : Frames.requirementEn(FramesActivity.this, frame))
+                    : (frame.exclusive ? getString(R.string.frame_dev)
+                    : Frames.requirementAr(FramesActivity.this, frame));
+            String progressText = getString(R.string.frame_progress,
+                    Fmt.num(progress.value(frame.rule)), Fmt.num(frame.target));
+            holder.title.setText(requirement);
+            // The second line only repeats the title in English, so there it carries the progress alone.
             if (!open) {
-                holder.sub.setText(Frames.requirementEn(FramesActivity.this, frame) + "  ·  "
-                        + getString(R.string.frame_progress,
-                        Fmt.num(progress.value(frame.rule)), Fmt.num(frame.target)));
+                holder.sub.setText(english ? progressText
+                        : Frames.requirementEn(FramesActivity.this, frame) + "  ·  " + progressText);
+            } else {
+                holder.sub.setText(english ? "" : Frames.requirementEn(FramesActivity.this, frame));
             }
             holder.itemView.setOnClickListener(v -> pick(frame, open));
         }

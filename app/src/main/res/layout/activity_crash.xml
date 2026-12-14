@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
+    android:background="?attr/tok_surface"
     android:fillViewport="true"
     xmlns:sb="http://schemas.android.com/apk/res-auto">
 
@@ -24,7 +24,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="@string/crash_title"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:fontFamily="@font/jetbrains_mono_bold"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="11sp" />
 
         <com.studamic.app.ui.AppButton

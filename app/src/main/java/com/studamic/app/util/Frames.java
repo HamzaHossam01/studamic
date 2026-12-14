@@ -110,11 +110,9 @@ public final class Frames {
         return out;
     }
 
-    /** True when the account signed in is the developer's, taken from the build config. */
+    /** True when the account signed in is the developer's, matched against the build's hash. */
     public static boolean isDeveloper() {
-        String developer = BuildConfig.DEV_EMAIL == null ? "" : BuildConfig.DEV_EMAIL.trim();
-        String email = com.studamic.app.cloud.Cloud.email();
-        return !developer.isEmpty() && developer.equalsIgnoreCase(email);
+        return com.studamic.app.cloud.Cloud.isDeveloperEmail(com.studamic.app.cloud.Cloud.email());
     }
 
     /** What the person has actually done, read once so fifty frames cost one pass over the data. */

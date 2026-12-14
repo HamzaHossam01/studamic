@@ -16,7 +16,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:text="@string/color_hue"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/tok_ink_label"
         android:textSize="13sp" />
 
     <SeekBar
@@ -29,7 +29,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/color_saturation"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/tok_ink_label"
         android:textSize="13sp" />
 
     <SeekBar
@@ -42,7 +42,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/color_brightness"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/tok_ink_label"
         android:textSize="13sp" />
 
     <SeekBar

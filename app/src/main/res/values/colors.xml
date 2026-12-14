@@ -1,44 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Graphite surfaces, one blue signal, one hairline. Nothing else. -->
+<!--
+  Light slot (paper). Every colour here is a token the design system names; values-night/colors.xml
+  carries the same names for dark mode. Screens must never name a raw colour.
+-->
     <color name="brand">#1E6BFF</color>
-    <!-- Streak and streak states only. -->
-    <color name="streak">#7FC4FF</color>
-    <!-- The second accent: small details, the mark's sand, the plus, the selected nav label. Never a fill. -->
-    <color name="accent_soft">#7FC4FF</color>
-    <color name="ring_track">#16202B</color>
+    <color name="streak">#1B5FD0</color>
+    <color name="accent_soft">#1B5FD0</color>
+    <color name="ring_track">#241C1B18</color>
     <color name="on_brand">#FFFFFF</color>
-    <!-- Dark label for the light accent fill: 11.6:1 against #7FC4FF. -->
-    <color name="on_accent">#0B0F14</color>
-    <color name="brand_deep">#123FA8</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="brand_deep">#175BC9</color>
     <color name="accent">#1E6BFF</color>
-    <color name="accent_text">#7FA9FF</color>
-    <color name="bg">#0E1013</color>
-    <color name="card_bg">#16191E</color>
-    <color name="surface_alt">#1D2127</color>
-    <color name="text_primary">#F2F4F7</color>
-    <color name="text_secondary">#98A1AE</color>
-    <color name="text_hint">#5C98A1AE</color>
-    <color name="divider">#262B33</color>
-    <color name="overlay_bg">#F80A0B0D</color>
+    <color name="accent_text">#1B5FD0</color>
+    <color name="bg">#F7F5EF</color>
+    <color name="card_bg">#F8F5ED</color>
+    <color name="surface_alt">#F1EDE3</color>
+    <color name="text_primary">#1C1B18</color>
+    <color name="text_secondary">#3E3B34</color>
+    <color name="text_hint">#746F63</color>
+    <color name="divider">#EAE6DA</color>
+    <color name="overlay_bg">#331C1B18</color>
     <color name="ic_launcher_background">#1E6BFF</color>
-    <color name="heat_0">#1A1E24</color>
-    <color name="heat_1">#14243D</color>
-    <color name="heat_2">#173A6B</color>
-    <color name="heat_3">#1B4E9B</color>
+    <color name="heat_0">#EAE6DA</color>
+    <color name="heat_1">#D7E3FF</color>
+    <color name="heat_2">#A9C4FF</color>
+    <color name="heat_3">#6E9BFF</color>
     <color name="heat_4">#1E6BFF</color>
-    <!-- The developer's mark: one place for the gold, used by the crown, the name and the frame. -->
-    <color name="dev_gold">#F2C14E</color>
-    <color name="dev_gold_fill">#33F2C14E</color>
-    <!-- Profile frame rings: one colour per earning family, no purple anywhere. -->
+    <color name="dev_gold">#8A6417</color>
+    <color name="dev_gold_fill">#338A6417</color>
     <color name="frame_streak">#1E6BFF</color>
-    <color name="frame_longest">#7FC4FF</color>
+    <color name="frame_longest">#4B8BFF</color>
     <color name="frame_hours">#123FA8</color>
-    <color name="frame_sessions">#4FD1A5</color>
-    <color name="frame_subjects">#7FA9FF</color>
-    <color name="frame_days">#5B8DEF</color>
-    <color name="frame_goal">#E8A33D</color>
-    <color name="frame_points">#9DB4D6</color>
-    <color name="frame_clean">#34C7A0</color>
-    <color name="frame_cards">#6E8BFF</color>
+    <color name="frame_sessions">#1F8A6B</color>
+    <color name="frame_subjects">#3D6FD8</color>
+    <color name="frame_days">#1E6BFF</color>
+    <color name="frame_goal">#9A6512</color>
+    <color name="frame_points">#5A6B85</color>
+    <color name="frame_clean">#12795F</color>
+    <color name="frame_cards">#3D5BD0</color>
+
+    <!-- ===== the approved design: paper, one blue signal, hairlines ===== -->
+    <color name="surface">#F7F5EF</color>
+    <color name="sky_base">#F8F5ED</color>
+    <color name="sky_radial">#FDFCF8</color>
+    <color name="sky_border">#E3DED0</color>
+    <color name="rule_section">#E5E0D3</color>
+    <color name="rule_row">#EAE6DA</color>
+    <color name="ink_primary">#1C1B18</color>
+    <color name="ink_body">#1C1B18</color>
+    <color name="ink_secondary">#2B2924</color>
+    <color name="ink_label">#3E3B34</color>
+    <color name="ink_tertiary">#6B665B</color>
+    <color name="ink_faint">#746F63</color>
+    <color name="signal">#1E6BFF</color>
+    <color name="signal_ink">#1B5FD0</color>
+    <color name="signal_on_dark">#175BC9</color>
+    <color name="signal_wash">#0A1E6BFF</color>
+    <color name="signal_border">#801E6BFF</color>
+    <color name="track">#241C1B18</color>
+    <!-- component ink the design draws itself (star, stamp, pencil, card gradients) -->
+    <color name="star_body">#121C1B18</color>
+    <color name="star_stroke_color">#1C1B18</color>
+    <color name="star_ring">#521E6BFF</color>
+    <color name="star_glow">#001E6BFF</color>
+    <color name="pencil_ink">#8C1E6BFF</color>
+    <color name="stamp_border">#8C1B5FD0</color>
+    <color name="stamp_inset">#241B5FD0</color>
+    <color name="sky_radial_end">#00F8F5ED</color>
+    <color name="glow_start">#D9FFFFFF</color>
+    <color name="glow_mid">#66FFFFFF</color>
+    <color name="glow_end">#00FFFFFF</color>
 </resources>

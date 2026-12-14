@@ -19,7 +19,7 @@ import com.studamic.app.data.Db;
 import java.util.List;
 
 /** Decks per subject, offline: every card lives on the device. */
-public class FlashcardsActivity extends AppCompatActivity {
+public class FlashcardsActivity extends com.studamic.app.ui.StudamicActivity {
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -35,6 +35,7 @@ public class FlashcardsActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_flashcards);
+        findViewById(R.id.screen_back).setOnClickListener(v -> finish());
         com.studamic.app.ui.Ui.padForSystemBar(findViewById(R.id.card_list));
         subjectId = getIntent().getLongExtra("subject_id", -1L);
         subjectName = getIntent().getStringExtra("subject_name");
@@ -66,17 +67,26 @@ public class FlashcardsActivity extends AppCompatActivity {
         reload();
     }
 
+    /** Card text sits at the row's reading start, so an Arabic card in the English screen
+     * does not jump to the far edge and read as a broken row. */
+    private void start(TextView view) {
+        view.setGravity(android.view.Gravity.START | android.view.Gravity.TOP);
+        view.setTextAlignment(TextView.TEXT_ALIGNMENT_VIEW_START);
+    }
+
     private void reload() {
         Db db = Db.get(this);
         int due = db.dueCards(subjectId);
         List<Db.Card> cards = db.cards(subjectId);
-        dueLine.setText(getString(R.string.cards_due_line, Fmt.num(due), Fmt.num(cards.size())));
+        int total = cards.size();
+        dueLine.setText(getString(R.string.cards_due_line, Fmt.num(due),
+                getResources().getQuantityString(R.plurals.cards_total, total, Fmt.num(total))));
 
         list.removeAllViews();
         if (cards.isEmpty()) {
             TextView empty = new TextView(this);
             empty.setText(R.string.cards_empty);
-            empty.setTextColor(getColor(R.color.text_secondary));
+            empty.setTextColor(Tok.color(R.attr.tok_ink_label));
             empty.setTextSize(13f);
             int pad = Math.round(24 * getResources().getDisplayMetrics().density);
             empty.setPadding(pad, pad, pad, pad);
@@ -93,21 +103,24 @@ public class FlashcardsActivity extends AppCompatActivity {
 
             TextView front = new TextView(this);
             front.setText(card.front);
-            front.setTextColor(getColor(R.color.text_primary));
+            front.setTextColor(Tok.color(R.attr.tok_ink_primary));
             front.setTextSize(15f);
+            start(front);
             row.addView(front);
 
             TextView back = new TextView(this);
             back.setText(card.back);
-            back.setTextColor(getColor(R.color.text_secondary));
+            back.setTextColor(Tok.color(R.attr.tok_ink_label));
             back.setTextSize(13f);
+            start(back);
             row.addView(back);
 
             TextView state = new TextView(this);
             state.setText(getString(R.string.card_state, Fmt.num(card.reps),
                     Fmt.duration(card.intervalDays * 86_400_000L)));
-            state.setTextColor(getColor(R.color.text_secondary));
+            state.setTextColor(Tok.color(R.attr.tok_ink_label));
             state.setTextSize(11f);
+            start(state);
             row.addView(state);
 
             row.setOnClickListener(v -> editCard(card));
@@ -166,7 +179,7 @@ public class FlashcardsActivity extends AppCompatActivity {
             chosen[0] = subjects.get(0).id;
             TextView picker = new TextView(this);
             picker.setText(getString(R.string.card_subject, names[0]));
-            picker.setTextColor(getColor(R.color.accent_text));
+            picker.setTextColor(Tok.color(R.attr.tok_signal_ink));
             picker.setTextSize(13f);
             picker.setPadding(0, pad / 2, 0, 0);
             final List<Db.Subject> subjectList = subjects;

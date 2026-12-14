@@ -3,7 +3,7 @@
     xmlns:sb="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
+    android:background="?attr/tok_surface"
     android:orientation="vertical"
     android:padding="20dp">
 
@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:text="@string/onboarding_title"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/tok_ink_primary"
         android:textSize="26sp"
         android:textStyle="bold" />
 
@@ -22,7 +22,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/tok_ink_label"
         android:textSize="13sp" />
 
     <FrameLayout
@@ -43,7 +43,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/onboarding_notif_title"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -52,7 +52,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/onboarding_notif_why"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="15sp" />
 
             <TextView
@@ -60,7 +60,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:textColor="@color/accent_soft"
+                android:textColor="?attr/tok_signal_ink"
                 android:textSize="14sp"
                 android:textStyle="bold" />
             <com.studamic.app.ui.AppButton
@@ -85,7 +85,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/onboarding_access_title"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -94,7 +94,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/onboarding_access_why"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="15sp" />
 
             <TextView
@@ -102,7 +102,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:textColor="@color/accent_soft"
+                android:textColor="?attr/tok_signal_ink"
                 android:textSize="14sp"
                 android:textStyle="bold" />
             <com.studamic.app.ui.AppButton
@@ -118,7 +118,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:text="@string/accessibility_restricted_hint"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -135,7 +135,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/onboarding_dnd_title"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -144,7 +144,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/onboarding_dnd_why"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="15sp" />
 
             <TextView
@@ -152,7 +152,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:textColor="@color/accent_soft"
+                android:textColor="?attr/tok_signal_ink"
                 android:textSize="14sp"
                 android:textStyle="bold" />
             <com.studamic.app.ui.AppButton
@@ -177,7 +177,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/onboarding_alarm_title"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -186,7 +186,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/onboarding_alarm_why"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="15sp" />
 
             <TextView
@@ -194,7 +194,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:textColor="@color/accent_soft"
+                android:textColor="?attr/tok_signal_ink"
                 android:textSize="14sp"
                 android:textStyle="bold" />
             <com.studamic.app.ui.AppButton
@@ -219,7 +219,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/onboarding_battery_title"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -228,7 +228,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/onboarding_battery_why"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="15sp" />
 
             <TextView
@@ -236,7 +236,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:textColor="@color/accent_soft"
+                android:textColor="?attr/tok_signal_ink"
                 android:textSize="14sp"
                 android:textStyle="bold" />
             <com.studamic.app.ui.AppButton
@@ -261,7 +261,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/onboarding_cal_title"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -270,7 +270,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/onboarding_cal_why"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="15sp" />
 
             <TextView
@@ -278,7 +278,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:textColor="@color/accent_soft"
+                android:textColor="?attr/tok_signal_ink"
                 android:textSize="14sp"
                 android:textStyle="bold" />
             <com.studamic.app.ui.AppButton
@@ -303,7 +303,7 @@
         android:layout_marginTop="12dp"
         android:background="?android:attr/selectableItemBackground"
         android:text="@string/onboarding_drive_signin"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/tok_ink_label"
         android:textSize="13sp" />
 
     <LinearLayout

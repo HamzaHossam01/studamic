@@ -5,7 +5,7 @@
     android:viewportWidth="14"
     android:viewportHeight="14">
     <path android:pathData="M3.5,5.5 L7,9 L10.5,5.5"
-        android:strokeColor="@color/text_secondary"
+        android:strokeColor="?attr/tok_ink_label"
         android:strokeWidth="1.5"
         android:strokeLineCap="round" />
 </vector>

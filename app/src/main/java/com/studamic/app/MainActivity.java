@@ -1,5 +1,6 @@
 package com.studamic.app;
 
+import com.studamic.app.ui.Tok;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -24,7 +25,9 @@ import com.studamic.app.ui.SubjectsFragment;
 import com.studamic.app.ui.TimerFragment;
 import com.studamic.app.util.Notifications;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends com.studamic.app.ui.StudamicActivity {
+
+    private com.studamic.app.ui.StreakFooter streakFooter;
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -86,6 +89,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        streakFooter = findViewById(R.id.streak_footer);
         Notifications.ensureChannels(this);
 
         nav = findViewById(R.id.bottom_nav);
@@ -114,7 +118,10 @@ public class MainActivity extends AppCompatActivity {
 
 
         Prefs prefs = new Prefs(this);
-        if (!prefs.onboardingDone()) {
+        // The account comes first on a fresh install; the permissions cards follow it.
+        if (!prefs.accountSetupDone()) {
+            startActivity(new Intent(this, com.studamic.app.ui.AccountActivity.class));
+        } else if (!prefs.onboardingDone()) {
             startActivity(new Intent(this, com.studamic.app.ui.OnboardingActivity.class));
         }
         // after the first layout, so the screen a shortcut opens is really built
@@ -124,7 +131,10 @@ public class MainActivity extends AppCompatActivity {
             openTimerAndStart();
             getIntent().removeExtra(EXTRA_START_TIMER);
         }
-    }
+    
+        // Invitations waiting for this account are shown once, and any answered today pay out.
+        com.studamic.app.cloud.NudgeSync.onAppOpen(this);
+}
 
     /** If the process was killed while a session was running, bring the foreground service back. */
     private void restoreRunningTimer() {
@@ -184,6 +194,24 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showTab(int itemId) {
+        // the streak belongs to Home: on every other screen it would sit on top of the work
+        boolean onHome = itemId == R.id.nav_home;
+        View streak = findViewById(R.id.streak_footer);
+        if (streak != null) {
+            streak.setVisibility(onHome ? View.VISIBLE : View.GONE);
+        }
+        View streakRule = findViewById(R.id.streak_rule);
+        if (streakRule != null) {
+            streakRule.setVisibility(onHome ? View.VISIBLE : View.GONE);
+        }
+        // the content ends where the bar begins, so the last row of Home can be scrolled to
+        final View container = findViewById(R.id.container);
+        if (container != null) {
+            container.setPadding(0, 0, 0, 0);
+            if (onHome && streak != null) {
+                streak.post(() -> container.setPadding(0, 0, 0, streak.getHeight()));
+            }
+        }
         String tag = tagFor(itemId);
         FragmentManager fm = getSupportFragmentManager();
         FragmentTransaction tx = fm.beginTransaction();
@@ -216,7 +244,7 @@ public class MainActivity extends AppCompatActivity {
         container.removeAllViews();
         android.widget.TextView message = new android.widget.TextView(this);
         message.setText(R.string.crash_body);
-        message.setTextColor(getColor(R.color.text_secondary));
+        message.setTextColor(Tok.color(R.attr.tok_ink_label));
         int pad = Math.round(24 * getResources().getDisplayMetrics().density);
         message.setPadding(pad, pad, pad, pad);
         container.addView(message);
@@ -253,6 +281,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /** Used when the person needs the account: the groups tab is where signing in lives. */
+    public void openGroupsTab() {
+        nav.setSelectedItemId(R.id.nav_groups);
+    }
+
     public void openSubjectsTab() {
         nav.setSelectedItemId(R.id.nav_subjects);
     }
@@ -269,12 +302,19 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (streakFooter != null) {
+            streakFooter.refresh();
+        }
         applySavedTabOrder();
         maybeOfferCalendar();
         maybeAskProfile();
         com.studamic.app.drive.DriveSync.checkRestore(this);
         com.studamic.app.drive.DriveSync.maybeBackup(this);
         com.studamic.app.drive.DriveSync.explainOnce(this);
+        com.studamic.app.update.Updater.checkQuietly(this);
+        com.studamic.app.update.Updater.resumePending(this);
+        // a week without a look: one gentle prompt, never during a session
+        com.studamic.app.update.UpdateNudge.prompt(this);
         if (System.currentTimeMillis() - new Prefs(this).lastProfilePush() > 15L * 60L * 1000L) {
             com.studamic.app.cloud.Cloud.pushProfile(this);
         }

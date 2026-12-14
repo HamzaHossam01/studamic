@@ -14,7 +14,7 @@ import com.studamic.app.R;
 import com.studamic.app.timer.TimerEngine;
 import com.studamic.app.ui.Fmt;
 
-public class OverlayActivity extends AppCompatActivity {
+public class OverlayActivity extends com.studamic.app.ui.StudamicActivity {
 
     @Override
     protected void attachBaseContext(android.content.Context base) {

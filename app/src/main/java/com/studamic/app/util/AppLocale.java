@@ -84,7 +84,9 @@ public final class AppLocale {
     }
 
     private static Context wrapOrThrow(Context base) {
-        Locale locale = Locale.forLanguageTag(languageTag(base));
+        // The approved design uses Latin digits in both languages, so the resource locale
+        // asks for the Latin numbering system while staying an Arabic locale for text.
+        Locale locale = Locale.forLanguageTag(languageTag(base) + "-u-nu-latn");
         Configuration config = new Configuration(base.getResources().getConfiguration());
         config.setLocale(locale);
         config.setLayoutDirection(locale);

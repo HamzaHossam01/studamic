@@ -87,7 +87,8 @@ public final class FloatingTimer {
             return false;
         }
         try {
-            view = LayoutInflater.from(app).inflate(R.layout.view_floating_timer, null, false);
+            view = LayoutInflater.from(com.studamic.app.util.AppLocale.wrap(app))
+                    .inflate(R.layout.view_floating_timer, null, false);
         } catch (RuntimeException e) {
             return false;
         }

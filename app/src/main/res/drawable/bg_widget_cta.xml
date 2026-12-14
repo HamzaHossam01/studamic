@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's action wears the same accent treatment as the app's primary button, so the
+     widget looks like the app it belongs to. Square corners, one hairline, no shadow. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/tok_cta_fill" />
+    <stroke android:width="1dp" android:color="?attr/tok_cta_border" />
+    <corners android:radius="0dp" />
+</shape>

@@ -21,21 +21,24 @@ import com.studamic.app.util.Notifications;
 public class StudamicWidgetProvider extends AppWidgetProvider {
 
     static SharedPreferences prefs(Context ctx) {
-        return ctx.getSharedPreferences("widget", Context.MODE_PRIVATE);
+        SharedPreferences sp = ctx.getSharedPreferences("widget", Context.MODE_PRIVATE);
+        // the widget's own settings are sealed like everything else the app keeps
+        com.studamic.app.data.Safe.convert(sp);
+        return sp;
     }
 
     static long subjectId(Context ctx, int widgetId) {
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             return -1L;
         }
-        return prefs(ctx).getLong("subject_" + widgetId, -1L);
+        return com.studamic.app.data.Safe.longNumber(prefs(ctx), "subject_" + widgetId, -1L);
     }
 
     static boolean strictFor(Context ctx, int widgetId) {
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             return new com.studamic.app.data.Prefs(ctx).strictFocus();
         }
-        return prefs(ctx).getBoolean("strict_" + widgetId,
+        return com.studamic.app.data.Safe.flag(prefs(ctx), "strict_" + widgetId,
                 new com.studamic.app.data.Prefs(ctx).strictFocus());
     }
 
@@ -53,6 +56,14 @@ public class StudamicWidgetProvider extends AppWidgetProvider {
         }
     }
 
+    /**
+     * A widget is only a few cells wide. Arabic writes the figure in words, which is longer than
+     * "3h 40m", so the long form gets a size that fits instead of being cut off.
+     */
+    public static float totalTextSize(CharSequence total) {
+        return total == null || total.length() > 12 ? 15f : 22f;
+    }
+
     private static RemoteViews build(Context ctx, int widgetId) {
         RemoteViews views = new RemoteViews(ctx.getPackageName(), R.layout.widget_studamic);
         TimerEngine engine = TimerEngine.get(ctx);
@@ -60,7 +71,10 @@ public class StudamicWidgetProvider extends AppWidgetProvider {
         Db.Subject subject = subjectId > 0L ? Db.get(ctx).subject(subjectId) : null;
         views.setTextViewText(R.id.widget_title, ctx.getString(R.string.widget_title));
         views.setTextViewText(R.id.widget_subject, subject == null ? "" : subject.name);
-        views.setTextViewText(R.id.widget_total, Fmt.duration(Goals.todayMs(ctx)));
+        CharSequence total = Fmt.duration(Goals.todayMs(ctx));
+        views.setTextViewText(R.id.widget_total, total);
+        views.setTextViewTextSize(R.id.widget_total,
+                android.util.TypedValue.COMPLEX_UNIT_SP, totalTextSize(total));
         views.setOnClickPendingIntent(R.id.widget_total, Notifications.openApp(ctx));
 
         if (engine.isRunning()) {

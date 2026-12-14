@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
-    android:fillViewport="true">
+    android:background="?attr/tok_surface"
+    android:fillViewport="true"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -11,14 +13,33 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/settings_profile"
-            android:textColor="@color/text_primary"
-            android:layout_marginTop="24dp"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/settings_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/groups_back"
+                android:padding="8dp"
+                android:src="@drawable/ic_chevron_left"
+                app:tint="?attr/tok_ink_primary" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:text="@string/settings_profile"
+                android:textColor="?attr/tok_ink_primary"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/profile_photo_row"
@@ -30,20 +51,22 @@
             android:orientation="horizontal"
             android:padding="16dp">
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/settings_photo"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp" />
-
             <ImageView
                 android:id="@+id/profile_photo"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
+                android:background="@drawable/bg_avatar_frame"
                 android:contentDescription="@null"
-                android:src="@mipmap/ic_launcher" />
+                android:scaleType="centerCrop" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/settings_photo"
+                android:textColor="?attr/tok_ink_primary"
+                android:textSize="15sp" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/profile_name_row"
@@ -51,31 +74,33 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:background="@drawable/bg_row"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:padding="16dp">
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:text="@string/settings_name"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="15sp" />
 
             <EditText
                 android:id="@+id/profile_name"
-                android:layout_width="170dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="end"
+                android:layout_marginTop="4dp"
+                android:background="@null"
+                android:gravity="center_vertical|start"
                 android:hint="@string/settings_name_hint"
                 android:imeOptions="actionDone"
                 android:inputType="textPersonName"
-                android:maxLines="1"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_hint"
-                android:textSize="15sp"
-                android:background="@android:color/transparent" />
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:textAlignment="viewStart"
+                android:textColor="?attr/tok_ink_primary"
+                android:textColorHint="?attr/tok_ink_faint"
+                android:textDirection="locale"
+                android:textSize="15sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -98,7 +123,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/settings_edit_profile"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/tok_ink_primary"
                     android:textSize="15sp" />
 
                 <TextView
@@ -106,7 +131,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="@string/settings_edit_profile_hint"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/tok_ink_label"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -114,7 +139,7 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_chevron_left" />
+                android:src="@drawable/ic_chevron_right" />
         </LinearLayout>
 
         <LinearLayout
@@ -132,23 +157,26 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/settings_student_type"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="15sp" />
 
             <com.google.android.material.textfield.MaterialAutoCompleteTextView
                 android:id="@+id/student_type_input"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_input"
+                android:background="@null"
+                android:drawableEnd="@drawable/ic_chevron_down"
+                android:drawablePadding="6dp"
+                android:drawableTint="?attr/tok_ink_label"
                 android:inputType="none"
                 android:minHeight="40dp"
-                android:minWidth="128dp"
+                android:minWidth="0dp"
                 android:paddingStart="12dp"
-                android:paddingEnd="12dp"
+                android:paddingEnd="0dp"
                 android:paddingTop="8dp"
                 android:paddingBottom="8dp"
                 android:popupBackground="@drawable/bg_menu"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -156,7 +184,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/settings_pomodoro"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:layout_marginTop="24dp"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -176,14 +204,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/settings_work_len"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/work_minutes_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -202,14 +230,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/settings_break_len"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/break_minutes_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -218,7 +246,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/settings_goal"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -237,14 +265,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/settings_goal_row"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/goal_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -253,7 +281,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/settings_reminders"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -272,10 +300,10 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/settings_reminders_off"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="15sp" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.studamic.app.ui.DesignToggle
                 android:id="@+id/reminders_switch"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
@@ -296,14 +324,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/settings_reminder_time"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/reminder_time_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -312,7 +340,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="@string/settings_reminder_days"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="13sp" />
 
         <LinearLayout
@@ -327,7 +355,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/settings_block"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -336,7 +364,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="@string/settings_block_explain"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="13sp" />
 
         <TextView
@@ -344,7 +372,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:textColor="@color/accent_text"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -364,7 +392,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/accessibility_restricted_hint"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="13sp" />
 
         <LinearLayout
@@ -386,10 +414,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/settings_whitelist_mode"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/tok_ink_primary"
                     android:textSize="15sp" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
+                <com.studamic.app.ui.DesignToggle
                     android:id="@+id/whitelist_switch"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
@@ -400,7 +428,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="@string/settings_whitelist_explain"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -410,7 +438,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text="@string/settings_blocked_none"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="14sp" />
 
         <Button
@@ -429,7 +457,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="14sp" />
 
         <Button
@@ -448,7 +476,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/settings_dnd"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -457,7 +485,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="@string/settings_dnd_explain"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="13sp" />
 
         <LinearLayout
@@ -475,14 +503,46 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/settings_reminders_off"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="15sp" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.studamic.app.ui.DesignToggle
                 android:id="@+id/dnd_switch"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
         </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_row"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/mute_invites_state"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/settings_mute_invites"
+                android:textColor="?attr/tok_ink_primary"
+                android:textSize="15sp" />
+
+            <com.studamic.app.ui.DesignToggle
+                android:id="@+id/mute_invites_switch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/settings_mute_invites_note"
+            android:textColor="?attr/tok_ink_label"
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/open_dnd"
@@ -500,7 +560,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/settings_strict"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -509,7 +569,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="@string/settings_strict_explain"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="13sp" />
 
         <LinearLayout
@@ -527,10 +587,10 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/strict_off"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="15sp" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.studamic.app.ui.DesignToggle
                 android:id="@+id/strict_focus_switch"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
@@ -541,7 +601,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/settings_data"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -583,7 +643,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/settings_drive_title"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -593,8 +653,17 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="@string/settings_drive_off"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/drive_last"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="?attr/tok_ink_label"
+            android:textSize="12sp"
+            android:visibility="gone" />
 
         <Button
             android:id="@+id/drive_signin"
@@ -618,20 +687,20 @@
             android:layout_marginTop="8dp"
             android:text="@string/settings_drive_upload" />
 
-        <com.google.android.material.materialswitch.MaterialSwitch
+        <com.studamic.app.ui.DesignToggle
             android:id="@+id/drive_auto"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text="@string/settings_drive_auto"
-            android:textColor="@color/text_primary" />
+            android:textColor="?attr/tok_ink_primary" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="@string/settings_drive_hint"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="13sp" />
 
 
@@ -640,7 +709,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/settings_language"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -659,17 +728,69 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/settings_language"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/language_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="14sp" />
         </LinearLayout>
 
+
+        <LinearLayout
+            android:id="@+id/theme_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_row"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/settings_theme"
+                android:textColor="?attr/tok_ink_primary"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/theme_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/tok_ink_label"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/font_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_row"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/settings_font"
+                android:textColor="?attr/tok_ink_primary"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/font_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/tok_ink_label"
+                android:textSize="14sp" />
+        </LinearLayout>
         <LinearLayout
             android:id="@+id/tab_order_row"
             android:layout_width="match_parent"
@@ -685,14 +806,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/settings_tab_order"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="15sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/settings_tab_order_hint"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -711,14 +832,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/settings_frames"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/tok_ink_primary"
                 android:textSize="15sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/settings_frames_hint"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/tok_ink_label"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -743,7 +864,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/frame_show_groups"
                     android:textAlignment="viewStart"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/tok_ink_primary"
                     android:textSize="15sp" />
 
                 <TextView
@@ -752,12 +873,61 @@
                     android:layout_marginTop="2dp"
                     android:text="@string/frame_show_groups_en"
                     android:textAlignment="viewStart"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/tok_ink_label"
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.studamic.app.ui.DesignToggle
                 android:id="@+id/frame_show_switch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/update_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_row"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/update_row"
+                android:textColor="?attr/tok_ink_primary"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/update_row_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/tok_ink_label"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_row"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/settings_update_reminder"
+                android:textColor="?attr/tok_ink_primary"
+                android:textSize="15sp" />
+
+            <com.studamic.app.ui.DesignToggle
+                android:id="@+id/update_reminder_switch"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
         </LinearLayout>
@@ -767,7 +937,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/settings_permissions"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -776,7 +946,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="14sp" />
 
         <TextView
@@ -784,7 +954,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="14sp" />
 
         <TextView
@@ -792,7 +962,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="14sp" />
 
         <TextView
@@ -800,7 +970,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="14sp" />
 
         <TextView
@@ -808,7 +978,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="14sp" />
 
         <Button
@@ -834,7 +1004,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="@string/settings_about"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="12sp" />
 
         <TextView
@@ -842,7 +1012,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="12sp" />
 
     </LinearLayout>

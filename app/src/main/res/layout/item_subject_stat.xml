@@ -12,14 +12,14 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/tok_ink_primary"
         android:textSize="15sp" />
 
     <TextView
         android:id="@+id/row_value"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/tok_ink_label"
         android:textSize="14sp" />
 
 </LinearLayout>

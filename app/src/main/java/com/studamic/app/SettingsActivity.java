@@ -1,5 +1,6 @@
 package com.studamic.app;
 
+import com.studamic.app.ui.Tok;
 import android.app.TimePickerDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -18,13 +19,14 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 
-import com.google.android.material.materialswitch.MaterialSwitch;
+import android.widget.CompoundButton;
 import com.studamic.app.backup.BackupUtil;
 import com.studamic.app.drive.DriveBackup;
 import com.studamic.app.drive.DriveSyncJob;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.studamic.app.data.Avatar;
 import com.studamic.app.data.Prefs;
+import com.studamic.app.ui.ThemeManager;
 import com.studamic.app.reminder.ReminderScheduler;
 import com.studamic.app.ui.Fmt;
 import com.studamic.app.ui.OnboardingActivity;
@@ -33,7 +35,7 @@ import com.studamic.app.util.Perms;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-public class SettingsActivity extends AppCompatActivity {
+public class SettingsActivity extends com.studamic.app.ui.StudamicActivity {
     private EditText profileNameField;
 
     @Override
@@ -43,7 +45,7 @@ public class SettingsActivity extends AppCompatActivity {
 
     private Prefs prefs;
     private TextView driveState;
-    private MaterialSwitch driveAuto;
+    private CompoundButton driveAuto;
 
     private final ActivityResultLauncher<String> pickPhoto = registerForActivityResult(
             new ActivityResultContracts.GetContent(), uri -> {
@@ -59,10 +61,27 @@ public class SettingsActivity extends AppCompatActivity {
 
     private final ActivityResultLauncher<Intent> driveSignIn = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
+                try {
                 refreshDrive();
                 if (!DriveBackup.signedInEmail(this).isEmpty()) {
+                    // Signing in is the person saying yes to a copy in Drive, so the automatic
+                    // upload starts from here instead of waiting to be switched on separately.
+                    if (!prefs.driveAuto()) {
+                        prefs.setDriveAuto(true);
+                    }
+                    if (!DriveSyncJob.schedule(this, true)) {
+                        // the system would not take the job: the switch must not claim it did
+                        prefs.setDriveAuto(false);
+                        noteDriveNotScheduled();
+                    }
+                    uploadToDrive();
                     // A new phone: bring the latest Drive copy back without being asked.
                     com.studamic.app.drive.DriveSync.checkRestore(this, true);
+                }
+                } catch (Throwable t) {
+                    // a result callback must never take the screen down with it
+                    com.studamic.app.drive.DriveSync.reason(t);
+                    noteDriveNotScheduled();
                 }
             });
     private TextView workValue;
@@ -75,10 +94,11 @@ public class SettingsActivity extends AppCompatActivity {
     private TextView reminderTimeValue;
     private TextView dndState;
     private TextView languageValue;
-    private MaterialSwitch remindersSwitch;
-    private MaterialSwitch whitelistSwitch;
-    private MaterialSwitch dndSwitch;
-    private MaterialSwitch strictSwitch;
+    private CompoundButton remindersSwitch;
+    private CompoundButton whitelistSwitch;
+    private CompoundButton dndSwitch;
+    private CompoundButton strictSwitch;
+    private CompoundButton updateReminderSwitch;
     private android.widget.TextView strictState;
 
     private final ActivityResultLauncher<String> createCsv = registerForActivityResult(
@@ -108,6 +128,9 @@ public class SettingsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_settings);
         ((TextView) findViewById(R.id.app_version)).setText(
                 getString(R.string.settings_version, BuildConfig.VERSION_NAME));
+        ((TextView) findViewById(R.id.update_row_value)).setText(BuildConfig.VERSION_NAME);
+        findViewById(R.id.update_row).setOnClickListener(v ->
+                com.studamic.app.update.Updater.checkNow(this));
         com.studamic.app.ui.Ui.padForSystemBar(findViewById(android.R.id.content));
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle(R.string.settings_title);
@@ -115,6 +138,7 @@ public class SettingsActivity extends AppCompatActivity {
         }
 
         prefs = new Prefs(this);
+        findViewById(R.id.settings_back).setOnClickListener(v -> finish());
         workValue = findViewById(R.id.work_minutes_value);
         breakValue = findViewById(R.id.break_minutes_value);
         goalValue = findViewById(R.id.goal_value);
@@ -126,6 +150,14 @@ public class SettingsActivity extends AppCompatActivity {
         dndState = findViewById(R.id.dnd_state);
         languageValue = findViewById(R.id.language_value);
         remindersSwitch = findViewById(R.id.reminders_switch);
+        updateReminderSwitch = findViewById(R.id.update_reminder_switch);
+        updateReminderSwitch.setChecked(prefs.updateReminderOn());
+        updateReminderSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            prefs.setUpdateReminderOn(isChecked);
+            if (!isChecked) {
+                prefs.setUpdateReminderShownAt(System.currentTimeMillis());
+            }
+        });
         whitelistSwitch = findViewById(R.id.whitelist_switch);
         dndSwitch = findViewById(R.id.dnd_switch);
         strictSwitch = findViewById(R.id.strict_focus_switch);
@@ -175,6 +207,8 @@ public class SettingsActivity extends AppCompatActivity {
         findViewById(R.id.choose_allowed).setOnClickListener(v -> chooseApps(InstalledAppsActivity.MODE_ALLOW));
         findViewById(R.id.reminder_time_row).setOnClickListener(v -> pickReminderTime());
         findViewById(R.id.language_row).setOnClickListener(v -> pickLanguage());
+        findViewById(R.id.theme_row).setOnClickListener(v -> pickTheme());
+        findViewById(R.id.font_row).setOnClickListener(v -> pickFont());
         findViewById(R.id.tab_order_row).setOnClickListener(v ->
                 startActivity(new android.content.Intent(this,
                         com.studamic.app.ui.TabOrderActivity.class)));
@@ -183,7 +217,7 @@ public class SettingsActivity extends AppCompatActivity {
         findViewById(R.id.frames_row).setOnClickListener(v ->
                 startActivity(new android.content.Intent(this,
                         com.studamic.app.ui.FramesActivity.class)));
-        com.google.android.material.materialswitch.MaterialSwitch frameShow =
+        CompoundButton frameShow =
                 findViewById(R.id.frame_show_switch);
         frameShow.setChecked(prefs.showFrame());
         frameShow.setOnCheckedChangeListener((button, checked) -> {
@@ -198,16 +232,22 @@ public class SettingsActivity extends AppCompatActivity {
             if (DriveBackup.signedInEmail(this).isEmpty()) {
                 driveSignIn.launch(DriveBackup.signInIntent(this));
             } else {
-                DriveBackup.signOut(this);
-                DriveSyncJob.schedule(this, false);
-                refreshDrive();
+                askDriveSignOut();
             }
         });
         findViewById(R.id.drive_upload).setOnClickListener(v -> uploadToDrive());
         driveAuto.setOnCheckedChangeListener((button, checked) -> {
+            if (checked && !DriveSyncJob.schedule(this, true)) {
+                // never leave the switch on when the system refused the job behind it
+                prefs.setDriveAuto(false);
+                refreshDrive();
+                noteDriveNotScheduled();
+                return;
+            }
             prefs.setDriveAuto(checked);
-            DriveSyncJob.schedule(this, checked);
-            if (checked) {
+            if (!checked) {
+                DriveSyncJob.schedule(this, false);
+            } else {
                 uploadToDrive();
             }
         });
@@ -230,12 +270,12 @@ public class SettingsActivity extends AppCompatActivity {
         thresholdRow.setLayoutParams(rowParams);
         android.widget.TextView thresholdLabel = new android.widget.TextView(this);
         thresholdLabel.setText(R.string.settings_att_threshold);
-        thresholdLabel.setTextColor(getColor(R.color.text_primary));
+        thresholdLabel.setTextColor(Tok.color(R.attr.tok_ink_primary));
         thresholdLabel.setTextSize(15f);
         thresholdLabel.setLayoutParams(new android.widget.LinearLayout.LayoutParams(
                 0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         final android.widget.TextView thresholdValue = new android.widget.TextView(this);
-        thresholdValue.setTextColor(getColor(R.color.text_secondary));
+        thresholdValue.setTextColor(Tok.color(R.attr.tok_ink_label));
         thresholdValue.setTextSize(14f);
         thresholdRow.addView(thresholdLabel);
         thresholdRow.addView(thresholdValue);
@@ -287,6 +327,15 @@ public class SettingsActivity extends AppCompatActivity {
             prefs.setStrictFocus(isChecked);
             refresh();
         });
+        CompoundButton muteSwitch =
+                findViewById(R.id.mute_invites_switch);
+        muteSwitch.setChecked(prefs.muteInvites());
+        muteSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            prefs.setMuteInvites(isChecked);
+            // The account carries the flag so anyone about to invite him sees it.
+            com.studamic.app.cloud.Cloud.pushProfile(this);
+            refresh();
+        });
         dndSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             prefs.setDndDuringSession(isChecked);
             if (isChecked && !Perms.dnd(this)) {
@@ -312,9 +361,9 @@ public class SettingsActivity extends AppCompatActivity {
         }
         refreshStudentType();
         strictState.setText(prefs.strictFocus() ? R.string.strict_on : R.string.strict_off);
-        workValue.setText(getString(R.string.settings_minutes, Fmt.num(prefs.workMinutes())));
-        breakValue.setText(getString(R.string.settings_minutes, Fmt.num(prefs.breakMinutes())));
-        goalValue.setText(getString(R.string.settings_hours, Fmt.num(prefs.goalHours())));
+        workValue.setText(Fmt.duration(prefs.workMinutes() * 60_000L));
+        breakValue.setText(Fmt.duration(prefs.breakMinutes() * 60_000L));
+        goalValue.setText(Fmt.duration(prefs.goalHours() * 3_600_000L));
 
         int blocked = prefs.blockedPackages().size();
         blockedCount.setText(blocked == 0
@@ -323,9 +372,12 @@ public class SettingsActivity extends AppCompatActivity {
         allowedCount.setText(getString(R.string.settings_allowed_count,
                 Fmt.num(prefs.allowedPackages().size())));
 
-        accessStatus.setText(Perms.accessibility(this)
+        boolean accessOn = Perms.accessibility(this);
+        accessStatus.setText(accessOn
                 ? R.string.settings_access_on
                 : R.string.settings_access_off);
+        // off is a state that needs attention; on is quiet
+        accessStatus.setTextColor(Tok.color(accessOn ? R.attr.tok_ink_label : R.attr.tok_ink_primary));
 
         whitelistSwitch.setChecked(prefs.whitelistMode());
 
@@ -342,6 +394,9 @@ public class SettingsActivity extends AppCompatActivity {
         dndSwitch.setChecked(prefs.dndDuringSession());
 
         languageValue.setText(languageLabel());
+        ((TextView) findViewById(R.id.theme_value)).setText(themeLabel());
+        ((TextView) findViewById(R.id.font_value)).setText(
+                prefs.ruqaaFace() ? R.string.font_ruqaa : R.string.font_normal);
 
         setPerm(R.id.perm_notif_state, R.string.onboarding_notif_title, Perms.notifications(this));
         setPerm(R.id.perm_access_state, R.string.onboarding_access_title, Perms.accessibility(this));
@@ -354,7 +409,7 @@ public class SettingsActivity extends AppCompatActivity {
         TextView tv = findViewById(viewId);
         tv.setText(getString(R.string.perm_line, getString(titleRes),
                 getString(granted ? R.string.perm_granted : R.string.perm_denied)));
-        tv.setTextColor(getColor(granted ? R.color.accent_text : R.color.text_secondary));
+        tv.setTextColor(Tok.color(granted ? R.attr.tok_signal_ink : R.attr.tok_ink_label));
     }
 
     private String languageLabel() {
@@ -387,8 +442,8 @@ public class SettingsActivity extends AppCompatActivity {
             chip.setGravity(android.view.Gravity.CENTER);
             chip.setPadding(0, dp(8), 0, dp(8));
             boolean on = (mask & (1 << bit)) != 0;
-            chip.setBackgroundResource(R.drawable.bg_card);
-            chip.setTextColor(getColor(on ? R.color.accent_soft : R.color.text_secondary));
+            chip.setBackgroundResource(on ? R.drawable.bg_chip_on : R.drawable.bg_chip);
+            chip.setTextColor(Tok.color(on ? R.attr.tok_ink_primary : R.attr.tok_ink_label));
             chip.setOnClickListener(v -> {
                 int updated = prefs.reminderDays() ^ (1 << bit);
                 if (updated == 0) {
@@ -511,6 +566,56 @@ public class SettingsActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** Four themes, and the default that follows the phone. */
+    private void pickTheme() {
+        final String[] names = {
+                ThemeManager.FOLLOW, ThemeManager.NOTEBOOK, ThemeManager.QUIET,
+                ThemeManager.AGED, ThemeManager.GRAPHITE
+        };
+        String[] labels = {
+                getString(R.string.theme_follow), getString(R.string.theme_notebook),
+                getString(R.string.theme_quiet), getString(R.string.theme_aged),
+                getString(R.string.theme_graphite)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_theme)
+                .setItems(labels, (dialog, which) -> {
+                    ThemeManager.choose(this, names[which]);
+                    recreate();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    /** Ruqaa or a plain Arabic face for the three calligraphic moments. */
+    private void pickFont() {
+        String[] labels = {getString(R.string.font_ruqaa), getString(R.string.font_normal)};
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_font)
+                .setItems(labels, (dialog, which) -> {
+                    prefs.setRuqaaFace(which == 0);
+                    recreate();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private String themeLabel() {
+        switch (ThemeManager.chosen(this)) {
+            case ThemeManager.NOTEBOOK:
+                return getString(R.string.theme_notebook);
+            case ThemeManager.QUIET:
+                return getString(R.string.theme_quiet);
+            case ThemeManager.AGED:
+                return getString(R.string.theme_aged);
+            case ThemeManager.GRAPHITE:
+                return getString(R.string.theme_graphite);
+            case ThemeManager.FOLLOW:
+            default:
+                return getString(R.string.theme_follow);
+        }
+    }
+
     private void writeCsv(Uri uri) {
         try (OutputStream out = getContentResolver().openOutputStream(uri)) {
             if (out == null) {
@@ -570,19 +675,91 @@ public class SettingsActivity extends AppCompatActivity {
         GoogleSignInAccount account = com.google.android.gms.auth.api.signin.GoogleSignIn
                 .getLastSignedInAccount(this);
         String email = account == null || account.getEmail() == null ? "" : account.getEmail();
+        android.widget.TextView driveButton = findViewById(R.id.drive_signin);
+        applyDriveState(driveState, driveButton, email, this);
+        android.widget.TextView last = findViewById(R.id.drive_last);
+        if (last != null) {
+            String error = prefs.driveLastError();
+            long at = prefs.driveLastMs();
+            if (email.isEmpty()) {
+                last.setVisibility(android.view.View.GONE);
+            } else if (!error.isEmpty()) {
+                last.setText(getString(R.string.settings_drive_last_failed, error));
+                last.setVisibility(android.view.View.VISIBLE);
+            } else if (at > 0) {
+                last.setText(getString(R.string.settings_drive_last_ok, dayAndTime(at)));
+                last.setVisibility(android.view.View.VISIBLE);
+            } else {
+                last.setText(R.string.settings_drive_last_none);
+                last.setVisibility(android.view.View.VISIBLE);
+            }
+        }
         if (email.isEmpty()) {
-            driveState.setText(R.string.settings_drive_off);
             prefs.setDriveEmail("");
             if (driveAuto != null) {
                 driveAuto.setChecked(false);
             }
         } else {
             prefs.setDriveEmail(email);
-            driveState.setText(getString(R.string.settings_drive_on, email));
             if (driveAuto != null) {
                 driveAuto.setChecked(prefs.driveAuto());
             }
         }
+    }
+
+    /** Says plainly that this phone will not schedule the automatic upload, instead of crashing. */
+    private void noteDriveNotScheduled() {
+        refreshDrive();
+        android.widget.Toast.makeText(this, R.string.settings_drive_no_schedule,
+                android.widget.Toast.LENGTH_LONG).show();
+    }
+
+    /** «14 ديسمبر، 12:40» — the same shape the rest of the app uses for a moment. */
+    private String dayAndTime(long millis) {
+        java.time.ZonedDateTime at = java.time.Instant.ofEpochMilli(millis)
+                .atZone(java.time.ZoneId.systemDefault());
+        return com.studamic.app.ui.Fmt.dateShort(at.toLocalDate()) + "، " + com.studamic.app.ui.Fmt.time(millis);
+    }
+
+    /**
+     * The Drive block follows the sign-in state: the button offers the opposite action, and the
+     * account line only exists while there is an account. Shared with the screenshots.
+     */
+    public static void applyDriveState(android.widget.TextView state, android.widget.TextView button,
+                                       String email, android.content.Context context) {
+        boolean signedIn = email != null && !email.isEmpty();
+        if (button != null) {
+            button.setText(signedIn ? R.string.settings_drive_signout
+                    : R.string.settings_drive_signin);
+        }
+        if (state == null) {
+            return;
+        }
+        if (!signedIn) {
+            // No account line while there is no account: nothing to read, nothing to remove.
+            state.setText(R.string.settings_drive_off);
+            state.setVisibility(android.view.View.GONE);
+            return;
+        }
+        // The address reads left to right inside the Arabic sentence instead of jumping around.
+        String readable = android.text.BidiFormatter.getInstance().unicodeWrap(email,
+                android.text.TextDirectionHeuristics.LTR, false);
+        state.setText(context.getString(R.string.settings_drive_on, readable));
+        state.setVisibility(android.view.View.VISIBLE);
+    }
+
+    /** Signing out of Google is one tap away from losing the automatic backup, so it is confirmed. */
+    private void askDriveSignOut() {
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.settings_drive_signout_title)
+                .setMessage(R.string.settings_drive_signout_body)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.settings_drive_signout_ok, (dialog, which) -> {
+                    DriveBackup.signOut(this);
+                    DriveSyncJob.schedule(this, false);
+                    refreshDrive();
+                })
+                .show();
     }
 
     private void uploadToDrive() {
@@ -595,16 +772,30 @@ public class SettingsActivity extends AppCompatActivity {
         Toast.makeText(this, R.string.settings_drive_uploading, Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             String error = null;
+            Intent consent = null;
             try {
                 DriveBackup.upload(this, account);
                 prefs.setDriveLastMs(System.currentTimeMillis());
+                prefs.setDriveLastError("");
+            } catch (com.google.android.gms.auth.UserRecoverableAuthException ask) {
+                // Google wants the person to allow Drive once more: ask instead of failing quiet.
+                consent = ask.getIntent();
+                error = com.studamic.app.drive.DriveSync.reason(ask);
+                prefs.setDriveLastError(error);
             } catch (Throwable t) {
-                error = t.getClass().getSimpleName();
+                error = com.studamic.app.drive.DriveSync.reason(t);
+                prefs.setDriveLastError(error);
             }
-            final String message = error;
-            runOnUiThread(() -> Toast.makeText(this,
-                    message == null ? R.string.settings_drive_ok : R.string.settings_drive_failed,
-                    Toast.LENGTH_LONG).show());
+            final boolean failed = error != null;
+            final Intent ask = consent;
+            runOnUiThread(() -> {
+                if (ask != null) {
+                    driveSignIn.launch(ask);
+                }
+                Toast.makeText(this, failed ? R.string.settings_drive_failed
+                        : R.string.settings_drive_ok, Toast.LENGTH_LONG).show();
+                refreshDrive();
+            });
         }).start();
     }
 
@@ -634,7 +825,8 @@ public class SettingsActivity extends AppCompatActivity {
         }
         android.graphics.Bitmap photo = Avatar.load(this);
         if (photo == null) {
-            view.setImageResource(R.mipmap.ic_launcher);
+            // no picture yet: the hairline frame stays empty, no app icon
+            view.setImageDrawable(null);
         } else {
             view.setImageBitmap(photo);
         }

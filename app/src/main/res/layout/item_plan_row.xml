@@ -19,7 +19,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="14sp" />
 
         <TextView
@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
             android:fontFamily="@font/jetbrains_mono_bold"
-            android:textColor="@color/accent_soft"
+            android:textColor="?attr/tok_signal_ink"
             android:textSize="10sp"
             android:visibility="gone" />
 
@@ -37,7 +37,7 @@
             style="@style/Text.Mono.Value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="12sp" />
     </LinearLayout>
 

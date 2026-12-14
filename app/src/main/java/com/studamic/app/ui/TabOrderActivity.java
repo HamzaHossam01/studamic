@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 import com.studamic.app.data.Prefs;
 
 import java.util.ArrayList;
@@ -24,7 +25,7 @@ import java.util.Collections;
 import java.util.List;
 
 /** Reorder the bottom bar. A row is dragged by its handle and the order is saved on drop. */
-public class TabOrderActivity extends AppCompatActivity {
+public class TabOrderActivity extends com.studamic.app.ui.StudamicActivity {
 
     private final List<String> keys = new ArrayList<>();
     private Prefs prefs;
@@ -43,14 +44,14 @@ public class TabOrderActivity extends AppCompatActivity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(ContextCompat.getColor(this, R.color.bg));
+        root.setBackgroundColor(Tok.color(R.attr.tok_surface));
 
         root.addView(header());
 
         TextView hint = new TextView(this);
         hint.setText(R.string.tab_order_hint);
         hint.setTextSize(13f);
-        hint.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+        hint.setTextColor(Tok.color(R.attr.tok_ink_label));
         int pad = dp(16);
         hint.setPadding(pad, 0, pad, dp(14));
         root.addView(hint);
@@ -130,12 +131,12 @@ public class TabOrderActivity extends AppCompatActivity {
 
             ImageView handle = new ImageView(TabOrderActivity.this);
             handle.setImageResource(R.drawable.ic_drag);
-            handle.setColorFilter(ContextCompat.getColor(TabOrderActivity.this, R.color.text_secondary));
+            handle.setColorFilter(Tok.color(R.attr.tok_ink_label));
             handle.setContentDescription(getString(R.string.tab_order_handle));
             row.addView(handle, new LinearLayout.LayoutParams(dp(20), dp(20)));
 
             ImageView icon = new ImageView(TabOrderActivity.this);
-            icon.setColorFilter(ContextCompat.getColor(TabOrderActivity.this, R.color.text_primary));
+            icon.setColorFilter(Tok.color(R.attr.tok_ink_primary));
             LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(22), dp(22));
             iconParams.setMarginStart(dp(14));
             row.addView(icon, iconParams);
@@ -143,7 +144,7 @@ public class TabOrderActivity extends AppCompatActivity {
             TextView label = new TextView(TabOrderActivity.this);
             label.setTextSize(15f);
             label.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-            label.setTextColor(ContextCompat.getColor(TabOrderActivity.this, R.color.text_primary));
+            label.setTextColor(Tok.color(R.attr.tok_ink_primary));
             LinearLayout.LayoutParams labelParams =
                     new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             labelParams.setMarginStart(dp(14));

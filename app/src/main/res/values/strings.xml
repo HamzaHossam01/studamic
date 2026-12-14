@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Studamic</string>
+    <string name="app_name">ستوداميك</string>
     <string name="ok">تم</string>
     <string name="cancel">إلغاء</string>
     <string name="save">حفظ</string>
@@ -16,6 +16,14 @@
     <string name="home_sessions_none">لا جلسات اليوم</string>
     <string name="home_sessions_count">عدد الجلسات اليوم: %1$s</string>
     <string name="home_streak">%1$s يوم</string>
+    <plurals name="streak_days">
+        <item quantity="zero">مفيش أيام</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومين</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
     <string name="home_start_now">ابدأ المذاكرة الآن</string>
     <string name="home_subjects_title">مواد اليوم</string>
     <string name="home_empty">لسه مفيش مواد. ضيف مادة وهتلاقي وقت النهاردة متقسم تحتها.</string>
@@ -53,6 +61,10 @@
     <string name="stats_today">اليوم</string>
     <string name="stats_week">الأسبوع</string>
     <string name="stats_month">الشهر</string>
+    <string name="stats_day_back">دوس تاني ترجع لآخر 7 أيام</string>
+    <string name="stats_day_empty">مفيش مذاكرة في اليوم ده · دوس تاني ترجع لآخر 7 أيام</string>
+    <string name="stats_goals_none">لسه مفيش جلسات النهاردة</string>
+    <string name="stats_goals_of">%1$s من %2$s</string>
     <string name="stats_last7">آخر 7 أيام</string>
     <string name="stats_breakdown_today">توزيع اليوم حسب المادة</string>
     <string name="stats_breakdown_week">توزيع الأسبوع حسب المادة</string>
@@ -62,11 +74,10 @@
     <string name="stats_no_data">لا بيانات في هذه الفترة</string>
     <string name="stats_heatmap_hint">كل ما اللون يغمق، ساعات المذاكرة في اليوم أكتر. اضغط على أي يوم تشوف جلساته.</string>
     <string name="stats_full_history">السجل الكامل</string>
-    <string name="stats_day_empty">لا جلسات في هذا اليوم</string>
     <string name="stats_more_title">تفاصيل أكتر</string>
-    <string name="stats_best_hour">أفضل ساعة</string>
+    <string name="stats_best_hour">أنشط ساعة عندك</string>
     <string name="stats_avg_session">متوسط الجلسة</string>
-    <string name="stats_longest_streak">أطول سلسلة</string>
+    <string name="stats_longest_streak">أطول سلسلة أيام</string>
     <string name="stats_session_count">عدد الجلسات</string>
     <string name="stats_best_hour_value">%1$s - %2$s</string>
     <string name="history_title">السجل</string>
@@ -247,8 +258,10 @@
     <string name="widget_config_title">اختَر مادة الودجت</string>
     <string name="widget_config_general">بدون مادة (افتح التطبيق)</string>
     <string name="widget_config_hint">الودجت هيفتح على المادة دي، وزرار البدء هيبدأ جلسة عليها على طول.</string>
+    <string name="streak_none_yet">لسه مفيش يومين متواصلين</string>
+    <string name="streak_sentence">مذاكرة %1$s على التوالي</string>
     <string name="home_streak_label">سلسلة الأيام</string>
-    <string name="home_goal_line">هدفك %1$s · %2$d%%</string>
+    <string name="home_goal_line">هدفك %1$s · %2$s</string>
     <string name="stats_prev_month">الشهر السابق</string>
     <string name="stats_next_month">الشهر اللي بعده</string>
     <string name="timer_btn_finish">إنهاء</string>
@@ -279,7 +292,14 @@
     <string name="cards_menu">فلاش كاردز</string>
     <string name="cards_review">راجع</string>
     <string name="cards_add">كارت جديد</string>
-    <string name="cards_due_line">%1$s مستحق من %2$s كارت</string>
+    <string name="cards_due_line">%1$s مستحق من %2$s</string>
+    <plurals name="cards_total">
+        <item quantity="one">كارت واحد</item>
+        <item quantity="two">كارتين</item>
+        <item quantity="few">%1$s كروت</item>
+        <item quantity="many">%1$s كارت</item>
+        <item quantity="other">%1$s كارت</item>
+    </plurals>
     <string name="cards_none_due">مفيش كروت مستحقة دلوقتي.</string>
     <string name="cards_empty">لسه مفيش كروت. ضيف أول كارت.</string>
     <string name="cards_need_subject">ضيف مادة الأول.</string>
@@ -306,7 +326,7 @@
     <string name="tier_focused">مركّز</string>
     <string name="tier_master">محترف</string>
     <string name="tier_legendary">أسطوري</string>
-    <string name="level_points">%1$s / %2$s نقطة</string>
+    <string name="level_points">%1$s من %2$s نقطة</string>
     <string name="shields_count">دروع %1$s</string>
     <string name="day_line_desc">خط اليوم: الوقت اللي ذاكرته والوقت الحالي</string>
     <string name="week_delta">الأسبوع ده %1$s · %2$s%3$s عن أحسن أسبوع ليك</string>
@@ -318,9 +338,16 @@
     <string name="widget_config_strict">وضع الجلسة اللي الودجت هيبدأها</string>
     <string name="sky_title">السماء</string>
     <string name="sky_share">شارك السما</string>
-    <string name="sky_share_text">سماي في Studamic</string>
+    <string name="sky_share_text">شاهد سماي في ستوداميك — نتيجة جهدي\n\n\nحمّل من هنا\nhttps://github.com/HamzaHossam01/studamic/releases/latest</string>
     <string name="sky_share_failed">مش قادر أجهّز الصورة</string>
-    <string name="badge_clean_ten">١٠ جلسات نضيفة</string>
+    <string name="sky_tagline">للحفاظ على التركيز</string>
+    <string name="sky_caption_note">كل نجمة جلسة</string>
+    <string name="update_nudge_title">فيه نسخة جديدة؟</string>
+    <string name="update_nudge_text">فيه نسخة جديدة ممكن تكون نزلت — اضغط لتشوف التحديثات</string>
+    <string name="update_nudge_check">شوف التحديثات</string>
+    <string name="update_nudge_later">مش دلوقتي</string>
+    <string name="settings_update_reminder">فكّرني أشوف التحديثات</string>
+    <string name="badge_clean_ten">10 جلسات نضيفة</string>
     <string name="badge_full_week">أسبوع خطة كامل</string>
     <string name="crash_title">حصلت مشكلة</string>
     <string name="crash_body">التطبيق وقع في حاجة مش متوقعة. التفاصيل تحت، وابعتلنا الصورة دي.</string>
@@ -351,7 +378,7 @@
     <string name="notif_action_resume">كمّل</string>
     <string name="notif_action_switch">غيّر المادة</string>
     <string name="notif_paused">متوقف · %1$s</string>
-    <string name="trend_title">الاتجاه</string>
+    <string name="trend_title">مذاكرتك مع الوقت</string>
     <string name="trend_weeks">أسابيع</string>
     <string name="trend_months">شهور</string>
     <string name="trend_summary">المتوسط %1$s · الفعلي %2$s من %3$s</string>
@@ -368,7 +395,7 @@
     <string name="color_saturation">التشبع</string>
     <string name="color_brightness">الإضاءة</string>
     <string name="planner_new_task_hint">اكتب مهمة لليوم ده</string>
-    <string name="home_sky_empty">لسه مفيش مذاكرة الشهر ده</string>
+    <string name="home_sky_empty">في انتظار رؤية سمائك</string>
     <string name="stats_card_today">مذاكرة اليوم</string>
     <string name="stats_card_week">مذاكرة الأسبوع</string>
     <string name="stats_card_month">مذاكرة الشهر</string>
@@ -382,11 +409,14 @@
     <string name="note_save">حفظ</string>
     <string name="note_skip">تخطي</string>
     <string name="session_note_prefix">ملاحظة: %1$s</string>
-    <string name="stats_useful">ساعات نافعة</string>
+    <string name="stats_useful">جلسات كتبت لها هدف</string>
     <string name="dist_line">تشتتت %1$s مرة النهاردة</string>
     <string name="dist_none">مفيش تشتت النهاردة</string>
     <string name="dist_top">أكتر تطبيق: %1$s</string>
-    <string name="settings_drive_hint">اختياري: لما تحفظ النسخة، اختار درايف من شاشة الملفات. التطبيق مش بيرفع حاجة لوحده وبيفضل شغال أوفلاين من غير إنترنت.</string>
+    <string name="settings_drive_hint">اختياري: أول ما تسجل الدخول، النسخة بتترفع لوحدها على درايف كل فترة، والتطبيق بيفضل شغال أوفلاين من غير إنترنت.</string>
+    <string name="settings_drive_last_ok">آخر نسخة على درايف: %1$s</string>
+    <string name="settings_drive_last_none">لسه مافيش نسخة اترفعت على درايف.</string>
+    <string name="settings_drive_last_failed">آخر محاولة رفع فشلت. (%1$s)</string>
     <string name="onboarding_drive_backup">نسخة احتياطية على درايف (اختياري)</string>
     <string name="drive_backup_ok">النسخة اتحفظت</string>
     <string name="drive_backup_failed">معرفتش أحفظ النسخة</string>
@@ -394,11 +424,11 @@
     <string name="settings_drive_off">مش مسجل دخول. التطبيق شغال عادي من غير جوجل.</string>
     <string name="settings_drive_on">مسجل دخول باسم %1$s</string>
     <string name="settings_drive_signin">تسجيل الدخول بجوجل</string>
-    <string name="settings_drive_signout">تسجيل الخروج</string>
     <string name="settings_drive_upload">ارفع نسخة على درايف دلوقتي</string>
     <string name="settings_drive_auto">رفع تلقائي كل فترة</string>
     <string name="settings_drive_uploading">بترفع…</string>
     <string name="settings_drive_ok">اترفعت على درايف</string>
+    <string name="settings_drive_no_schedule">الجهاز ده مش قادر يجدول الرفع التلقائي، فالرفع اليدوي هو اللي شغال. مفيش حاجة اتغيرت في بياناتك.</string>
     <string name="settings_drive_failed">الرفع فشل. اتأكد من النت ومن تسجيل الدخول.</string>
     <string name="settings_drive_folder">بتترفع في فولدر Studamic على درايف.</string>
     <string name="onboarding_drive_signin">سجّل بجوجل عشان الرفع التلقائي (اختياري)</string>
@@ -407,6 +437,7 @@
         <string-array name="student_types">
         <item>@string/student_school_full</item>
         <item>@string/student_university_full</item>
+        <item>@string/student_distraction_full</item>
     </string-array>
 <string name="settings_name">اسمك</string>
     <string name="settings_name_hint">اكتب اسمك</string>
@@ -457,6 +488,14 @@
         <item>تدريب</item>
     </string-array>
 
+    <string-array name="subject_suggestions_focus">
+        <item>مراجعة</item>
+        <item>حل مسائل</item>
+        <item>حفظ</item>
+        <item>قراءة</item>
+        <item>امتحانات سابقة</item>
+        <item>تلخيص</item>
+    </string-array>
     <string name="settings_groups">المجموعات</string>
     <string name="groups_title">المجموعات</string>
     <string name="groups_signin_body">المجموعات محتاجة تسجيل دخول بجوجل عشان تشوف ترتيب أصحابك.</string>
@@ -466,15 +505,15 @@
     <string name="groups_name_label">اسم المجموعة</string>
     <string name="groups_name_example">مثال: شلة الرياضيات</string>
     <string name="groups_max_label">أقصى عدد أعضاء</string>
-    <string name="groups_max_example">مثال: ٢٠</string>
+    <string name="groups_max_example">مثال: 20</string>
     <string name="groups_goal_label">هدف الأسبوع (ساعات و دقايق)</string>
     <string name="groups_goal_example">مثال: 10:00</string>
     <string name="groups_code_label">كود المجموعة</string>
     <string name="groups_code_example">مثال: 7KQ2MX</string>
     <string name="groups_create">اعمل مجموعة</string>
     <string name="groups_name_hint">اسم المجموعة</string>
-    <string name="groups_max_hint">أقصى عدد أعضاء (٢٠)</string>
-    <string name="groups_goal_hint">هدف الأسبوع بالدقايق (٦٠٠)</string>
+    <string name="groups_max_hint">أقصى عدد أعضاء (20)</string>
+    <string name="groups_goal_hint">هدف الأسبوع بالدقايق (600)</string>
     <string name="groups_public">مجموعة عامة يلاقيها أي حد</string>
     <string name="groups_need_name">اكتب اسم المجموعة الأول</string>
     <string name="groups_created">المجموعة اتعملت</string>
@@ -540,7 +579,7 @@
     <string name="groups_goal_pick">اختار من الساعة</string>
     <string name="groups_need_profile">لازم تكمّل ملفك الأول، عشان أصحابك يعرفوك.</string>
     <string name="groups_profile_now">كمّل ملفي</string>
-    <string name="groups_owner_badge">ملك المجموعة</string>
+    <string name="groups_owner_badge">مالك المجموعة</string>
     <string name="backup_none_title">مفيش نسخة على درايف</string>
     <string name="backup_none_body">دورت في فولدر Studamic على درايف وملقتش نسخة. تقدر تبدأ جديد، أو تفتح الإعدادات وترجّع ملف نسخة من عندك.</string>
     <string name="backup_start_fresh">ابدأ جديد</string>
@@ -556,4 +595,193 @@
     <string name="backup_explain_title">نسخة احتياطية على درايف</string>
     <string name="backup_explain_body">بعد كل يوم مذاكرة، ولو خلصت جلسة طويلة، برفع نسخة من شغلك على درايف في فولدر Studamic. لو جبت موبايل جديد وسجلت دخول بجوجل، بنزّل آخر نسخة لوحدي وأرجّع شغلك.</string>
     <string name="settings_version">الإصدار %1$s</string>
+    <string name="student_distraction_full">كاره للمشتتات</string>
+    <string name="profile_focus_on">النوع ده بيبدأ بالوضع الصارم شغال، وتقدر تختار التطبيقات اللي تتبعد عنها دلوقتي.</string>
+    <string name="profile_focus_choose">اختار التطبيقات اللي تتبعد عنها</string>
+    <string name="day_prev_glyph">›</string>
+    <string name="day_next_glyph">‹</string>
+    <string name="update_row">ابحث عن تحديثات</string>
+    <string name="update_checking">بيدوّر على تحديثات…</string>
+    <string name="update_title">فيه نسخة أحدث</string>
+    <string name="update_body">تحب تنزّلها وتثبّتها؟ مفيش حاجة هتتنزّل ولا هتتثبّت غير لما توافق.</string>
+    <string name="update_download">نزّل</string>
+    <string name="update_later">لاحقًا</string>
+    <string name="update_latest">إنت على أحدث نسخة</string>
+    <string name="update_failed">مش قادر أتحقق من التحديثات دلوقتي، جرّب تاني</string>
+    <string name="update_downloading">بينزّل…</string>
+    <string name="update_download_failed">التنزيل مكملش، جرّب تاني</string>
+    <string name="update_not_newer">الملف اللي نزل مش أحدث من النسخة اللي عندك</string>
+    <string name="update_install_title">محتاج إذن التثبيت</string>
+    <string name="update_install_permission">عشان تثبّت التحديث، اسمح لستوداميك إنه يثبّت تطبيقات من مصادر غير معروفة، وبعدين ارجع وجرّب تاني.</string>
+    <string name="update_install_open">افتح الإعدادات</string>
+    <string name="groups_add">+ مجموعة تانية</string>
+    <string name="groups_cancel_add">إلغاء</string>
+    <string name="groups_untitled">مجموعة</string>
+
+    <!-- the name bound to the account, and invitations -->
+    <string name="profile_name_caption">اسمك — مربوط بحسابك، وهو اللي بيظهر لأصحابك وبيستخدم في الدعوات</string>
+    <string name="profile_bound_note">الاسم ده مربوط بحسابك، ومينفعش يتكرر مع حساب تاني.</string>
+    <string name="profile_need_account">الاسم ده على الجهاز بس، مش مربوط بحساب. سجّل بحساب جوجل عشان يثبت على حسابك ويظهر لأصحابك.</string>
+    <string name="profile_open_account">سجّل بحساب جوجل</string>
+    <string name="profile_name_needed">اكتب اسمك الأول</string>
+    <string name="profile_name_invalid">الاسم ده مش مسموح، جرّب اسم تاني من غير رموز غريبة</string>
+    <string name="profile_name_taken">الاسم ده متاخد لحساب تاني، جرّب اسم تاني</string>
+    <string name="profile_name_failed">مش قادر أحفظ الاسم دلوقتي، جرّب تاني</string>
+    <string name="invites_waiting">دعوات مستنية</string>
+    <string name="invite_from">%1$s دعاك لمجموعة %2$s</string>
+    <string name="invite_accept">موافق</string>
+    <string name="invite_decline">رفض</string>
+    <string name="invite_open">ادعو صاحبك</string>
+    <string name="invite_name_label">اسم صاحبك زي ما هو في التطبيق</string>
+    <string name="invite_name_hint">اكتب الاسم</string>
+    <string name="invite_name_invalid">اكتب الاسم صح</string>
+    <string name="invite_send">ابعت الدعوة</string>
+    <string name="invite_sent">الدعوة اتبعتت</string>
+    <string name="invite_no_user">مفيش حساب بالاسم ده</string>
+    <string name="invite_self">ده اسمك إنت</string>
+    <string name="invite_already_member">صاحبك عضو في المجموعة بالفعل</string>
+    <string name="invite_already_invited">فيه دعوة مستنية عنده بالفعل</string>
+    <string name="invite_need_name">حطّ اسمك الأول من الملف الشخصي</string>
+    <string name="invite_gone">المجموعة دي مبقتش موجودة</string>
+    <string name="secure_store_reset">التخزين المشفّر مش متاح على الجهاز ده، فالإعدادات مش هتتحفظ لحد ما يشتغل</string>
+    <string name="invite_full">المجموعة دي اتملّت</string>
+    <string name="invite_refused">السيرفر رفض العملية دي</string>
+    <string name="invite_failed">ما كملتش، جرّب تاني</string>
+
+    <!-- first run: the account first -->
+    <string name="account_title">سجّل بحساب جوجل</string>
+    <string name="account_body">اسمك ومجموعاتك مربوطين بحسابك، والاسم بيتثبت عليه ومينفعش يتكرر مع حد تاني. بعد التسجيل التطبيق كله بيشتغل من غير إنترنت — المجموعات والدعوات بس اللي محتاجة نت.</string>
+    <string name="account_signin">سجّل بحساب جوجل</string>
+    <string name="profile_name_rude">الاسم ده فيه كلمة مرفوضة. اختار اسم محترم.</string>
+
+    <!-- multi-group -->
+    <string name="groups_your_groups">مجموعاتك</string>
+    <string name="groups_role_member">عضو</string>
+    <string name="groups_card_meta">%1$s · %2$s عضو · %3$s الشهر ده</string>
+    <string name="groups_selected">مختارة</string>
+    <string name="groups_loading">بيحمّل…</string>
+    <string name="groups_leave_owner_title">إنت مالك المجموعة</string>
+    <string name="groups_leave_owner_body">لو خرجت، المجموعة هتفضل لأعضائها بس من غير مالك، ومحدش هيعرف يعدّل اسمها ولا عدد أعضائها. باقي مجموعاتك مش هتتأثر. متأكد؟</string>
+    <string name="groups_leave_owner_ok">اخرج برضه</string>
+    <string name="groups_no_name">بدون اسم</string>
+    <string name="profile_name_reserved">الاسم ده شكله اسم تلقائي للتطبيق. اختار اسم من عندك.</string>
+    <string name="settings_drive_signout">تسجيل الخروج من جوجل</string>
+    <string name="settings_drive_signout_title">تسجيل الخروج من جوجل؟</string>
+    <string name="settings_drive_signout_body">الرفع التلقائي على درايف هيقف، والنسخ اللي على درايف هتفضل زي ما هي. تقدر تسجل دخول تاني في أي وقت.</string>
+    <string name="settings_drive_signout_ok">اخرج</string>
+    <string name="groups_board">ليدربورد المجموعات</string>
+    <string name="groups_board_sub">أحسن مجموعة على التطبيق بالساعات الشهر ده</string>
+    <string name="groups_board_loading">بجيب الترتيب…</string>
+    <string name="groups_board_failed">مش قادر أجيب الترتيب دلوقتي، جرّب تاني</string>
+    <string name="groups_board_empty">لسه مفيش مجموعات على اللوحة. اعمل مجموعة وابدأ.</string>
+    <string name="groups_board_row">%1$s. %2$s — %3$s</string>
+    <string name="groups_board_yours">مجموعتك</string>
+    <string name="groups_board_mine">مجموعتك</string>
+    <string name="groups_card_groups">المجموعات</string>
+    <string name="groups_card_groups_sub">%1$s مجموعة</string>
+    <string name="groups_card_boards">الترتيبات</string>
+    <string name="groups_card_boards_sub">أحسن مجموعة وأحسن شخص</string>
+    <string name="groups_card_invites">الدعوات</string>
+    <string name="groups_card_invites_sub">المرسلة والمستقبلة</string>
+    <string name="groups_board_groups_title">ترتيب المجموعات — الشهر ده</string>
+    <string name="groups_board_people_title">ترتيب الأشخاص — النهارده</string>
+    <string name="groups_board_you">مكانك</string>
+    <string name="invites_sent_title">الدعوات المرسلة</string>
+    <string name="invites_got_title">الدعوات المستقبلة</string>
+    <string name="invites_loading">بجيب الدعوات…</string>
+    <string name="invites_sent_empty">لسه مبعتتش دعوة لحد</string>
+    <string name="invites_got_empty">مفيش دعوات وصلتلك</string>
+    <string name="invites_sent_row">%1$s — %2$s</string>
+    <string name="invites_got_row">%1$s دعاك لمجموعة %2$s — %3$s</string>
+    <string name="invite_status_pending">مستنية</string>
+    <string name="invite_status_accepted">اتقبلت</string>
+    <string name="invite_status_declined">اترفضت</string>
+    <string name="board_you">أنت</string>
+    <string name="update_saved_where">الملف اتحفظ في التنزيلات ← Studamic Space Updates</string>
+    <string name="update_install_failed_title">مش قادر أفتح المثبّت</string>
+    <string name="update_install_failed_body">الملف نزل خلاص ومكانه في التنزيلات ← Studamic Space Updates. جرّب تاني، ولو المثبّت مفتحش، افتح الملف من مدير الملفات.</string>
+    <string name="update_install_retry">جرّب تاني</string>
+    <string name="groups_no_access">مش مسموح بالوصول للبيانات دي على السيرفر</string>
+    <string name="groups_needs_index">السيرفر محتاج فهرس للاستعلام ده. بلّغني وأنا أضيفه.</string>
+    <string name="groups_needs_signin">محتاج تسجيل الدخول تاني عشان أشوف الترتيب</string>
+    <string name="update_size">الحجم: %1$s ميجا</string>
+    <string name="update_progress">التنزيل: %1$s من %2$s ميجا</string>
+    <!-- «دعوة للاجتهاد»: a member asking another to leave the distractions -->
+    <string name="call_button">دعوة للاجتهاد</string>
+    <string name="call_sent">وصلت الدعوة</string>
+    <string name="call_muted">الشخص ده قافل الدعوات، فمفيش دعوة اتبعتت</string>
+    <string name="call_limit">وصلت لحد النهارده: 10 دعوات</string>
+    <string name="call_failed">الدعوة مابعتتش، جرّب تاني</string>
+    <string name="call_received_title">%1$s دعاك لترك المشتتات</string>
+    <string name="call_received_body">افتح التطبيق وابدأ جلسة، وخد نقط زيادة ليك وليه</string>
+    <string name="call_answered">لبّيت الدعوة، خدت +%1$d نقطة</string>
+    <string name="call_today_hours">ساعات النهارده</string>
+    <string name="call_month_hours">ساعات الشهر</string>
+    <string name="settings_mute_invites">إيقاف دعوات الاجتهاد</string>
+    <string name="settings_mute_invites_note">لما تقفله، محدش هيقدر يبعتلك دعوة</string>
+    <string name="title_caller">أبو الهمّة</string>
+    <!-- The lifetime ladder: hours since the first session, one badge at each step -->
+    <string name="ladder_1">شرارة</string>
+    <string name="ladder_2">مثابر</string>
+    <string name="ladder_3">مجتهد</string>
+    <string name="ladder_4">محترف</string>
+    <string name="ladder_5">أسطورة</string>
+    <string name="ladder_hours">%1$s ساعة</string>
+    <string name="ladder_next">الشعار اللي بعده على %1$s ساعة</string>
+    <string name="achievements_title">الإنجازات</string>
+    <string name="achievements_ladder">سلم الساعات</string>
+    <string name="achievements_level">المستوى بالنقاط</string>
+    <string name="achievements_level_note">ده بيتحسب من النقاط، وسلم الساعات فوق بيتحسب من ساعات المذاكرة</string>
+    <string name="achievements_calls">داعي الناس للسعي</string>
+    <string name="achievements_all_done">وصلت لآخر خطوة في السلم</string>
+    <string name="achievements_subjects">شعارات المواد</string>
+    <string name="achievements_ladder_note">مجموع ساعات المذاكرة من أول جلسة</string>
+    <string name="day_badge_1">يوم كويس</string>
+    <string name="day_badge_2">يوم جامد</string>
+    <string name="day_badge_3">يوم نار</string>
+    <string name="day_badge_4">يوم أسطوري</string>
+    <string name="achievements_days">شعارات اليوم</string>
+    <string name="achievements_days_note">بيتاخد كل يوم توصل فيه الساعات دي، مش مرة واحدة</string>
+    <string name="day_badge_times">%1$s مرة</string>
+    <string name="day_badge_today_yes">النهارده ✔</string>
+    <plurals name="achievements_calls_next">
+        <item quantity="one">اللي بعده على %1$s دعوة متقبلة</item>
+        <item quantity="other">اللي بعده على %1$s دعوة متقبلة</item>
+    </plurals>
+    <plurals name="calls_answered">
+        <item quantity="zero">ولا دعوة اتقبلت</item>
+        <item quantity="one">دعوة واحدة اتقبلت</item>
+        <item quantity="two">دعوتين اتقبلوا</item>
+        <item quantity="few">%1$d دعوات اتقبلوا</item>
+        <item quantity="many">%1$d دعوة اتقبلت</item>
+        <item quantity="other">%1$d دعوة اتقبلت</item>
+    </plurals>
+    <plurals name="day_badge_times">
+        <item quantity="zero">لسه ماتاخدتش</item>
+        <item quantity="one">مرة واحدة</item>
+        <item quantity="two">مرتين</item>
+        <item quantity="few">%1$d مرات</item>
+        <item quantity="many">%1$d مرة</item>
+        <item quantity="other">%1$d مرة</item>
+    </plurals>
+    <string name="duration_h">%1$sس</string>
+    <string name="sky_star_title">النجمة دي</string>
+    <string name="sky_star_subject">المادة</string>
+    <string name="sky_star_when">الوقت</string>
+    <string name="sky_star_length">المدة</string>
+    <string name="sky_star_clean">بدون مشتتات</string>
+    <string name="sky_star_free">جلسة حرة</string>
+    <string name="sky_star_range">من %1$s إلى %2$s</string>
+    <string name="day_line_caption">اليوم</string>
+    <string name="settings_theme">الثيم</string>
+    <string name="settings_font">الخط</string>
+    <string name="theme_follow">حسب الموبايل</string>
+    <string name="theme_notebook">الدفتر</string>
+    <string name="theme_quiet">الهدوء</string>
+    <string name="theme_aged">ورق قديم</string>
+    <string name="theme_graphite">جرافيت</string>
+    <string name="font_ruqaa">الرقعة</string>
+    <string name="font_normal">عادي</string>
+    <string name="day_prev_desc">اليوم السابق</string>
+    <string name="day_next_desc">اليوم التالي</string>
 </resources>

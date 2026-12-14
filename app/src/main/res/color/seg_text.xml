@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The accent carries the choice: the chosen label is the signal, the other steps back. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@color/on_accent" android:state_checked="true" />
-    <item android:color="@color/text_secondary" />
+    <item android:color="?attr/tok_signal" android:state_checked="true" />
+    <item android:color="?attr/tok_ink_label" />
 </selector>

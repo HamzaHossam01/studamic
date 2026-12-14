@@ -15,6 +15,10 @@
     <string name="home_sessions_none">No sessions today</string>
     <string name="home_sessions_count">Sessions today: %1$s</string>
     <string name="home_streak">%1$s days</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <string name="home_start_now">Start studying</string>
     <string name="home_subjects_title">Today\'s subjects</string>
     <string name="home_empty">No subjects yet. Add one and today\'s hours start splitting under it.</string>
@@ -52,6 +56,10 @@
     <string name="stats_today">Today</string>
     <string name="stats_week">Week</string>
     <string name="stats_month">Month</string>
+    <string name="stats_day_back">tap again for the last 7 days</string>
+    <string name="stats_day_empty">no study that day · tap again for the last 7 days</string>
+    <string name="stats_goals_none">no sessions today</string>
+    <string name="stats_goals_of">%1$s of %2$s</string>
     <string name="stats_last7">Last 7 days</string>
     <string name="stats_breakdown_today">Today by subject</string>
     <string name="stats_breakdown_week">This week by subject</string>
@@ -59,11 +67,10 @@
     <string name="stats_no_data">No data in this period</string>
     <string name="stats_heatmap_hint">The darker the cell, the more hours that day. Tap a day to see its sessions.</string>
     <string name="stats_full_history">Full history</string>
-    <string name="stats_day_empty">No sessions that day</string>
     <string name="stats_more_title">More detail</string>
-    <string name="stats_best_hour">Best hour</string>
+    <string name="stats_best_hour">Your busiest hour</string>
     <string name="stats_avg_session">Average session</string>
-    <string name="stats_longest_streak">Longest streak</string>
+    <string name="stats_longest_streak">Longest run of days</string>
     <string name="stats_session_count">Sessions</string>
     <string name="stats_best_hour_value">%1$s - %2$s</string>
     <string name="history_title">History</string>
@@ -239,8 +246,10 @@
     <string name="widget_config_title">Pick the widget subject</string>
     <string name="widget_config_general">No subject (open the app)</string>
     <string name="widget_config_hint">The widget shows this subject, and its Start button begins a session on it straight away.</string>
+    <string name="streak_none_yet">No streak yet</string>
+    <string name="streak_sentence">Studied %1$s in a row</string>
     <string name="home_streak_label">Streak</string>
-    <string name="home_goal_line">Goal %1$s · %2$d%%</string>
+    <string name="home_goal_line">Goal %1$s · %2$s</string>
     <string name="stats_prev_month">Previous month</string>
     <string name="stats_next_month">Next month</string>
     <string name="timer_btn_finish">Finish</string>
@@ -271,7 +280,11 @@
     <string name="cards_menu">Flashcards</string>
     <string name="cards_review">Review</string>
     <string name="cards_add">New card</string>
-    <string name="cards_due_line">%1$s due of %2$s cards</string>
+    <string name="cards_due_line">%1$s due of %2$s</string>
+    <plurals name="cards_total">
+        <item quantity="one">%1$s card</item>
+        <item quantity="other">%1$s cards</item>
+    </plurals>
     <string name="cards_none_due">Nothing due right now.</string>
     <string name="cards_empty">No cards yet. Add the first one.</string>
     <string name="cards_need_subject">Add a subject first.</string>
@@ -310,7 +323,14 @@
     <string name="widget_config_strict">Strict for sessions started from this widget</string>
     <string name="sky_title">Sky</string>
     <string name="sky_share">Share the sky</string>
-    <string name="sky_share_text">My sky in Studamic</string>
+    <string name="sky_tagline">Keeping your focus</string>
+    <string name="sky_caption_note">Each star is a session</string>
+    <string name="update_nudge_title">A newer copy?</string>
+    <string name="update_nudge_text">A newer version may be out - tap to see the updates</string>
+    <string name="update_nudge_check">See the updates</string>
+    <string name="update_nudge_later">Not now</string>
+    <string name="settings_update_reminder">Remind me to check for updates</string>
+    <string name="sky_share_text">See my sky in Studamic — what my effort built\n\n\nDownload it here\nhttps://github.com/HamzaHossam01/studamic/releases/latest</string>
     <string name="sky_share_failed">Could not prepare the image</string>
     <string name="badge_clean_ten">10 clean sessions</string>
     <string name="badge_full_week">Full plan week</string>
@@ -343,7 +363,7 @@
     <string name="notif_action_resume">Resume</string>
     <string name="notif_action_switch">Change subject</string>
     <string name="notif_paused">Paused · %1$s</string>
-    <string name="trend_title">Trend</string>
+    <string name="trend_title">Your study over time</string>
     <string name="trend_weeks">Weeks</string>
     <string name="trend_months">Months</string>
     <string name="trend_summary">Average %1$s · actual %2$s of %3$s</string>
@@ -360,7 +380,7 @@
     <string name="color_saturation">Saturation</string>
     <string name="color_brightness">Brightness</string>
     <string name="planner_new_task_hint">Add a task for this day</string>
-    <string name="home_sky_empty">Nothing studied this month yet.</string>
+    <string name="home_sky_empty">Waiting to see your sky</string>
     <string name="stats_card_today">Studied today</string>
     <string name="stats_card_week">Studied this week</string>
     <string name="stats_card_month">Studied this month</string>
@@ -374,11 +394,14 @@
     <string name="note_save">Save</string>
     <string name="note_skip">Skip</string>
     <string name="session_note_prefix">Note: %1$s</string>
-    <string name="stats_useful">Useful hours</string>
+    <string name="stats_useful">Sessions with a goal</string>
     <string name="dist_line">You got distracted %1$s times today</string>
     <string name="dist_none">No distractions today</string>
     <string name="dist_top">Most opened: %1$s</string>
-    <string name="settings_drive_hint">Optional: when you save the backup, pick Drive in the file screen. The app never uploads anything on its own and keeps working offline.</string>
+    <string name="settings_drive_hint">Optional: once you sign in, the backup goes to Drive on its own every so often, and the app keeps working offline.</string>
+    <string name="settings_drive_last_ok">Last copy on Drive: %1$s</string>
+    <string name="settings_drive_last_none">No copy has reached Drive yet.</string>
+    <string name="settings_drive_last_failed">The last upload failed. (%1$s)</string>
     <string name="onboarding_drive_backup">Back up to Drive (optional)</string>
     <string name="drive_backup_ok">Backup saved</string>
     <string name="drive_backup_failed">Could not save the backup</string>
@@ -386,11 +409,11 @@
     <string name="settings_drive_off">Not signed in. The app works normally without Google.</string>
     <string name="settings_drive_on">Signed in as %1$s</string>
     <string name="settings_drive_signin">Sign in with Google</string>
-    <string name="settings_drive_signout">Sign out</string>
     <string name="settings_drive_upload">Upload a backup to Drive now</string>
     <string name="settings_drive_auto">Automatic upload every so often</string>
     <string name="settings_drive_uploading">Uploading…</string>
     <string name="settings_drive_ok">Uploaded to Drive</string>
+    <string name="settings_drive_no_schedule">This phone will not schedule the automatic upload, so the manual upload is what works. Nothing in your data changed.</string>
     <string name="settings_drive_failed">Upload failed. Check the connection and the sign-in.</string>
     <string name="settings_drive_folder">Backups go to the Studamic folder on Drive.</string>
     <string name="onboarding_drive_signin">Sign in with Google for automatic backup (optional)</string>
@@ -437,6 +460,14 @@
         <item>Midterm</item>
         <item>Research</item>
         <item>Training</item>
+    </string-array>
+    <string-array name="subject_suggestions_focus">
+        <item>Revision</item>
+        <item>Problem sets</item>
+        <item>Memorising</item>
+        <item>Reading</item>
+        <item>Past papers</item>
+        <item>Summaries</item>
     </string-array>
 
     <string name="settings_groups">Groups</string>
@@ -552,4 +583,185 @@
     <string name="frame_show_groups_en">Next to your name in groups</string>
     <string name="dev_badge">Developer</string>
     <string name="settings_version">Version %1$s</string>
+    <string name="student_distraction_full">Distraction hater</string>
+    <string name="profile_focus_on">This type starts with strict focus on, and you can pick the apps to keep away from you now.</string>
+    <string name="profile_focus_choose">Pick the apps to keep away</string>
+    <string name="day_prev_glyph">‹</string>
+    <string name="day_next_glyph">›</string>
+    <string name="update_row">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_title">A new version is ready</string>
+    <string name="update_body">Download and install it? Nothing is downloaded or installed without your OK.</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_latest">You are on the latest version</string>
+    <string name="update_failed">Could not check for updates right now, try again</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_download_failed">The download did not finish, try again</string>
+    <string name="update_not_newer">The downloaded file is not newer than the one you have</string>
+    <string name="update_install_title">Install permission needed</string>
+    <string name="update_install_permission">To install the update, allow Studamic to install apps from unknown sources, then come back and try again.</string>
+    <string name="update_install_open">Open settings</string>
+    <string name="groups_add">+ Another group</string>
+    <string name="groups_cancel_add">Cancel</string>
+    <string name="groups_untitled">Group</string>
+
+    <!-- the name bound to the account, and invitations -->
+    <string name="profile_name_caption">Your name — bound to your account, it is what friends see and what invitations use</string>
+    <string name="profile_bound_note">This name is bound to your account and cannot be used by another account.</string>
+    <string name="profile_need_account">This name lives on this phone only, not on an account. Sign in with Google so it is pinned to your account and friends can find you.</string>
+    <string name="profile_open_account">Sign in with Google</string>
+    <string name="profile_name_needed">Type your name first</string>
+    <string name="profile_name_invalid">That name is not allowed, try another without unusual symbols</string>
+    <string name="profile_name_taken">That name is taken by another account, try another</string>
+    <string name="profile_name_failed">Could not save the name now, try again</string>
+    <string name="invites_waiting">Waiting invitations</string>
+    <string name="invite_from">%1$s invited you to %2$s</string>
+    <string name="invite_accept">Accept</string>
+    <string name="invite_decline">Decline</string>
+    <string name="invite_open">Invite a friend</string>
+    <string name="invite_name_label">Your friend’s name as it shows in the app</string>
+    <string name="invite_name_hint">Type the name</string>
+    <string name="invite_name_invalid">Type the name properly</string>
+    <string name="invite_send">Send invitation</string>
+    <string name="invite_sent">Invitation sent</string>
+    <string name="invite_no_user">No account has that name</string>
+    <string name="invite_self">That is your own name</string>
+    <string name="invite_already_member">They are already in the group</string>
+    <string name="invite_already_invited">They already have a waiting invitation</string>
+    <string name="invite_need_name">Set your own name in the profile first</string>
+    <string name="invite_gone">That group no longer exists</string>
+    <string name="secure_store_reset">Encrypted storage is unavailable on this phone, so settings cannot be saved until it works</string>
+    <string name="invite_full">That group is full</string>
+    <string name="invite_refused">The server refused this</string>
+    <string name="invite_failed">That did not go through, try again</string>
+
+    <!-- first run: the account first -->
+    <string name="account_title">Sign in with Google</string>
+    <string name="account_body">Your name and your groups belong to your account: the name is pinned to it and no one else can take it. After that the whole app works without a connection — only groups and invitations need one.</string>
+    <string name="account_signin">Sign in with Google</string>
+    <string name="profile_name_rude">That name contains a word that is not allowed. Pick a respectful name.</string>
+
+    <!-- multi-group -->
+    <string name="groups_your_groups">Your groups</string>
+    <string name="groups_role_member">Member</string>
+    <string name="groups_card_meta">%1$s · %2$s members · %3$s this month</string>
+    <string name="groups_selected">Selected</string>
+    <string name="groups_loading">Loading…</string>
+    <string name="groups_leave_owner_title">You own this group</string>
+    <string name="groups_leave_owner_body">If you leave, the group stays for its members without an owner, and nobody can change its name or its member limit. Your other groups are not affected. Sure?</string>
+    <string name="groups_leave_owner_ok">Leave anyway</string>
+    <string name="groups_no_name">No name</string>
+    <string name="profile_name_reserved">That looks like an automatic app name. Pick a name of your own.</string>
+    <string name="settings_drive_signout">Sign out of Google</string>
+    <string name="settings_drive_signout_title">Sign out of Google?</string>
+    <string name="settings_drive_signout_body">Automatic upload to Drive stops, and the copies already on Drive stay as they are. You can sign in again any time.</string>
+    <string name="settings_drive_signout_ok">Sign out</string>
+    <string name="groups_board">Groups leaderboard</string>
+    <string name="groups_board_sub">The best group on the app by hours this month</string>
+    <string name="groups_board_loading">Getting the ranking…</string>
+    <string name="groups_board_failed">Could not get the ranking now, try again</string>
+    <string name="groups_board_empty">No groups on the board yet. Make a group and start.</string>
+    <string name="groups_board_row">%1$s. %2$s — %3$s</string>
+    <string name="groups_board_yours">Your group</string>
+    <string name="groups_board_mine">Yours</string>
+    <string name="groups_card_groups">Groups</string>
+    <string name="groups_card_groups_sub">%1$s groups</string>
+    <string name="groups_card_boards">Leaderboards</string>
+    <string name="groups_card_boards_sub">Best group and best person</string>
+    <string name="groups_card_invites">Invitations</string>
+    <string name="groups_card_invites_sub">Sent and received</string>
+    <string name="groups_board_groups_title">Group ranking — this month</string>
+    <string name="groups_board_people_title">People ranking — today</string>
+    <string name="groups_board_you">Your place</string>
+    <string name="invites_sent_title">Invitations you sent</string>
+    <string name="invites_got_title">Invitations you received</string>
+    <string name="invites_loading">Getting invitations…</string>
+    <string name="invites_sent_empty">You have not sent an invitation yet</string>
+    <string name="invites_got_empty">No invitations have arrived</string>
+    <string name="invites_sent_row">%1$s — %2$s</string>
+    <string name="invites_got_row">%1$s invited you to %2$s — %3$s</string>
+    <string name="invite_status_pending">Pending</string>
+    <string name="invite_status_accepted">Accepted</string>
+    <string name="invite_status_declined">Declined</string>
+    <string name="board_you">You</string>
+    <string name="update_saved_where">Saved in Downloads → Studamic Space Updates</string>
+    <string name="update_install_failed_title">Could not open the installer</string>
+    <string name="update_install_failed_body">The file is downloaded and sits in Downloads → Studamic Space Updates. Try again, and if the installer still does not open, open the file from your file manager.</string>
+    <string name="update_install_retry">Try again</string>
+    <string name="groups_no_access">Access to that data is not allowed on the server</string>
+    <string name="groups_needs_index">The server needs an index for this query. Tell me and I will add it.</string>
+    <string name="groups_needs_signin">Sign in again to see the ranking</string>
+    <string name="update_size">Size: %1$s MB</string>
+    <string name="update_progress">Downloading: %1$s of %2$s MB</string>
+    <!-- «دعوة للاجتهاد»: a member asking another to leave the distractions -->
+    <string name="call_button">Call to strive</string>
+    <string name="call_sent">Invitation sent</string>
+    <string name="call_muted">This person turned invitations off, so nothing was sent</string>
+    <string name="call_limit">You reached today\'s limit: 10 invitations</string>
+    <string name="call_failed">The invitation did not send. Try again</string>
+    <string name="call_received_title">%1$s called you to leave the distractions</string>
+    <string name="call_received_body">Open the app and start a session to earn points for both of you</string>
+    <string name="call_answered">You answered the call, +%1$d points</string>
+    <string name="call_today_hours">Hours today</string>
+    <string name="call_month_hours">Hours this month</string>
+    <string name="settings_mute_invites">Turn off study invitations</string>
+    <string name="settings_mute_invites_note">When this is on, nobody can send you an invitation</string>
+    <string name="title_caller">Torchbearer</string>
+    <!-- The lifetime ladder: hours since the first session, one badge at each step -->
+    <string name="ladder_1">Spark</string>
+    <string name="ladder_2">Persistent</string>
+    <string name="ladder_3">Diligent</string>
+    <string name="ladder_4">Professional</string>
+    <string name="ladder_5">Legend</string>
+    <string name="ladder_hours">%1$s hours</string>
+    <string name="ladder_next">Next badge at %1$s hours</string>
+    <string name="achievements_title">Achievements</string>
+    <string name="achievements_ladder">The hours ladder</string>
+    <string name="achievements_level">Points level</string>
+    <string name="achievements_level_note">Counted from points. The hours ladder above is counted from study hours.</string>
+    <string name="achievements_calls">Calling others to strive</string>
+    <string name="achievements_all_done">You reached the top of the ladder</string>
+    <string name="achievements_subjects">Subject badges</string>
+    <string name="achievements_ladder_note">Total study hours since your first session</string>
+    <string name="day_badge_1">Good day</string>
+    <string name="day_badge_2">Strong day</string>
+    <string name="day_badge_3">Fire day</string>
+    <string name="day_badge_4">Legendary day</string>
+    <string name="achievements_days">Daily badges</string>
+    <string name="achievements_days_note">Earned again every day you reach these hours, not once</string>
+    <string name="day_badge_times">%1$s times</string>
+    <string name="day_badge_today_yes">Today ✔</string>
+    <plurals name="achievements_calls_next">
+        <item quantity="one">Next step at %1$s answered invitation</item>
+        <item quantity="other">Next step at %1$s answered invitations</item>
+    </plurals>
+    <plurals name="calls_answered">
+        <item quantity="one">%1$d invitation answered</item>
+        <item quantity="other">%1$d invitations answered</item>
+    </plurals>
+    <plurals name="day_badge_times">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
+    <string name="duration_h">%1$sh</string>
+    <string name="sky_star_title">This star</string>
+    <string name="sky_star_subject">Subject</string>
+    <string name="sky_star_when">When</string>
+    <string name="sky_star_length">Length</string>
+    <string name="sky_star_clean">No distractions</string>
+    <string name="sky_star_free">Free session</string>
+    <string name="sky_star_range">%1$s – %2$s</string>
+    <string name="day_line_caption">Today</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_font">Font</string>
+    <string name="theme_follow">Follow the phone</string>
+    <string name="theme_notebook">Light notebook</string>
+    <string name="theme_quiet">Dark quiet</string>
+    <string name="theme_aged">Aged paper</string>
+    <string name="theme_graphite">Graphite</string>
+    <string name="font_ruqaa">Ruqaa</string>
+    <string name="font_normal">Normal</string>
+    <string name="day_prev_desc">Previous day</string>
+    <string name="day_next_desc">Next day</string>
 </resources>

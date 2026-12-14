@@ -20,14 +20,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:maxLines="1"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="10sp" />
 
         <TextView
             android:id="@+id/floating_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -42,7 +42,7 @@
         android:paddingStart="6dp"
         android:paddingEnd="6dp"
         android:text="@string/notif_action_pause"
-        android:textColor="@color/accent_soft"
+        android:textColor="?attr/tok_signal_ink"
         android:textSize="11sp" />
 
     <TextView
@@ -54,6 +54,6 @@
         android:contentDescription="@string/cancel"
         android:gravity="center"
         android:text="✕"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/tok_ink_label"
         android:textSize="13sp" />
 </LinearLayout>

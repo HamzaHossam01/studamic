@@ -149,17 +149,16 @@ public final class StudyWatch {
         if (minutes <= 0 && carry <= 0) {
             return;
         }
-        SharedPreferences sp = ctx.getApplicationContext()
-                .getSharedPreferences("app", Context.MODE_PRIVATE);
+        com.studamic.app.data.Prefs prefs = new com.studamic.app.data.Prefs(ctx);
         JSONObject map;
         try {
-            map = new JSONObject(sp.getString("study_minutes", "{}"));
+            map = new JSONObject(prefs.studyMinutes());
         } catch (Exception e) {
             map = new JSONObject();
         }
         String key = LocalDate.now().toString();
         // keep the leftover seconds of this gap so short visits still add up
-        int leftover = sp.getInt("study_leftover", 0) + carry;
+        int leftover = prefs.studyLeftover() + carry;
         int extra = leftover / 60_000;
         leftover = leftover % 60_000;
         int total = map.optInt(key, 0) + minutes + extra;
@@ -168,14 +167,12 @@ public final class StudyWatch {
         } catch (Exception ignored) {
             return;
         }
-        sp.edit().putString("study_minutes", map.toString())
-                .putInt("study_leftover", leftover)
-                .apply();
+        prefs.setStudyMinutes(map.toString());
+        prefs.setStudyLeftover(leftover);
     }
 
     private static String map(Context ctx) {
-        return ctx.getApplicationContext().getSharedPreferences("app", Context.MODE_PRIVATE)
-                .getString("study_minutes", "{}");
+        return new com.studamic.app.data.Prefs(ctx).studyMinutes();
     }
 
     /** Called once a minute so time in one app still adds up without a switch. */

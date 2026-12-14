@@ -16,7 +16,7 @@ import java.time.ZoneId;
 import java.util.List;
 
 /** One month as a sky, with a share card drawn from the same canvas. */
-public class SkyActivity extends AppCompatActivity {
+public class SkyActivity extends com.studamic.app.ui.StudamicActivity {
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -33,9 +33,14 @@ public class SkyActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sky);
+        findViewById(R.id.screen_back).setOnClickListener(v -> finish());
         com.studamic.app.ui.Ui.padForSystemBar(findViewById(android.R.id.content));
         skyView = findViewById(R.id.sky_view);
-        findViewById(R.id.sky_share).setOnClickListener(v -> share());
+        AppButton shareButton = findViewById(R.id.sky_share);
+        // the share mark is a wide glyph, not a small chevron: at the default size it reads
+        // as a stray angle bracket instead of the share icon
+        shareButton.setIconSize(Ui.dp(this, 16));
+        shareButton.setOnClickListener(v -> share());
         load();
     }
 
@@ -52,9 +57,15 @@ public class SkyActivity extends AppCompatActivity {
                 Db.get(this).protectedDays());
 
         ((TextView) findViewById(R.id.sky_month)).setText(Fmt.monthLabel(month));
-        ((TextView) findViewById(R.id.sky_total)).setText(Fmt.duration(total));
-        ((TextView) findViewById(R.id.sky_streak)).setText(getString(R.string.home_streak,
-                Fmt.num(streak)));
+        TextView totalView = findViewById(R.id.sky_total);
+        String totalText = Fmt.duration(total);
+        totalView.setText(totalText);
+        // the figure is mono; Arabic words set in a mono face lose their joins, so words get the text face
+        if (totalText.matches(".*[\u0600-\u06FF].*")) {
+            totalView.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL));
+        }
+        ((TextView) findViewById(R.id.sky_streak)).setText(Fmt.streak(this, streak));
+        skyView.setMonth(month);
         skyView.setSessions(sessions);
     }
 

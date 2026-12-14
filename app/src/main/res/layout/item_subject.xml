@@ -24,7 +24,7 @@
             android:id="@+id/subject_row_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/tok_ink_primary"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:fontFamily="@font/jetbrains_mono_bold"
-            android:textColor="@color/accent_soft"
+            android:textColor="?attr/tok_signal_ink"
             android:textSize="10sp"
             android:visibility="gone" />
 
@@ -42,7 +42,7 @@
             android:id="@+id/subject_row_hours"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/tok_ink_label"
             android:textSize="12sp" />
 
     </LinearLayout>

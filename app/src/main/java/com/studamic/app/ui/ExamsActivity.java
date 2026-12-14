@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Exam countdown: how many days are left and how much of the material belongs to today. */
-public class ExamsActivity extends AppCompatActivity {
+public class ExamsActivity extends com.studamic.app.ui.StudamicActivity {
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -78,7 +78,7 @@ public class ExamsActivity extends AppCompatActivity {
         if (exams.isEmpty()) {
             TextView empty = new TextView(this);
             empty.setText(R.string.exam_none);
-            empty.setTextColor(getColor(R.color.text_secondary));
+            empty.setTextColor(Tok.color(R.attr.tok_ink_label));
             empty.setPadding(0, dp(16), 0, 0);
             list.addView(empty);
             return;
@@ -101,7 +101,7 @@ public class ExamsActivity extends AppCompatActivity {
 
         TextView name = new TextView(this);
         name.setText(exam.subjectName + " · " + exam.title);
-        name.setTextColor(getColor(R.color.text_primary));
+        name.setTextColor(Tok.color(R.attr.tok_ink_primary));
         name.setTextSize(16f);
         name.setTypeface(name.getTypeface(), android.graphics.Typeface.BOLD);
         card.addView(name);
@@ -109,7 +109,7 @@ public class ExamsActivity extends AppCompatActivity {
         long days = daysLeft(exam.dateMs);
         TextView left = new TextView(this);
         left.setText(getString(R.string.exam_days_left, Fmt.num(days)));
-        left.setTextColor(getColor(R.color.accent_text));
+        left.setTextColor(Tok.color(R.attr.tok_signal_ink));
         left.setPadding(0, dp(4), 0, 0);
         card.addView(left);
 
@@ -117,7 +117,7 @@ public class ExamsActivity extends AppCompatActivity {
         TextView todayShare = new TextView(this);
         todayShare.setText(getString(R.string.exam_today_share,
                 Fmt.num(Math.min(exam.units, share)), Fmt.num(exam.units)));
-        todayShare.setTextColor(getColor(R.color.text_secondary));
+        todayShare.setTextColor(Tok.color(R.attr.tok_ink_label));
         todayShare.setPadding(0, dp(4), 0, 0);
         card.addView(todayShare);
 

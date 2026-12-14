@@ -12,6 +12,130 @@ public class Prefs {
 
     public Prefs(Context ctx) {
         sp = ctx.getApplicationContext().getSharedPreferences("app", Context.MODE_PRIVATE);
+        migrate();
+    }
+
+    /**
+     * Sealed storage. Every value is encrypted with the phone's own key before it is written and
+     * opened again when it is read, so the file on the disk carries nothing readable. Values left
+     * by an older install are converted on first open, one at a time, and each conversion is
+     * checked by opening it again before the old value is replaced.
+     */
+    private void migrate() {
+        Sealed key = Sealed.get();
+        if (key == null) {
+            return;
+        }
+        try {
+            java.util.Map<String, ?> all = sp.getAll();
+            SharedPreferences.Editor batch = null;
+            for (java.util.Map.Entry<String, ?> entry : all.entrySet()) {
+                Object value = entry.getValue();
+                if (value instanceof String && Sealed.isSealed((String) value)) {
+                    continue;
+                }
+                String plain = value instanceof Set
+                        ? joinSet((Set<?>) value) : String.valueOf(value);
+                String sealed = key.seal(plain);
+                if (sealed == null) {
+                    continue;
+                }
+                String again = key.open(sealed);
+                if (again == null || !again.equals(plain)) {
+                    continue;
+                }
+                if (batch == null) {
+                    batch = sp.edit();
+                }
+                batch.putString(entry.getKey(), sealed);
+            }
+            if (batch != null) {
+                batch.apply();
+            }
+        } catch (Throwable ignored) {
+            // an unreadable store is never deleted; it is simply left as it is
+        }
+    }
+
+    private static String joinSet(Set<?> values) {
+        StringBuilder text = new StringBuilder();
+        for (Object value : values) {
+            if (text.length() > 0) {
+                text.append('\n');
+            }
+            text.append(value);
+        }
+        return text.toString();
+    }
+
+    /** The value behind a key, opened if it was sealed and passed through if it was not. */
+    private String text(String key, String fallback) {
+        String raw;
+        try {
+            raw = sp.getString(key, null);
+        } catch (ClassCastException older) {
+            return fallback;
+        }
+        if (raw == null) {
+            return fallback;
+        }
+        if (Sealed.isSealed(raw)) {
+            Sealed mine = Sealed.get();
+            String opened = mine == null ? null : mine.open(raw);
+            return opened == null ? fallback : opened;
+        }
+        return raw;
+    }
+
+    /** Writes only the sealed form. Nothing is ever stored in the clear. */
+    private void put(String key, String value) {
+        Sealed mine = Sealed.get();
+        String sealed = mine == null ? null : mine.seal(value == null ? "" : value);
+        if (sealed == null) {
+            return;
+        }
+        sp.edit().putString(key, sealed).apply();
+    }
+
+    private void putSet(String key, Set<String> values) {
+        put(key, joinSet(values == null ? new LinkedHashSet<String>() : values));
+    }
+
+    private Set<String> setOf(String key, Set<String> fallback) {
+        String raw = text(key, null);
+        if (raw == null) {
+            return fallback;
+        }
+        Set<String> out = new LinkedHashSet<>();
+        for (String part : raw.split("\n")) {
+            if (!part.isEmpty()) {
+                out.add(part);
+            }
+        }
+        return out;
+    }
+
+    private boolean flag(String key, boolean fallback) {
+        String raw = text(key, null);
+        return raw == null ? fallback : Boolean.parseBoolean(raw);
+    }
+
+    private int number(String key, int fallback) {
+        String raw = text(key, null);
+        try {
+            return raw == null ? fallback : Integer.parseInt(raw.trim());
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    private long longNumber(String key, long fallback) {
+        String raw = text(key, null);
+        try {
+            return raw == null ? fallback : Long.parseLong(raw.trim());
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     private SharedPreferences.Editor edit() {
@@ -19,226 +143,327 @@ public class Prefs {
     }
 
     public boolean driveAuto() {
-        return sp.getBoolean("drive_auto", false);
+        return flag("drive_auto", false);
     }
 
     public void setDriveAuto(boolean on) {
-        edit().putBoolean("drive_auto", on).apply();
+        put("drive_auto", String.valueOf(on));
     }
 
     public String driveEmail() {
-        return sp.getString("drive_email", "");
+        return text("drive_email", "");
     }
 
     public void setDriveEmail(String email) {
-        edit().putString("drive_email", email).apply();
+        put("drive_email", String.valueOf(email));
     }
 
     public long driveLastMs() {
-        return sp.getLong("drive_last", 0L);
+        return longNumber("drive_last", 0L);
     }
 
     public void setDriveLastMs(long ms) {
-        edit().putLong("drive_last", ms).apply();
+        put("drive_last", String.valueOf(ms));
+    }
+
+    /** Empty when the last upload worked; otherwise why it did not. */
+    public String driveLastError() {
+        return text("drive_error", "");
+    }
+
+    public void setDriveLastError(String reason) {
+        put("drive_error", reason == null ? "" : reason);
     }
 
     public int workMinutes() {
-        return sp.getInt("work_min", 25);
+        return number("work_min", 25);
     }
 
     public void setWorkMinutes(int m) {
-        edit().putInt("work_min", m).apply();
+        put("work_min", String.valueOf(m));
     }
 
     public int breakMinutes() {
-        return sp.getInt("break_min", 5);
+        return number("break_min", 5);
     }
 
     public void setBreakMinutes(int m) {
-        edit().putInt("break_min", m).apply();
+        put("break_min", String.valueOf(m));
     }
 
     public int goalHours() {
-        return sp.getInt("goal_hours", 3);
+        return number("goal_hours", 3);
     }
 
     public void setGoalHours(int h) {
-        edit().putInt("goal_hours", h).apply();
+        put("goal_hours", String.valueOf(h));
     }
 
     public String goalNotifiedDay() {
-        return sp.getString("goal_notified_day", "");
+        return text("goal_notified_day", "");
     }
 
     public void setGoalNotifiedDay(String day) {
-        edit().putString("goal_notified_day", day).apply();
+        put("goal_notified_day", String.valueOf(day));
     }
 
     public String soundType() {
-        return sp.getString("sound_type", "rain");
+        return text("sound_type", "rain");
     }
 
     public void setSoundType(String type) {
-        edit().putString("sound_type", type).apply();
+        put("sound_type", String.valueOf(type));
     }
 
     public int soundVolume() {
-        return sp.getInt("sound_volume", 60);
+        return number("sound_volume", 60);
     }
 
     public void setSoundVolume(int percent) {
-        edit().putInt("sound_volume", percent).apply();
+        put("sound_volume", String.valueOf(percent));
     }
 
     public boolean soundEnabled() {
-        return sp.getBoolean("sound_enabled", true);
+        return flag("sound_enabled", true);
     }
 
     public void setSoundEnabled(boolean on) {
-        edit().putBoolean("sound_enabled", on).apply();
+        put("sound_enabled", String.valueOf(on));
     }
 
     /** Off by default: our own timer screen is not a distraction unless this is on. */
     public boolean floatingTimer() {
-        return sp.getBoolean("floating_timer", false);
+        return flag("floating_timer", false);
     }
 
     public void setFloatingTimer(boolean on) {
-        edit().putBoolean("floating_timer", on).apply();
+        put("floating_timer", String.valueOf(on));
+    }
+
+    /**
+     * The lifetime hours the account already had, so a fresh install still shows them instead
+     * of starting from zero. Only ever raised.
+     */
+    public long lifetimeFloorMs() {
+        return number("lifetime_floor_ms", 0);
+    }
+
+    public void setLifetimeFloorMs(long ms) {
+        if (ms > lifetimeFloorMs()) {
+            put("lifetime_floor_ms", String.valueOf(ms));
+        }
+    }
+
+    /** Whether this invitation was already shown as a notification. */
+    public boolean seenNudge(String id) {
+        String all = text("seen_nudges", "");
+        return all.contains("|" + id + "|");
+    }
+
+    public void markNudgeSeen(String id) {
+        String all = text("seen_nudges", "");
+        // Only the newest handful are kept: older ids can never match again anyway.
+        String next = all + id + "|";
+        if (next.length() > 600) {
+            next = "|" + next.substring(next.length() - 500);
+        }
+        put("seen_nudges", next);
+    }
+
+    /** Today's studied minutes, kept so a member's row can show them without another read. */
+    public long lastDayMinutes() {
+        return number("day_minutes", 0);
+    }
+
+    public void setLastDayMinutes(long minutes) {
+        put("day_minutes", String.valueOf(Math.max(0, minutes)));
+    }
+
+    /** On when this person does not want anyone inviting him to study. Off by default. */
+    public boolean muteInvites() {
+        return flag("mute_invites", false);
+    }
+
+    public void setMuteInvites(boolean on) {
+        put("mute_invites", String.valueOf(on));
     }
 
     public boolean strictFocus() {
-        return sp.getBoolean("strict_focus", false);
+        return flag("strict_focus", false);
     }
 
     public void setStrictFocus(boolean on) {
-        edit().putBoolean("strict_focus", on).apply();
+        put("strict_focus", String.valueOf(on));
     }
 
     public boolean faceDownCheck() {
-        return sp.getBoolean("face_down_check", true);
+        return flag("face_down_check", true);
     }
 
     public void setFaceDownCheck(boolean on) {
-        edit().putBoolean("face_down_check", on).apply();
+        put("face_down_check", String.valueOf(on));
     }
 
     public long lastSubjectId() {
-        return sp.getLong("last_subject", -1L);
+        return longNumber("last_subject", -1L);
     }
 
     public void setLastSubjectId(long id) {
-        edit().putLong("last_subject", id).apply();
+        put("last_subject", String.valueOf(id));
     }
 
     public Set<String> blockedPackages() {
-        return new LinkedHashSet<>(sp.getStringSet("blocked_packages", new LinkedHashSet<String>()));
+        return new LinkedHashSet<>(setOf("blocked_packages", new LinkedHashSet<String>()));
     }
 
     public void setBlockedPackages(Set<String> packages) {
-        edit().putStringSet("blocked_packages", new LinkedHashSet<>(packages)).apply();
+        putSet("blocked_packages", new LinkedHashSet<>(packages));
     }
 
     public Set<String> allowedPackages() {
-        return new LinkedHashSet<>(sp.getStringSet("allowed_packages", new LinkedHashSet<String>()));
+        return new LinkedHashSet<>(setOf("allowed_packages", new LinkedHashSet<String>()));
     }
 
     public void setAllowedPackages(Set<String> packages) {
-        edit().putStringSet("allowed_packages", new LinkedHashSet<>(packages)).apply();
+        putSet("allowed_packages", new LinkedHashSet<>(packages));
     }
 
     public boolean whitelistMode() {
-        return sp.getBoolean("whitelist_mode", false);
+        return flag("whitelist_mode", false);
     }
 
     public void setWhitelistMode(boolean on) {
-        edit().putBoolean("whitelist_mode", on).apply();
+        put("whitelist_mode", String.valueOf(on));
     }
 
     public boolean remindersEnabled() {
-        return sp.getBoolean("reminders_enabled", false);
+        return flag("reminders_enabled", false);
     }
 
     public void setRemindersEnabled(boolean on) {
-        edit().putBoolean("reminders_enabled", on).apply();
+        put("reminders_enabled", String.valueOf(on));
+    }
+
+    public String studyMinutes() {
+        return text("study_minutes", "{}");
+    }
+
+    public void setStudyMinutes(String json) {
+        put("study_minutes", json == null ? "{}" : json);
+    }
+
+    public int studyLeftover() {
+        return number("study_leftover", 0);
+    }
+
+    public void setStudyLeftover(int value) {
+        put("study_leftover", String.valueOf(value));
     }
 
     public int reminderHour() {
-        return sp.getInt("reminder_hour", 19);
+        return number("reminder_hour", 19);
     }
 
     public int reminderMinute() {
-        return sp.getInt("reminder_minute", 0);
+        return number("reminder_minute", 0);
     }
 
     public void setReminderTime(int hour, int minute) {
-        edit().putInt("reminder_hour", hour).putInt("reminder_minute", minute).apply();
+        put("reminder_hour", String.valueOf(hour));
+        put("reminder_minute", String.valueOf(minute));
     }
 
     /** bit 0 = Saturday ... bit 6 = Friday */
     public int reminderDays() {
-        return sp.getInt("reminder_days", 0x7F);
+        return number("reminder_days", 0x7F);
     }
 
     public void setReminderDays(int mask) {
-        edit().putInt("reminder_days", mask).apply();
+        put("reminder_days", String.valueOf(mask));
     }
 
     public boolean dndDuringSession() {
-        return sp.getBoolean("dnd_during_session", false);
+        return flag("dnd_during_session", false);
     }
 
     public void setDndDuringSession(boolean on) {
-        edit().putBoolean("dnd_during_session", on).apply();
+        put("dnd_during_session", String.valueOf(on));
     }
 
     public int dndPreviousFilter() {
-        return sp.getInt("dnd_previous_filter", -1);
+        return number("dnd_previous_filter", -1);
     }
 
     public void setDndPreviousFilter(int filter) {
-        edit().putInt("dnd_previous_filter", filter).apply();
+        put("dnd_previous_filter", String.valueOf(filter));
+    }
+
+    /** True once the account step of the first run is behind us, signed in or skipped. */
+    public boolean accountSetupDone() {
+        return flag("account_setup_done", false);
+    }
+
+    public void setAccountSetupDone(boolean done) {
+        put("account_setup_done", String.valueOf(done));
     }
 
     public boolean onboardingDone() {
-        return sp.getBoolean("onboarding_done", false);
+        return flag("onboarding_done", false);
     }
 
     public void setOnboardingDone(boolean done) {
-        edit().putBoolean("onboarding_done", done).apply();
+        put("onboarding_done", String.valueOf(done));
     }
 
     public boolean hasSeenBlockIntro() {
-        return sp.getBoolean("seen_block_intro", false);
+        return flag("seen_block_intro", false);
     }
 
     public void setSeenBlockIntro() {
-        edit().putBoolean("seen_block_intro", true).apply();
+        put("seen_block_intro", String.valueOf(true));
     }
 
     public int attendanceThreshold() {
-        return sp.getInt("attendance_threshold", 75);
+        return number("attendance_threshold", 75);
     }
 
     public void setAttendanceThreshold(int percent) {
-        edit().putInt("attendance_threshold", percent).apply();
+        put("attendance_threshold", String.valueOf(percent));
     }
 
     public long calendarOfferedEvent() {
-        return sp.getLong("calendar_offered_event", -1L);
+        return longNumber("calendar_offered_event", -1L);
     }
 
     public void setCalendarOfferedEvent(long id) {
-        edit().putLong("calendar_offered_event", id).apply();
+        put("calendar_offered_event", String.valueOf(id));
     }
 
     /** "" means follow the system language. */
     public String languageTag() {
-        return sp.getString("language_tag", "");
+        return text("language_tag", "");
     }
 
     public void setLanguageTag(String tag) {
-        edit().putString("language_tag", tag).apply();
+        put("language_tag", String.valueOf(tag));
+    }
+
+    /** "" or "follow" means follow the phone's light/dark setting. */
+    public String themeName() {
+        return text("theme_name", "follow");
+    }
+
+    public void setThemeName(String name) {
+        put("theme_name", String.valueOf(name));
+    }
+
+    /** True while the calligraphic face is used for the three moments the design gives it. */
+    public boolean ruqaaFace() {
+        return flag("ruqaa_face", true);
+    }
+
+    public void setRuqaaFace(boolean on) {
+        put("ruqaa_face", on ? "true" : "false");
     }
 
     /**
@@ -247,96 +472,219 @@ public class Prefs {
      * forces Arabic once and then never touches the choice again.
      */
     public boolean arabicMigrated() {
-        return sp.getBoolean("arabic_migrated_v1", false);
+        return flag("arabic_migrated_v1", false);
     }
 
     public void setArabicMigrated() {
-        edit().putBoolean("arabic_migrated_v1", true).apply();
+        put("arabic_migrated_v1", String.valueOf(true));
     }
 
     public int studentType() {
-        return sp.getInt("student_type", 0);
+        return number("student_type", 0);
     }
 
     public void setStudentType(int type) {
         // Stored as the index of R.array.student_types, so adding a type later needs no change here.
-        edit().putInt("student_type", Math.max(0, type)).apply();
+        put("student_type", String.valueOf(Math.max(0, type)));
     }
 
     public String profileName() {
-        return sp.getString("profile_name", "");
+        return text("profile_name", "");
     }
 
     public void setProfileName(String name) {
-        edit().putString("profile_name", name == null ? "" : name.trim()).apply();
+        put("profile_name", String.valueOf(name == null ? "" : name.trim()));
+    }
+
+    /** The automatic handle for this account, made once and then kept. */
+    public String handle() {
+        return text("handle", "");
+    }
+
+    public void setHandle(String handle) {
+        put("handle", String.valueOf(handle == null ? "" : handle));
+    }
+
+    /** The downloaded update waiting to be handed to the installer, "" when there is none. */
+    public String pendingInstall() {
+        return text("pending_install", "");
+    }
+
+    public void setPendingInstall(String uri) {
+        put("pending_install", String.valueOf(uri == null ? "" : uri));
     }
 
     public boolean profileAsked() {
-        return sp.getBoolean("profile_asked", false);
+        return flag("profile_asked", false);
     }
 
     public void setProfileAsked(boolean asked) {
-        edit().putBoolean("profile_asked", asked).apply();
+        put("profile_asked", String.valueOf(asked));
     }
 
     public String cloudGroup() {
-        return sp.getString("cloud_group", "");
+        return text("cloud_group", "");
     }
 
+    /** The group on screen; joining or creating one also adds it to the list of my groups. */
     public void setCloudGroup(String id) {
-        edit().putString("cloud_group", id == null ? "" : id).apply();
+        String clean = id == null ? "" : id;
+        put("cloud_group", String.valueOf(clean));
+        if (!clean.isEmpty()) {
+            rememberGroup(clean, nameOf(clean));
+        }
+    }
+
+    /** Every group this person is in, as {id, name} pairs, the last opened first. */
+    public java.util.List<String[]> groups() {
+        java.util.List<String[]> out = new java.util.ArrayList<>();
+        for (String line : text("cloud_groups", "").split("\n")) {
+            if (line.trim().isEmpty()) {
+                continue;
+            }
+            int tab = line.indexOf('\t');
+            if (tab < 0) {
+                out.add(new String[]{line, ""});
+            } else {
+                out.add(new String[]{line.substring(0, tab), line.substring(tab + 1)});
+            }
+        }
+        return out;
+    }
+
+    public String nameOf(String id) {
+        for (String[] group : groups()) {
+            if (group[0].equals(id)) {
+                return group[1];
+            }
+        }
+        return "";
+    }
+
+    /** Adds a group, or updates its name, keeping the group on screen at the top of the list. */
+    public void rememberGroup(String id, String name) {
+        if (id == null || id.isEmpty()) {
+            return;
+        }
+        java.util.List<String[]> groups = groups();
+        groups.removeIf(group -> group[0].equals(id));
+        groups.add(0, new String[]{id, name == null ? "" : name});
+        saveGroups(groups);
+    }
+
+    public void forgetGroup(String id) {
+        java.util.List<String[]> groups = groups();
+        groups.removeIf(group -> group[0].equals(id));
+        saveGroups(groups);
+        if (id != null && id.equals(cloudGroup())) {
+            put("cloud_group", String.valueOf(groups.isEmpty() ? "" : groups.get(0)[0]));
+        }
+    }
+
+    private void saveGroups(java.util.List<String[]> groups) {
+        StringBuilder text = new StringBuilder();
+        for (String[] group : groups) {
+            if (text.length() > 0) {
+                text.append('\n');
+            }
+            text.append(group[0]).append('\t')
+                    .append(group[1] == null ? "" : group[1].replace('\n', ' ').replace('\t', ' '));
+        }
+        put("cloud_groups", String.valueOf(text.toString()));
+    }
+
+    public boolean updateReminderOn() {
+        return flag("update_reminder", true);
+    }
+
+    public void setUpdateReminderOn(boolean on) {
+        put("update_reminder", String.valueOf(on));
+    }
+
+    public long updateReminderShownAt() {
+        return longNumber("update_reminder_at", 0L);
+    }
+
+    public void setUpdateReminderShownAt(long when) {
+        put("update_reminder_at", String.valueOf(when));
+    }
+
+    public long updateCheckedAt() {
+        return longNumber("update_checked_at", 0L);
+    }
+
+    public void setUpdateCheckedAt(long when) {
+        put("update_checked_at", String.valueOf(when));
+    }
+
+    /** The version the person said «later» to, so the same prompt does not come back every launch. */
+    /** The name bound to this account: the one on the server, and the one invitations use. */
+    public String boundName() {
+        return text("bound_name", "");
+    }
+
+    public void setBoundName(String name) {
+        put("bound_name", String.valueOf(name == null ? "" : name));
+    }
+
+    public String updateSkipped() {
+        return text("update_skipped", "");
+    }
+
+    public void setUpdateSkipped(String version) {
+        put("update_skipped", String.valueOf(version == null ? "" : version));
     }
 
     public String tabOrder() {
-        String saved = sp.getString("tab_order", "");
+        String saved = text("tab_order", "");
         return com.studamic.app.ui.TabOrder.keys(saved).isEmpty()
                 ? com.studamic.app.ui.TabOrder.defaultOrder()
                 : com.studamic.app.ui.TabOrder.join(com.studamic.app.ui.TabOrder.keys(saved));
     }
 
     public void setTabOrder(String order) {
-        edit().putString("tab_order", order == null ? "" : order).apply();
+        put("tab_order", String.valueOf(order == null ? "" : order));
     }
 
     public long lastBackupAt() {
-        return sp.getLong("last_backup_at", 0L);
+        return longNumber("last_backup_at", 0L);
     }
 
     public void setLastBackupAt(long millis) {
-        sp.edit().putLong("last_backup_at", millis).apply();
+        put("last_backup_at", String.valueOf(millis));
     }
 
     public long lastProfilePush() {
-        return sp.getLong("last_profile_push", 0L);
+        return longNumber("last_profile_push", 0L);
     }
 
     public void setLastProfilePush(long millis) {
-        sp.edit().putLong("last_profile_push", millis).apply();
+        put("last_profile_push", String.valueOf(millis));
     }
 
     /** True once the one-time explanation of the Drive backup has been shown. */
     public boolean backupExplained() {
-        return sp.getBoolean("backup_explained", false);
+        return flag("backup_explained", false);
     }
 
     public void setBackupExplained(boolean shown) {
-        sp.edit().putBoolean("backup_explained", shown).apply();
+        put("backup_explained", String.valueOf(shown));
     }
 
     public String frameId() {
-        return sp.getString("frame_id", com.studamic.app.util.Frames.NONE);
+        return text("frame_id", com.studamic.app.util.Frames.NONE);
     }
 
     public void setFrameId(String id) {
-        edit().putString("frame_id", id == null ? com.studamic.app.util.Frames.NONE : id).apply();
+        put("frame_id", String.valueOf(id == null ? com.studamic.app.util.Frames.NONE : id));
     }
 
     /** Whether other group members see the chosen frame next to his name. On unless turned off. */
     public boolean showFrame() {
-        return sp.getBoolean("show_frame", true);
+        return flag("show_frame", true);
     }
 
     public void setShowFrame(boolean show) {
-        edit().putBoolean("show_frame", show).apply();
+        put("show_frame", String.valueOf(show));
     }
 }

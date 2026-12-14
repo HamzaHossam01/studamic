@@ -14,11 +14,11 @@ android {
         applicationId "com.studamic.app"
         minSdk 24
         targetSdk 34
-        versionCode 32
-        versionName "1.0.0"
-        // The account that wears the developer badge in a group ranking. Configuration lives
-        // here, not in the UI code: change this line and the badge follows.
-        buildConfigField "String", "DEV_EMAIL", "\"dev@example.com\""
+        versionCode 65
+        versionName "1.0.2"
+        // The account that wears the developer badge in a group ranking, kept as a hash so the
+        // shipped APK never carries the address itself. Change this line and the badge follows.
+        buildConfigField "String", "DEV_EMAIL_SHA256", "\"f2efdad2fdb4a252ae2d34fd5dd05e646c366ed5249c73325568dca5b1d63cd1\""
     }
 
     buildFeatures {
@@ -42,8 +42,10 @@ android {
             minifyEnabled false
         }
         release {
-            // Shrinking is off for the 1.0.0 delivery build: R8 on this toolchain takes longer
-            // than one build slot and kept getting cut off. Turn it back on for later versions.
+            // R8 strips what nothing uses and shortens every name, so the shipped APK carries
+            // only the code the app actually runs.
+            // Shrinking is off for this build: R8 needs more uninterrupted time than this
+            // machine allows in one run. Turn it back on when the build box has the headroom.
             minifyEnabled false
             shrinkResources false
             signingConfig signingConfigs.release

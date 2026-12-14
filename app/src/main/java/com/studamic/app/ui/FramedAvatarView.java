@@ -8,6 +8,7 @@ import android.view.View;
 import androidx.core.content.ContextCompat;
 
 import com.studamic.app.R;
+import com.studamic.app.ui.Tok;
 import com.studamic.app.util.Frames;
 
 /** A round profile picture with the frame the person picked drawn around it. */
@@ -22,25 +23,25 @@ public class FramedAvatarView extends View {
 
     public FramedAvatarView(Context context) {
         super(context);
-        background.setColor(ContextCompat.getColor(context, R.color.card_bg));
+        background.setColor(Tok.color(R.attr.tok_sky_base));
     }
 
     public void setPhoto(String photoBase64, String name) {
         avatar = new AvatarDrawable(photoBase64, name,
-                ContextCompat.getColor(getContext(), R.color.card_bg));
+                Tok.color(R.attr.tok_sky_base));
         invalidate();
     }
 
     public void setPhotoBitmap(android.graphics.Bitmap photo, String name) {
         avatar = new AvatarDrawable(photo, name,
-                ContextCompat.getColor(getContext(), R.color.card_bg));
+                Tok.color(R.attr.tok_sky_base));
         invalidate();
     }
 
     /** A plain person shape for frame previews. */
     public void setSilhouette() {
         avatar = AvatarDrawable.silhouette(
-                ContextCompat.getColor(getContext(), R.color.surface_alt));
+                Tok.color(R.attr.tok_surface_alt));
         invalidate();
     }
 
@@ -68,7 +69,8 @@ public class FramedAvatarView extends View {
         float density = getResources().getDisplayMetrics().density;
         float cx = getWidth() / 2f;
         float cy = getHeight() / 2f;
-        float ring = frameStyle == 0 ? 0f : 3.5f * density;
+        // the developer frame keeps a band free above the circle for its crown
+        float ring = frameStyle == 0 ? 0f : (frameStyle == 6 ? 13f : 3.5f) * density;
         float radius = Math.min(cx, cy) - ring;
         if (radius <= 0) {
             return;

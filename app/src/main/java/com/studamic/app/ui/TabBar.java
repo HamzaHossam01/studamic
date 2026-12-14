@@ -48,7 +48,10 @@ public class TabBar extends LinearLayout {
     private void init() {
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        setBackgroundColor(ContextCompat.getColor(getContext(), R.color.bg));
+        setBackgroundResource(R.drawable.bg_nav_bar);
+        // the design gives the bar one hairline along its top and no shadow
+        setElevation(0f);
+        setPadding(dp(10), 0, dp(10), 0);
     }
 
     /** Called from the activity once, with the six tabs in the order they should appear. */
@@ -69,25 +72,33 @@ public class TabBar extends LinearLayout {
         item.setId(id);
         item.setOrientation(VERTICAL);
         item.setGravity(Gravity.CENTER_HORIZONTAL);
-        item.setPadding(0, dp(7), 0, dp(6));
+        item.setPadding(0, dp(4), 0, dp(6));
         item.setClickable(true);
         item.setFocusable(true);
         item.setBackgroundResource(selectableItemBackground());
 
+        // the active item's dot sits above the icon, so every item reserves its room
+        View dot = new View(getContext());
+        dot.setBackgroundResource(R.drawable.bg_nav_dot);
+        LinearLayout.LayoutParams dotParams = new LinearLayout.LayoutParams(dp(3), dp(3));
+        dotParams.bottomMargin = dp(9);
+        dot.setVisibility(INVISIBLE);
+        item.addView(dot, dotParams);
+
         ImageView icon = new ImageView(getContext());
         icon.setImageResource(iconRes);
-        int iconSize = dp(22);
+        int iconSize = dp(17);
         item.addView(icon, new LinearLayout.LayoutParams(iconSize, iconSize));
 
         TextView label = new TextView(getContext());
         label.setText(labelRes);
-        label.setTextSize(9f);
+        label.setTextAppearance(getContext(), R.style.S_NavLabel);
         label.setSingleLine(true);
         label.setGravity(Gravity.CENTER);
         label.setIncludeFontPadding(false);
         LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        labelParams.topMargin = dp(3);
+        labelParams.topMargin = dp(6);
         item.addView(label, labelParams);
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -123,14 +134,14 @@ public class TabBar extends LinearLayout {
             boolean on = ids.get(i) == id;
             tab.setSelected(on);
             LinearLayout item = (LinearLayout) tab;
-            ImageView icon = (ImageView) item.getChildAt(0);
-            TextView label = (TextView) item.getChildAt(1);
+            View dot = item.getChildAt(0);
+            ImageView icon = (ImageView) item.getChildAt(1);
+            TextView label = (TextView) item.getChildAt(2);
+            dot.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
             int tint = ContextCompat.getColor(getContext(),
-                    on ? R.color.brand : R.color.text_secondary);
+                    on ? R.color.ink_primary : R.color.ink_faint);
             icon.setColorFilter(tint);
-            label.setTextColor(ContextCompat.getColor(getContext(),
-                    on ? R.color.accent_soft : R.color.text_secondary));
-            label.setTypeface(Typeface.DEFAULT, on ? Typeface.BOLD : Typeface.NORMAL);
+            label.setTextColor(tint);
         }
         if (listener != null && previous != id) {
             listener.accept(id);

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- on dark the star is a filled shape with a glow, so it carries no stroke -->
+    <dimen name="star_stroke">0dp</dimen>
+</resources>

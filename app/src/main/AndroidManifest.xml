@@ -5,7 +5,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <!-- only used by the optional Google Drive backup; nothing is sent until the person signs in -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -13,6 +12,8 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- only used when the person agrees to install an update the app downloaded -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
         <intent>
@@ -24,6 +25,8 @@
     <application
         android:name=".StudamicApp"
         android:allowBackup="false"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:usesCleartextTraffic="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
@@ -51,6 +54,17 @@
             android:name=".ui.OnboardingActivity"
             android:exported="false"
             android:theme="@style/Theme.Modaakara" />
+
+        <!-- The first screen of a fresh install. Without this line the app dies on launch. -->
+        <activity
+            android:name=".ui.AccountActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Modaakara" />
+
+        <activity
+            android:name=".AchievementsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Modaakara.ActionBar" />
 
         <activity
             android:name=".ui.ExamsActivity"
