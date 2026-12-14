@@ -265,7 +265,7 @@ public class MultiGroupShots {
 
     @Test
     public void driveSignedIn() {
-        drive("drive-in-ar", "dev@example.com");
+        drive("drive-in-ar", "student@example.com");
     }
 
     @Test
@@ -273,7 +273,7 @@ public class MultiGroupShots {
     public void driveSignedInEnglish() {
         new Prefs(androidx.test.core.app.ApplicationProvider.getApplicationContext())
                 .setLanguageTag("en");
-        drive("drive-in-en", "dev@example.com");
+        drive("drive-in-en", "student@example.com");
     }
 
     private void drive(String name, String email) {

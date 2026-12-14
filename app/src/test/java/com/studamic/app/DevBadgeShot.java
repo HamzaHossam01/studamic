@@ -43,7 +43,9 @@ public class DevBadgeShot {
         me.minutes = 180;
         me.goalPercent = 45;
         me.studying = true;
-        me.email = "dev@example.com";
+        // The badge comes from the developer flag on the line below; the build names nobody, so
+        // the row carries the same hash the app compares against instead of an address.
+        me.email = com.studamic.app.BuildConfig.DEV_EMAIL_SHA256;
         column.addView(com.studamic.app.ui.GroupsFragment.rankRow(context, me, 1, true));
 
         com.studamic.app.cloud.Cloud.RankRow friend = new com.studamic.app.cloud.Cloud.RankRow();
