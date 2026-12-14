@@ -26,7 +26,8 @@ public class HeatmapView extends View {
         void onDayClick(LocalDate day, long totalMs);
     }
 
-    private static final int ROWS = 6;
+    /** How many week rows the shown month needs; set when the view is measured. */
+    private int rows = 6;
 
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint outlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -37,7 +38,7 @@ public class HeatmapView extends View {
     private final Paint dayPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
 
-    private LocalDate weekStart = weekStartOf(LocalDate.now());
+    private YearMonth month = YearMonth.from(LocalDate.now());
     /** The day the person picked, or null when the week view is showing. */
     private LocalDate selected;
     private Map<LocalDate, Long> totals = new HashMap<>();
@@ -64,6 +65,7 @@ public class HeatmapView extends View {
     }
 
     private void init() {
+        setClickable(true);
         blankPaint.setStyle(Paint.Style.STROKE);
         blankPaint.setStrokeWidth(Math.max(1f, getResources().getDisplayMetrics().density * 0.6f));
         ringPaint.setStyle(Paint.Style.STROKE);
@@ -87,13 +89,26 @@ public class HeatmapView extends View {
         return day.minusDays(Fmt.weekdayColumn(day));
     }
 
+    /** Shows the month this day falls in. */
     public void setWeek(LocalDate anyDayInWeek) {
-        weekStart = weekStartOf(anyDayInWeek);
+        setMonth(YearMonth.from(anyDayInWeek));
+    }
+
+    /**
+     * The month is kept as its own value, never worked out from a date inside the grid: the first
+     * of a month can sit in the week before it, and deriving the month from that week showed the
+     * previous month's grid under the next month's name.
+     */
+    public void setMonth(YearMonth shown) {
+        if (shown == null) {
+            return;
+        }
+        month = shown;
         invalidate();
     }
 
-    public void setMonth(YearMonth month) {
-        setWeek(month.atDay(1));
+    public YearMonth month() {
+        return month;
     }
 
     /** The picked day gets its own mark, separate from today and from the study wash. */
@@ -115,7 +130,42 @@ public class HeatmapView extends View {
         float w = getWidth();
         labelH = getResources().getDisplayMetrics().scaledDensity * 20f;
         cellW = w / 7f;
-        blockH = (getHeight() - labelH) / ROWS;
+        int firstCol = Fmt.weekdayColumn(month.atDay(1));
+        rows = (firstCol + month.lengthOfMonth() + 6) / 7;
+        blockH = (getHeight() - labelH) / Math.max(1, rows);
+    }
+
+    /** The date under a finger, or 0 when the finger is on a header, a gap or an empty cell. */
+    private int dateAt(float x, float y) {
+        if (cellW <= 0f || blockH <= 0f || y < labelH) {
+            return 0;
+        }
+        int slot = (int) (x / cellW);
+        int row = (int) ((y - labelH) / blockH);
+        if (slot < 0 || slot > 6 || row < 0 || row >= rows) {
+            return 0;
+        }
+        boolean rtl = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        int cell = row * 7 + (rtl ? 6 - slot : slot);
+        int date = cell - Fmt.weekdayColumn(month.atDay(1)) + 1;
+        return date >= 1 && date <= month.lengthOfMonth() ? date : 0;
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (event.getAction() == MotionEvent.ACTION_UP) {
+            int date = dateAt(event.getX(), event.getY());
+            if (date > 0) {
+                LocalDate day = month.atDay(date);
+                Long total = totals.get(day);
+                performClick();
+                if (listener != null) {
+                    listener.onDayClick(day, total == null ? 0L : total);
+                }
+                return true;
+            }
+        }
+        return event.getAction() == MotionEvent.ACTION_DOWN || super.onTouchEvent(event);
     }
 
     @Override
@@ -130,13 +180,11 @@ public class HeatmapView extends View {
                     labelH - labelPaint.getTextSize() * 0.4f, labelPaint);
         }
 
-        YearMonth month = YearMonth.from(weekStart);
         int days = month.lengthOfMonth();
         int firstCol = Fmt.weekdayColumn(month.atDay(1));
         LocalDate today = LocalDate.now();
         // every week row is a full seven cells: the days before the first of the month and after
         // the last are drawn empty, so a row never looks short and no weekday column goes missing
-        int rows = (firstCol + days + 6) / 7;
         for (int cell = 0; cell < rows * 7; cell++) {
             int date = cell - firstCol + 1;
             int slot = rtl ? 6 - (cell % 7) : cell % 7;

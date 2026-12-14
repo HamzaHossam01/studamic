@@ -193,6 +193,82 @@ public class SubsetShot {
         }
     }
 
+    /** A real finger on the calendar: the tap goes through the view's own touch handling. */
+    private void tapDay(MainActivity main, java.time.YearMonth month, int date) {
+        HeatmapView heat = main.findViewById(R.id.heatmap);
+        float scaled = main.getResources().getDisplayMetrics().scaledDensity;
+        float w = heat.getWidth();
+        float h = heat.getHeight();
+        float labelH = scaled * 20f;
+        int firstCol = Fmt.weekdayColumn(month.atDay(1));
+        int rows = (firstCol + month.lengthOfMonth() + 6) / 7;
+        float cellW = w / 7f;
+        float blockH = (h - labelH) / Math.max(1, rows);
+        int cell = firstCol + date - 1;
+        int col = cell % 7;
+        int row = cell / 7;
+        boolean rtl = heat.getLayoutDirection() == android.view.View.LAYOUT_DIRECTION_RTL;
+        int slot = rtl ? 6 - col : col;
+        float x = slot * cellW + cellW / 2f;
+        float y = labelH + row * blockH + blockH / 2f;
+        long t = android.os.SystemClock.uptimeMillis();
+        heat.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t,
+                android.view.MotionEvent.ACTION_DOWN, x, y, 0));
+        heat.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t + 30,
+                android.view.MotionEvent.ACTION_UP, x, y, 0));
+        idle();
+    }
+
+    /** The label and the grid must always name the same month, so both are read back here. */
+    private void checkMonthAgrees(MainActivity main, java.time.YearMonth expected) {
+        HeatmapView heat = main.findViewById(R.id.heatmap);
+        android.widget.TextView label = main.findViewById(R.id.month_label);
+        String labelText = label == null ? "" : String.valueOf(label.getText());
+        if (!expected.equals(heat.month())) {
+            throw new AssertionError("grid shows " + heat.month() + " but should show " + expected);
+        }
+        if (!labelText.equals(Fmt.monthLabel(expected))) {
+            throw new AssertionError("label says \"" + labelText + "\" over a "
+                    + heat.month() + " grid");
+        }
+    }
+
+    @Test
+    public void calendarNav() {
+        Prefs prefs = new Prefs(RuntimeEnvironment.getApplication());
+        prefs.setLanguageTag("ar");
+        prefs.setThemeName("notebook");
+        seed();
+        MainActivity main = Robolectric.buildActivity(MainActivity.class).setup().get();
+        idle();
+        TabBar bar = main.findViewById(R.id.bottom_nav);
+        bar.setSelectedItemId(R.id.nav_stats);
+        idle();
+        java.time.YearMonth now = java.time.YearMonth.now();
+        capture(main, "t-cal-dec");
+        checkMonthAgrees(main, now);
+        // a day with study on it: yesterday carries the seeded hour
+        tapDay(main, now, java.time.LocalDate.now().minusDays(1).getDayOfMonth());
+        capture(main, "t-cal-day-study");
+        // a day with nothing on it: five days back, which the fixture never writes to
+        tapDay(main, now, java.time.LocalDate.now().minusDays(5).getDayOfMonth());
+        capture(main, "t-cal-day-empty");
+        // one month forward, across the year boundary, then back
+        main.findViewById(R.id.month_next).performClick();
+        idle();
+        capture(main, "t-cal-next");
+        checkMonthAgrees(main, now.plusMonths(1));
+        main.findViewById(R.id.month_prev).performClick();
+        idle();
+        main.findViewById(R.id.month_prev).performClick();
+        idle();
+        capture(main, "t-cal-prev");
+        checkMonthAgrees(main, now.minusMonths(1));
+        main.findViewById(R.id.month_next).performClick();
+        idle();
+        checkMonthAgrees(main, now);
+    }
+
     private void idle() {
         shadowOf(Looper.getMainLooper()).idle();
         shadowOf(Looper.getMainLooper()).idle();

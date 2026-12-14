@@ -56,7 +56,8 @@ public class StatsFragment extends Fragment {
                     });
 
     private String period = "month";
-    private java.time.LocalDate shownWeek = java.time.LocalDate.now();
+    /** The month the calendar shows. The label and the grid both read this one value. */
+    private YearMonth shownMonth = YearMonth.now();
 
     @Nullable
     @Override
@@ -111,12 +112,14 @@ public class StatsFragment extends Fragment {
             refreshBreakdown();
         });
         root.findViewById(R.id.month_prev).setOnClickListener(v -> {
-            shownWeek = YearMonth.from(shownWeek).minusMonths(1).atDay(1);
+            shownMonth = shownMonth.minusMonths(1);
+            pickedDay = null;
             refreshHeatmap();
         refreshTrend();
         });
         root.findViewById(R.id.month_next).setOnClickListener(v -> {
-            shownWeek = YearMonth.from(shownWeek).plusMonths(1).atDay(1);
+            shownMonth = shownMonth.plusMonths(1);
+            pickedDay = null;
             refreshHeatmap();
         refreshTrend();
         });
@@ -547,8 +550,8 @@ public class StatsFragment extends Fragment {
         if (getContext() == null) {
             return;
         }
-        monthLabel.setText(Fmt.monthLabel(YearMonth.from(shownWeek)));
-        heatmap.setWeek(shownWeek);
+        monthLabel.setText(Fmt.monthLabel(shownMonth));
+        heatmap.setMonth(shownMonth);
         heatmap.setTotals(Db.get(getContext()).dailyTotals());
         heatmap.setSelected(pickedDay);
         if (getView() != null) {

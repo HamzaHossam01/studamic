@@ -3,7 +3,10 @@ plugins {
     id 'com.google.gms.google-services'
 }
 
-def passFile = rootProject.file("keystore/keystore-pass.txt")
+// The release key and its password live outside the project, in ~/studamic-keys, so no packaging
+// step can sweep them up. Nothing in this tree is the key or its password.
+def keyDir = new File(System.getProperty("user.home"), "studamic-keys")
+def passFile = new File(keyDir, "keystore-pass.txt")
 def storePass = passFile.exists() ? passFile.text.trim() : ""
 
 android {
@@ -14,7 +17,7 @@ android {
         applicationId "com.studamic.app"
         minSdk 24
         targetSdk 34
-        versionCode 67
+        versionCode 68
         versionName "1.0.2"
         // The account that wears the developer badge in a group ranking, kept as a hash so the
         // shipped APK never carries the address itself. Change this line and the badge follows.
@@ -27,7 +30,7 @@ android {
 
     signingConfigs {
         release {
-            storeFile rootProject.file("keystore/modaakara-release.jks")
+            storeFile new File(keyDir, "modaakara-release.jks")
             storePassword storePass
             keyAlias "modaakara-release"
             keyPassword storePass
