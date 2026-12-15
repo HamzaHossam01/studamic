@@ -100,6 +100,10 @@ Studamic is a free Android app for timing study sessions, blocking distractions,
 
 Start a stopwatch for an open-ended session, or use Pomodoro to alternate focus and breaks. Choose a subject before you start to log the session against it and see how much time you spent on it. If you would rather not pick a subject, start a free session and it is logged as free time in Stats. You can play a focus sound (rain, café, brown noise, fan) at a volume you set, and keep the floating timer on top of other apps so the time stays visible while you are elsewhere.
 
+  <p align="center">
+    <a href="docs/screens/timer-en.png"><img src="docs/screens/timer-en.png" width="155" alt="Study timer"></a>
+  </p>
+
 ### Focus and app blocking
 
 Choose the apps you want to block during a study session and grant Android's accessibility permission to use the feature. Keep any apps you need on the allowlist, or use strict mode when you want fewer ways to end focus early. Strict mode is optional and chosen per session, and its switches and the floating timer switch sit on the timer screen before you start.
@@ -108,17 +112,36 @@ Choose the apps you want to block during a study session and grant Android's acc
 
 Home shows today's study time and your daily goal. Open Stats to review session history and totals across days, and the yearly activity map shows your study pattern over time. Tap any day in the calendar to see that day hour by hour, and tap it again to go back to the last seven days. Stats also shows your trend over time and your most active hour.
 
+  <p align="center">
+    <a href="docs/screens/stats-en.png"><img src="docs/screens/stats-en.png" width="155" alt="Study statistics"></a>
+    <a href="docs/screens/history-en.png"><img src="docs/screens/history-en.png" width="155" alt="Session history"></a>
+  </p>
+
 ### The sky and achievements
 
 Every session adds a star to your sky, sized by how long it lasted, and consecutive days are joined by a line. Tap any star to see the session behind it, move between months, and share the sky as an image. Achievements holds the hours ladder (Spark, Persistent, Diligent, Professional, Legend), the daily badges (Good day, Strong day, Fire day, Legendary day) that are earned each day rather than once, the Torchbearer title after the first invitation someone accepts, your level by points, and your subject badges in one place.
+
+  <p align="center">
+    <a href="docs/screens/sky-en.png"><img src="docs/screens/sky-en.png" width="155" alt="The sky"></a>
+    <a href="docs/screens/achievements-en.png"><img src="docs/screens/achievements-en.png" width="155" alt="Achievements"></a>
+  </p>
 
 ### Subjects, exams and flashcards
 
 Add your subjects and pick a colour for each, and tell the app whether you are a school student, a university student or a distraction hater. The third type suggests subjects of its own (revision, problem solving, memorising, reading, past exams, summarising) and starts with strict mode on. Add your exams with their date and chapter or page count, and the app tells you how many days are left and your share of the material today. Add flashcards to any subject and review the ones due each day.
 
+  <p align="center">
+    <a href="docs/screens/subjects-en.png"><img src="docs/screens/subjects-en.png" width="155" alt="Subjects"></a>
+    <a href="docs/screens/flashcards-en.png"><img src="docs/screens/flashcards-en.png" width="155" alt="Flashcards"></a>
+  </p>
+
 ### The planner and the weekly plan
 
 Write down what you want to finish today and check tasks off as you go. The day view keeps your tasks alongside your logged study sessions, and you can move unfinished tasks to tomorrow. Tap any task to start a session on it. Set a weekly target in hours for each subject so you know where you stand.
+
+  <p align="center">
+    <a href="docs/screens/planner-en.png"><img src="docs/screens/planner-en.png" width="155" alt="Daily planner"></a>
+  </p>
 
 ### Study groups
 
@@ -132,6 +155,10 @@ Put a widget on your home screen, pick a subject for it, and it shows today's st
 
 Reorder the bottom tabs so your most-used screens are easier to reach. Choose a profile frame and decide whether it appears in groups. Change the theme (light notebook, dark quiet, aged paper, graphite, or follow the phone) and the font, and switch the interface between Arabic, English and French in Settings.
 
+  <p align="center">
+    <a href="docs/screens/settings-en.png"><img src="docs/screens/settings-en.png" width="155" alt="Settings"></a>
+  </p>
+
 ### Backups and export
 
 Save a backup manually, or sign in with Google and enable automatic backups to your own Drive in Settings. Drive backup is optional. You can restore a backup on another phone rather than starting again. You can also export your sessions as CSV if you want to look at them on a computer.
@@ -139,6 +166,10 @@ Save a backup manually, or sign in with Google and enable automatic backups to y
 ### Updates, About and the crash log
 
 The app asks GitHub whether a newer build exists, and with your agreement it downloads the build and hands it to the system installer. Settings has an About Studamic screen with the version, contact links and the project repo. The crash log is off by default: you can let the log open by itself when something goes wrong, and choose whether old logs are kept instead of being replaced.
+
+  <p align="center">
+    <a href="docs/screens/about-en.png"><img src="docs/screens/about-en.png" width="155" alt="About Studamic"></a>
+  </p>
 
 ## Privacy
 
