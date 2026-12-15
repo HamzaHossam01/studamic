@@ -94,6 +94,9 @@ Studamic is a free Android app for timing study sessions, blocking distractions,
 
 [Website](https://hamzahossam01.github.io/studamic-site/) · [Download the APK](https://github.com/HamzaHossam01/studamic/releases/latest/download/Studamic-1.0.2.apk) · [Privacy policy](https://hamzahossam01.github.io/studamic-site/privacy.html)
 
+  <p align="center">
+    <a href="docs/screens/home-en.png"><img src="docs/screens/home-en.png" width="200" alt="Home"></a>
+  </p>
 ## Features
 
 ### Study timer
