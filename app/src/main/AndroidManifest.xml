@@ -51,6 +51,11 @@
         </activity>
 
         <activity
+            android:name=".AboutActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Modaakara" />
+
+        <activity
             android:name=".ui.OnboardingActivity"
             android:exported="false"
             android:theme="@style/Theme.Modaakara" />

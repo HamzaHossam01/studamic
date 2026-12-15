@@ -269,6 +269,40 @@ public class SubsetShot {
         checkMonthAgrees(main, now);
     }
 
+    /** The whole of a long screen in one picture, so every line can be read at once. */
+    private void captureFull(Activity activity, String name) {
+        android.view.ViewGroup content = activity.findViewById(android.R.id.content);
+        android.view.View scroll = content.getChildAt(0);
+        android.view.View inner = ((android.view.ViewGroup) scroll).getChildAt(0);
+        int width = 780;
+        inner.measure(android.view.View.MeasureSpec.makeMeasureSpec(width,
+                        android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(0,
+                        android.view.View.MeasureSpec.UNSPECIFIED));
+        int height = Math.max(1, inner.getMeasuredHeight());
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        canvas.drawColor(com.studamic.app.ui.Tok.color(com.studamic.app.R.attr.tok_surface));
+        inner.layout(0, 0, width, height);
+        inner.draw(canvas);
+        write(bitmap, name);
+    }
+
+    @Test
+    public void aboutScreen() {
+        Prefs prefs = new Prefs(RuntimeEnvironment.getApplication());
+        seed();
+        for (String[] pair : new String[][]{{"ar", "notebook"}, {"en", "notebook"},
+                {"ar", "quiet"}}) {
+            prefs.setLanguageTag(pair[0]);
+            prefs.setThemeName(pair[1]);
+            Activity about = Robolectric.buildActivity(
+                    com.studamic.app.AboutActivity.class).setup().get();
+            idle();
+            captureFull(about, "t-about-" + pair[1] + "-" + pair[0]);
+        }
+    }
+
     private void idle() {
         shadowOf(Looper.getMainLooper()).idle();
         shadowOf(Looper.getMainLooper()).idle();

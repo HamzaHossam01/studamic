@@ -164,6 +164,8 @@ public class SettingsActivity extends com.studamic.app.ui.StudamicActivity {
         prefs = new Prefs(this);
         wireCrashLog();
         findViewById(R.id.settings_back).setOnClickListener(v -> finish());
+        findViewById(R.id.about_row).setOnClickListener(v ->
+                startActivity(new android.content.Intent(this, AboutActivity.class)));
         workValue = findViewById(R.id.work_minutes_value);
         breakValue = findViewById(R.id.break_minutes_value);
         goalValue = findViewById(R.id.goal_value);

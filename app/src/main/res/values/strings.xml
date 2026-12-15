@@ -791,4 +791,21 @@
     <string name="settings_crash_keep">احتفظ بالسجلات القديمة</string>
     <string name="settings_crash_keep_off">السجل الجديد يستبدل اللي قبله.</string>
     <string name="settings_crash_keep_on">كل عطل بيتحفظ في سجل لوحده، وآخر 10 سجلات تفضل.</string>
+    <string name="about_title">عن ستوداميك</string>
+    <string name="about_name">ستوداميك</string>
+    <string name="about_tagline">مؤقت مذاكرة، مواضيع، إحصاءات، وقفل للتطبيقات — كله على جهازك.</string>
+    <string name="about_fonts_title">الخط والتراخيص المفتوحة</string>
+    <string name="about_fonts_body">بنستخدم خط IBM Plex Sans Arabic للنصوص وIBM Plex Mono للأرقام. الخطوط اللي جوّه التطبيق كلها تحت رخصة الخطوط المفتوحة SIL Open Font License 1.1، اللي بتسمح باستخدامها وتوزيعها مجانًا.</string>
+    <string name="about_transparency_title">الشفافية والأذونات</string>
+    <string name="about_transparency_body">مفيش حساب ومفيش إعلانات، والمواضيع والجلسات والإعدادات محفوظة على جهازك. الإنترنت بيستخدم لحاجتين بس: سؤال جيت هاب لو فيه نسخة أحدث، والنسخة الاحتياطية على درايف بتاعك لو فعّلتها بنفسك. الأذونات بتتطلب وقت الحاجة: الإشعارات للتنبيهات، والمنبهات الدقيقة عشان المؤقت يكمّل، وإمكانية الوصول عشان قفل التطبيقات يعرف انت فاتح إيه، والتقويم لو ربطت مواعيدك.</string>
+    <string name="about_privacy">الخصوصية والأمان</string>
+    <string name="about_privacy_body">بياناتك — المواضيع والجلسات والإعدادات — على جهازك، ومحدش بيشوفها. التطبيق مش بيقرا محتوى إشعارات ولا محتوى شاشتك، وبيسأل عن التحديثات بس. لو مسحت التطبيق بياناتك بتروح معاه، فخد نسخة احتياطية لو محتاجها.</string>
+    <string name="about_permissions">الأذونات والإشعارات</string>
+    <string name="about_contact">تواصل معنا</string>
+    <string name="about_mail_subject">سؤال عن ستوداميك</string>
+    <string name="about_repo">ريبو المشروع على جيت هاب</string>
+    <string name="about_hamza_apps">Hamza Apps</string>
+    <string name="about_facebook">Hamza Apps على فيسبوك</string>
+    <string name="about_instagram">hamzahossam01 على إنستجرام</string>
+    <string name="about_open">عن ستوداميك</string>
 </resources>

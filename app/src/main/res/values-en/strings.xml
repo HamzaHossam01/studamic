@@ -771,4 +771,21 @@
     <string name="settings_crash_keep">Keep the older logs</string>
     <string name="settings_crash_keep_off">A new log replaces the previous one.</string>
     <string name="settings_crash_keep_on">Every problem keeps its own log; the last 10 stay.</string>
+    <string name="about_title">About Studamic</string>
+    <string name="about_name">Studamic</string>
+    <string name="about_tagline">A study timer, subjects, stats and app lock, all on your phone.</string>
+    <string name="about_fonts_title">Type and open licences</string>
+    <string name="about_fonts_body">The text is set in IBM Plex Sans Arabic and the numbers in IBM Plex Mono. Every font bundled with the app is under the SIL Open Font License 1.1, which allows free use and redistribution.</string>
+    <string name="about_transparency_title">Transparency and permissions</string>
+    <string name="about_transparency_body">No account, no ads, and your subjects, sessions and settings stay on your phone. The internet is used for two things only: asking GitHub whether a newer version exists, and the Drive backup if you turn it on yourself. Permissions are asked for when they are needed: notifications for reminders, exact alarms so the timer keeps running, accessibility so app lock knows what you have open, and calendar if you connect your schedule.</string>
+    <string name="about_privacy">Privacy and safety</string>
+    <string name="about_privacy_body">Your subjects, sessions and settings stay on your phone and nobody else sees them. The app does not read notification content or screen content, and it only asks about updates. Uninstalling takes your data with it, so take a backup if you need one.</string>
+    <string name="about_permissions">Permissions and notifications</string>
+    <string name="about_contact">Contact us</string>
+    <string name="about_mail_subject">A question about Studamic</string>
+    <string name="about_repo">The project on GitHub</string>
+    <string name="about_hamza_apps">Hamza Apps</string>
+    <string name="about_facebook">Hamza Apps on Facebook</string>
+    <string name="about_instagram">hamzahossam01 on Instagram</string>
+    <string name="about_open">About Studamic</string>
 </resources>

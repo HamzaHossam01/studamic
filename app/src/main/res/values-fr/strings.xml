@@ -465,4 +465,21 @@
     <string name="settings_crash_keep">Garder les anciens journaux</string>
     <string name="settings_crash_keep_off">Un nouveau journal remplace le précédent.</string>
     <string name="settings_crash_keep_on">Chaque problème garde son journal ; les 10 derniers restent.</string>
+    <string name="about_title">À propos de Studamic</string>
+    <string name="about_name">Studamic</string>
+    <string name="about_tagline">Un minuteur d\'étude, des matières, des statistiques et le verrouillage d\'applications, tout sur votre téléphone.</string>
+    <string name="about_fonts_title">Typographie et licences ouvertes</string>
+    <string name="about_fonts_body">Le texte est composé en IBM Plex Sans Arabic et les chiffres en IBM Plex Mono. Toutes les polices incluses sont sous licence SIL Open Font License 1.1, qui permet un usage et une redistribution libres.</string>
+    <string name="about_transparency_title">Transparence et autorisations</string>
+    <string name="about_transparency_body">Pas de compte, pas de publicité, et vos matières, séances et réglages restent sur votre téléphone. Internet sert à deux choses seulement : demander à GitHub s\'il existe une version plus récente, et la sauvegarde Drive si vous l\'activez vous-même. Les autorisations sont demandées au moment utile : notifications pour les rappels, alarmes exactes pour que le minuteur continue, accessibilité pour que le verrouillage sache quelle application est ouverte, et calendrier si vous reliez votre emploi du temps.</string>
+    <string name="about_privacy">Confidentialité et sécurité</string>
+    <string name="about_privacy_body">Vos matières, séances et réglages restent sur votre téléphone et personne d\'autre ne les voit. L\'application ne lit ni le contenu des notifications ni celui de l\'écran, et ne demande que les mises à jour. Désinstaller emporte vos données : faites une sauvegarde si besoin.</string>
+    <string name="about_permissions">Autorisations et notifications</string>
+    <string name="about_contact">Nous écrire</string>
+    <string name="about_mail_subject">Une question sur Studamic</string>
+    <string name="about_repo">Le projet sur GitHub</string>
+    <string name="about_hamza_apps">Hamza Apps</string>
+    <string name="about_facebook">Hamza Apps sur Facebook</string>
+    <string name="about_instagram">hamzahossam01 sur Instagram</string>
+    <string name="about_open">À propos de Studamic</string>
 </resources>
