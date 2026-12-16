@@ -594,7 +594,7 @@
     <string name="backup_failed_title">الاسترجاع مكملش</string>
     <string name="backup_failed_body">مقدرتش أرجّع النسخة. اللي على الجهاز زي ما هو، ومفيش حاجة اتغيرت.</string>
     <string name="backup_explain_title">نسخة احتياطية على درايف</string>
-    <string name="backup_explain_body">بعد كل يوم مذاكرة، ولو خلصت جلسة طويلة، برفع نسخة من شغلك على درايف في فولدر Studamic. لو جبت موبايل جديد وسجلت دخول بجوجل، بنزّل آخر نسخة لوحدي وأرجّع شغلك.</string>
+    <string name="backup_explain_body">بعد كل يوم مذاكرة، ولو خلصت جلسة طويلة، برفع نسخة من شغلك على درايف في فولدر Studamic، ومقفولة بمفتاح التطبيق. لو جبت موبايل جديد وسجلت دخول بجوجل، النسخة بترجع لوحدها لو الموبايل لسه فاضي؛ ولو فيه شغل عليه، بسألك الأول قبل ما أضيف حاجة. اللي على الموبايل مش بيتمسح.</string>
     <string name="settings_version">الإصدار %1$s</string>
     <string name="student_distraction_full">كاره للمشتتات</string>
     <string name="profile_focus_on">النوع ده بيبدأ بالوضع الصارم شغال، وتقدر تختار التطبيقات اللي تتبعد عنها دلوقتي.</string>
@@ -808,4 +808,22 @@
     <string name="about_facebook">Hamza Apps على فيسبوك</string>
     <string name="about_instagram">hamzahossam01 على إنستجرام</string>
     <string name="about_open">عن ستوداميك</string>
+    <string name="settings_drive_password">كلمة سر النسخة على درايف</string>
+    <string name="settings_drive_password_none">مفيش كلمة سر. النسخة اللي على درايف بتترفع من غير تشفير، وأي حد يوصل للملف يقدر يقراه. حدّد كلمة سر عشان النسخة تتقفل بيها.</string>
+    <string name="settings_drive_password_set">النسخة على درايف مقفولة بكلمة سر اخترتها. نفس الكلمة هي اللي تفتحها على أي موبايل.</string>
+    <string name="settings_drive_password_title">كلمة سر النسخة على درايف</string>
+    <string name="settings_drive_password_body">اختار كلمة سر (٨ حروف على الأقل) تقفل بيها النسخة اللي بتترفع على درايف. اكتبها في مكان تعرفه: لو ضاعت، الملف مش هيتفتح — مفيش استرجاع لكلمة السر.</string>
+    <string name="settings_drive_password_hint">كلمة السر</string>
+    <string name="settings_drive_password_again">اكتبها تاني</string>
+    <string name="settings_drive_password_save">احفظ</string>
+    <string name="settings_drive_password_short">٨ حروف على الأقل.</string>
+    <string name="settings_drive_password_mismatch">الكلمتين مش زي بعض.</string>
+    <string name="settings_drive_password_saved">اتحفظت. النسخة الجاية هتترفع مقفولة بيها.</string>
+    <string name="backup_password_title">النسخة مقفولة بكلمة سر</string>
+    <string name="backup_password_body">اكتب كلمة السر اللي اخترتها للنسخة على درايف.</string>
+    <string name="backup_password_hint">كلمة السر</string>
+    <string name="backup_password_wrong_title">كلمة السر مش مظبوطة</string>
+    <string name="backup_password_wrong_body">الكلمة دي مش بتفتح النسخة. جرّب الكلمة اللي اخترتها وقت ما عملت النسخة.</string>
+    <string name="backup_password_try_again">جرّب تاني</string>
+    <string name="settings_drive_password_remove">شيل كلمة السر</string>
 </resources>

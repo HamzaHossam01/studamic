@@ -61,6 +61,8 @@ public final class DriveBackup {
 
     /** The one file the app looks for on a new phone, so the name never changes. */
     public static final String FILE_NAME = "studamic-backup.json";
+    /** نسخة مقفولة على الموبايل نفسه. */
+    public static final String LOCAL_COPY = "studamic-backup.enc";
     /** How many copies stay in the folder: the current one and the two before it. */
     private static final int KEEP = 3;
 
@@ -91,6 +93,16 @@ public final class DriveBackup {
         String token = token(ctx, account);
         ByteArrayOutputStream body = new ByteArrayOutputStream();
         BackupUtil.writeJson(ctx, body);
+        // Locked with the key inside the app: the copy on Drive reads as nothing, and the same
+        // key opens it on any phone the owner signs in to.
+        byte[] data = com.studamic.app.backup.BackupCrypto.encrypt(body.toByteArray());
+        // A second copy on the phone itself, locked the same way, so the data lives in two places.
+        try (java.io.FileOutputStream local = new java.io.FileOutputStream(
+                new java.io.File(ctx.getFilesDir(), LOCAL_COPY))) {
+            local.write(data);
+        } catch (Exception ignored) {
+            // the phone copy is a second line of defence; Drive is still the main one
+        }
         String folderId = ensureFolder(token);
 
         // The previous backup keeps its day in its name before the new one takes the plain
@@ -111,7 +123,7 @@ public final class DriveBackup {
         if (currentId != null) {
             rename(token, currentId, FILE_PREFIX + stamp(currentModified) + ".json");
         }
-        String created = createFile(token, folderId, FILE_NAME, body.toByteArray());
+        String created = createFile(token, folderId, FILE_NAME, data);
 
         // Keep only the newest few. The file just written and the one it replaced are two of
         // them, so the older copies beyond that are the ones to clear.
@@ -145,10 +157,12 @@ public final class DriveBackup {
         }
         byte[] data = download(token, best.getString("id"));
         long written = bestTime;
-        try {
-            written = new JSONObject(new String(data, "UTF-8")).optLong("exported_at", bestTime);
-        } catch (Exception ignored) {
-            // an old or damaged file: fall back to the Drive timestamp
+        if (!com.studamic.app.backup.BackupCrypto.isEncrypted(data)) {
+            try {
+                written = new JSONObject(new String(data, "UTF-8")).optLong("exported_at", bestTime);
+            } catch (Exception ignored) {
+                // an old or damaged file: fall back to the Drive timestamp
+            }
         }
         return new Found(best.getString("id"), bestTime, written, data);
     }

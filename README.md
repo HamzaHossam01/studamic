@@ -164,7 +164,7 @@ Reorder the bottom tabs so your most-used screens are easier to reach. Choose a 
 
 ### Backups and export
 
-Save a backup manually, or sign in with Google and enable automatic backups to your own Drive in Settings. Drive backup is optional. You can restore a backup on another phone rather than starting again. You can also export your sessions as CSV if you want to look at them on a computer.
+Save a backup manually, or sign in with Google and enable automatic backups to your own Drive in Settings. Drive backup is optional. The copy is locked with a key inside the app, so it opens on any phone after you sign in with Google: on a phone with no data it comes back by itself, and a phone that already has work on it is asked first. You can also set a password in Settings to lock the copy with it instead, and then every restore asks for it. A second locked copy stays on the phone itself. You can also export your sessions as CSV if you want to look at them on a computer.
 
 ### Updates, About and the crash log
 

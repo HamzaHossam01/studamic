@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.studamic.app.R;
+import com.studamic.app.backup.BackupCrypto;
 import com.studamic.app.backup.BackupUtil;
 import com.studamic.app.data.Db;
 import com.studamic.app.data.Prefs;
@@ -118,7 +119,6 @@ public final class DriveSync {
         if (activity.isFinishing()) {
             return;
         }
-        String when = backup == null ? "" : day(backup.writtenMs);
         if (backup == null) {
             if (!localIsEmpty(activity)) {
                 return;
@@ -133,22 +133,85 @@ public final class DriveSync {
                     .show();
             return;
         }
-        if (localIsEmpty(activity)) {
-            restore(activity, backup, true);
+        boolean needsPassword = BackupCrypto.isPasswordLocked(backup.bytes);
+        if (localIsEmpty(activity) && !needsPassword) {
+            // A new phone and nothing to type: the copy comes back on its own.
+            restore(activity, backup, opened(activity, backup, null));
             return;
         }
+        if (needsPassword) {
+            // A password the person chose: every restore asks for it, even on a new phone.
+            askPassword(activity, backup, false);
+            return;
+        }
+        // This phone already has work on it: ask before adding anything.
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.backup_found_title)
-                .setMessage(activity.getString(R.string.backup_found_body, when))
+                .setMessage(activity.getString(R.string.backup_found_body, day(backup.writtenMs)))
                 .setPositiveButton(R.string.backup_restore_now, (d, w) ->
-                        restore(activity, backup, false))
+                        restore(activity, backup, opened(activity, backup, null)))
                 .setNegativeButton(R.string.backup_later, null)
                 .show();
     }
 
+    /** One question, one answer: the password for this file. A wrong one says so and asks again. */
+    private static void askPassword(final Activity activity, final DriveBackup.Found backup,
+                                    final boolean again) {
+        if (activity.isFinishing()) {
+            return;
+        }
+        final android.widget.EditText input = new android.widget.EditText(activity);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        input.setHint(R.string.backup_password_hint);
+        int pad = Math.round(20 * activity.getResources().getDisplayMetrics().density);
+        input.setPadding(pad, pad / 2, pad, pad / 2);
+
+        new AlertDialog.Builder(activity)
+                .setTitle(again ? R.string.backup_password_wrong_title : R.string.backup_password_title)
+                .setMessage(again ? R.string.backup_password_wrong_body : R.string.backup_password_body)
+                .setView(input)
+                .setPositiveButton(R.string.backup_restore_now, (d, w) -> {
+                    byte[] plain = opened(activity, backup, input.getText().toString());
+                    if (plain.length == 0) {
+                        askPassword(activity, backup, true);
+                    } else {
+                        restore(activity, backup, plain);
+                    }
+                })
+                .setNegativeButton(R.string.backup_later, null)
+                .show();
+    }
+
+    /** The backup itself: an older plain copy is used as is, a locked one opens with the app key. */
+    private static byte[] opened(final Activity activity, final DriveBackup.Found backup,
+                                 final String password) {
+        if (!BackupCrypto.isEncrypted(backup.bytes)) {
+            return backup.bytes;
+        }
+        try {
+            return BackupCrypto.decrypt(backup.bytes, password);
+        } catch (Exception e) {
+            if (password == null) {
+                // No password involved: the file itself is unreadable, so say so.
+                new AlertDialog.Builder(activity)
+                        .setTitle(R.string.backup_failed_title)
+                        .setMessage(R.string.backup_failed_body)
+                        .setPositiveButton(R.string.ok, null)
+                        .show();
+            }
+            // With a password, the caller asks again instead of ending here.
+            return new byte[0];
+        }
+    }
+
     /** Restores the backup, but never at the cost of what is already on the phone. */
     private static void restore(final Activity activity, final DriveBackup.Found backup,
-                                final boolean quiet) {
+                                final byte[] plain) {
+        if (plain == null || plain.length == 0) {
+            // the file could not be opened: nothing on the phone is touched
+            return;
+        }
         final File safety = new File(activity.getFilesDir(), "before-restore.json");
         try (FileOutputStream out = new FileOutputStream(safety)) {
             BackupUtil.writeJson(activity, out);
@@ -156,7 +219,7 @@ public final class DriveSync {
             // the safety copy is a courtesy; a failure here must not block the restore
         }
         try {
-            int added = BackupUtil.restore(activity, new ByteArrayInputStream(backup.bytes));
+            BackupUtil.restore(activity, new ByteArrayInputStream(plain));
             new Prefs(activity).setLastBackupAt(System.currentTimeMillis());
             new AlertDialog.Builder(activity)
                     .setTitle(R.string.backup_restored_title)
@@ -164,9 +227,6 @@ public final class DriveSync {
                             day(backup.writtenMs)))
                     .setPositiveButton(R.string.ok, null)
                     .show();
-            if (added <= 0 && quiet) {
-                // nothing new came back: the message above already says what happened
-            }
         } catch (Exception e) {
             new AlertDialog.Builder(activity)
                     .setTitle(R.string.backup_failed_title)

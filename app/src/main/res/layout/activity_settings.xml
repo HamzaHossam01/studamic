@@ -687,6 +687,26 @@
             android:layout_marginTop="8dp"
             android:text="@string/settings_drive_upload" />
 
+        <Button
+            android:id="@+id/drive_password"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_gravity="center_horizontal"
+            style="@style/Button.Studamic.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/settings_drive_password" />
+
+        <TextView
+            android:id="@+id/drive_password_state"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/settings_drive_password_none"
+            android:textColor="?attr/tok_ink_label"
+            android:textSize="12sp" />
+
         <com.studamic.app.ui.DesignToggle
             android:id="@+id/drive_auto"
             android:layout_width="match_parent"

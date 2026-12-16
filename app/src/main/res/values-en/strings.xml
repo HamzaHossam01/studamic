@@ -526,7 +526,7 @@
     <string name="backup_failed_title">Restore did not finish</string>
     <string name="backup_failed_body">I could not restore that backup. Nothing on this phone was changed.</string>
     <string name="backup_explain_title">Backup in Drive</string>
-    <string name="backup_explain_body">After a day of studying, and whenever a long session ends, I put a copy of your work in the Studamic folder in Drive. On a new phone, signing in with Google brings the latest copy back by itself.</string>
+    <string name="backup_explain_body">After a study day, and after a long session, a copy of your work goes up to Drive in the Studamic folder, locked with the app\'s own key. On a new phone, once you sign in with Google, the copy comes back by itself when the phone is still empty; if there is already work on it, I ask before adding anything. Nothing on the phone is deleted.</string>
     <string name="tab_groups">Groups</string>
     <string name="stats_empty_title">No stats yet</string>
     <string name="stats_empty_body">Do your first study session and your time, trend and subject split show up here.</string>
@@ -788,4 +788,22 @@
     <string name="about_facebook">Hamza Apps on Facebook</string>
     <string name="about_instagram">hamzahossam01 on Instagram</string>
     <string name="about_open">About Studamic</string>
+    <string name="settings_drive_password">Drive backup password</string>
+    <string name="settings_drive_password_none">No password yet. The copy on Drive goes up unencrypted, so anyone who reaches the file can read it. Set a password to lock it.</string>
+    <string name="settings_drive_password_set">The Drive copy is locked with a password you chose. The same password opens it on any phone.</string>
+    <string name="settings_drive_password_title">Drive backup password</string>
+    <string name="settings_drive_password_body">Choose a password (at least 8 characters) that locks the copy on Drive. Write it somewhere you will find it: if it is lost the file cannot be opened, and there is no way to recover the password.</string>
+    <string name="settings_drive_password_hint">Password</string>
+    <string name="settings_drive_password_again">Type it again</string>
+    <string name="settings_drive_password_save">Save</string>
+    <string name="settings_drive_password_short">At least 8 characters.</string>
+    <string name="settings_drive_password_mismatch">The two do not match.</string>
+    <string name="settings_drive_password_saved">Saved. The next copy goes up locked with it.</string>
+    <string name="backup_password_title">This backup is locked</string>
+    <string name="backup_password_body">Type the password you chose for the Drive copy.</string>
+    <string name="backup_password_hint">Password</string>
+    <string name="backup_password_wrong_title">That password does not open it</string>
+    <string name="backup_password_wrong_body">This password does not open the backup. Try the one you chose when the copy was made.</string>
+    <string name="backup_password_try_again">Try again</string>
+    <string name="settings_drive_password_remove">Remove password</string>
 </resources>

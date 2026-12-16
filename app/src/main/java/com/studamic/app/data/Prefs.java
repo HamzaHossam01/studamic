@@ -158,6 +158,23 @@ public class Prefs {
         put("drive_email", String.valueOf(email));
     }
 
+    /**
+     * The optional password for the Drive copy, kept sealed with the phone's key. Empty means no
+     * password: the file is locked with the key inside the app and restores by itself.
+     */
+    public String drivePassword() {
+        String raw = text("drive_pass", "");
+        return raw == null ? "" : raw;
+    }
+
+    public void setDrivePassword(String password) {
+        put("drive_pass", password == null ? "" : password);
+    }
+
+    public boolean hasDrivePassword() {
+        return !drivePassword().isEmpty();
+    }
+
     public long driveLastMs() {
         return longNumber("drive_last", 0L);
     }

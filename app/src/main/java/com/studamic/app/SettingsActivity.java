@@ -45,6 +45,7 @@ public class SettingsActivity extends com.studamic.app.ui.StudamicActivity {
 
     private Prefs prefs;
     private TextView driveState;
+    private TextView drivePasswordState;
     private CompoundButton driveAuto;
 
     private final ActivityResultLauncher<String> pickPhoto = registerForActivityResult(
@@ -75,7 +76,7 @@ public class SettingsActivity extends com.studamic.app.ui.StudamicActivity {
                         noteDriveNotScheduled();
                     }
                     uploadToDrive();
-                    // A new phone: bring the latest Drive copy back without being asked.
+                    // A new phone: look for a Drive copy and ask before anything is restored.
                     com.studamic.app.drive.DriveSync.checkRestore(this, true);
                 }
                 } catch (Throwable t) {
@@ -263,6 +264,8 @@ public class SettingsActivity extends com.studamic.app.ui.StudamicActivity {
             }
         });
         findViewById(R.id.drive_upload).setOnClickListener(v -> uploadToDrive());
+        drivePasswordState = findViewById(R.id.drive_password_state);
+        findViewById(R.id.drive_password).setOnClickListener(v -> askDrivePassword());
         driveAuto.setOnCheckedChangeListener((button, checked) -> {
             if (checked && !DriveSyncJob.schedule(this, true)) {
                 // never leave the switch on when the system refused the job behind it
@@ -732,6 +735,71 @@ public class SettingsActivity extends com.studamic.app.ui.StudamicActivity {
                 driveAuto.setChecked(prefs.driveAuto());
             }
         }
+        if (drivePasswordState != null) {
+            drivePasswordState.setText(!prefs.hasDrivePassword()
+                    ? R.string.settings_drive_password_none
+                    : R.string.settings_drive_password_set);
+        }
+    }
+
+    /**
+     * The optional password. Empty means no password: the file is locked with the key inside the
+     * app and a new phone restores it by itself. A password moves the lock to the person, and
+     * every restore asks for it. Changing it uploads a fresh copy straight away, so the copy on
+     * Drive is locked the new way.
+     */
+    private void askDrivePassword() {
+        float density = getResources().getDisplayMetrics().density;
+        int pad = Math.round(16 * density);
+        android.widget.LinearLayout column = new android.widget.LinearLayout(this);
+        column.setOrientation(android.widget.LinearLayout.VERTICAL);
+        column.setPadding(pad, pad / 2, pad, 0);
+        final android.widget.EditText first = new android.widget.EditText(this);
+        first.setHint(R.string.settings_drive_password_hint);
+        first.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        final android.widget.EditText again = new android.widget.EditText(this);
+        again.setHint(R.string.settings_drive_password_again);
+        again.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        column.addView(first);
+        column.addView(again);
+
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.settings_drive_password_title)
+                .setMessage(R.string.settings_drive_password_body)
+                .setView(column)
+                .setPositiveButton(R.string.settings_drive_password_save, null)
+                .setNegativeButton(R.string.cancel, null)
+                .setNeutralButton(R.string.settings_drive_password_remove, null)
+                .create();
+        dialog.setOnShowListener(d -> {
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                    .setOnClickListener(v -> {
+                        String one = first.getText().toString();
+                        String two = again.getText().toString();
+                        if (one.length() < com.studamic.app.backup.BackupCrypto.MIN_PASSWORD) {
+                            first.setError(getString(R.string.settings_drive_password_short));
+                            return;
+                        }
+                        if (!one.equals(two)) {
+                            again.setError(getString(R.string.settings_drive_password_mismatch));
+                            return;
+                        }
+                        prefs.setDrivePassword(one);
+                        dialog.dismiss();
+                        refreshDrive();
+                        uploadToDrive();
+                    });
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL)
+                    .setOnClickListener(v -> {
+                        prefs.setDrivePassword("");
+                        dialog.dismiss();
+                        refreshDrive();
+                        uploadToDrive();
+                    });
+        });
+        dialog.show();
     }
 
     /** Says plainly that this phone will not schedule the automatic upload, instead of crashing. */
