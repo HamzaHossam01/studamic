@@ -611,6 +611,13 @@
     <string name="update_failed">مش قادر أتحقق من التحديثات دلوقتي، جرّب تاني</string>
     <string name="update_downloading">بينزّل…</string>
     <string name="update_download_failed">التنزيل مكملش، جرّب تاني</string>
+    <string name="update_download_network_failed">الاتصال بالإنترنت انقطع أثناء التنزيل بعد كذا محاولة. جرّب تاني.</string>
+    <string name="update_download_server_failed">جيت هاب رجّع استجابة خطأ للتنزيل. جرّب بعد شوية.</string>
+    <string name="update_download_server_http">جيت هاب رجّع HTTP %1$d أثناء تنزيل التحديث. جرّب بعد شوية.</string>
+    <string name="update_download_storage_failed">مقدرناش نحفظ التحديث على الجهاز. وفّر مساحة وجرب تاني.</string>
+    <string name="update_download_timeout">التنزيل استنى وقت طويل من غير استجابة. جرّب تاني على اتصال مستقر.</string>
+    <string name="update_download_incomplete">التنزيل وقف قبل ما يكتمل. هنحتفظ بالجزء اللي نزل ونكمّله في المحاولة الجاية.</string>
+    <string name="update_download_integrity">الملف اللي نزل مش مطابق لنسخة التطبيق أو توقيعها. مفيش حاجة اتثبّتت.</string>
     <string name="update_not_newer">الملف اللي نزل مش أحدث من النسخة اللي عندك</string>
     <string name="update_install_title">محتاج إذن التثبيت</string>
     <string name="update_install_permission">عشان تثبّت التحديث، اسمح لستوداميك إنه يثبّت تطبيقات من مصادر غير معروفة، وبعدين ارجع وجرّب تاني.</string>
@@ -707,6 +714,7 @@
     <string name="groups_needs_signin">محتاج تسجيل الدخول تاني عشان أشوف الترتيب</string>
     <string name="update_size">الحجم: %1$s ميجا</string>
     <string name="update_progress">التنزيل: %1$s من %2$s ميجا</string>
+    <string name="update_progress_unknown">التنزيل: %1$s ميجا، الحجم الكلي مش متاح دلوقتي</string>
     <!-- «دعوة للاجتهاد»: a member asking another to leave the distractions -->
     <string name="call_button">دعوة للاجتهاد</string>
     <string name="call_sent">وصلت الدعوة</string>

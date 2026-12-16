@@ -599,6 +599,13 @@
     <string name="update_failed">Could not check for updates right now, try again</string>
     <string name="update_downloading">Downloading…</string>
     <string name="update_download_failed">The download did not finish, try again</string>
+    <string name="update_download_network_failed">The internet connection dropped during the download after several retries. Try again.</string>
+    <string name="update_download_server_failed">GitHub returned an error response for the download. Try again later.</string>
+    <string name="update_download_server_http">GitHub returned HTTP %1$d for the download. Try again later.</string>
+    <string name="update_download_storage_failed">The update could not be saved to this device. Free some storage and try again.</string>
+    <string name="update_download_timeout">The download waited too long for a response. Try again on a stable connection.</string>
+    <string name="update_download_incomplete">The download stopped before it finished. The received part will be kept and resumed next time.</string>
+    <string name="update_download_integrity">The downloaded file did not match this app or its signing key. Nothing was installed.</string>
     <string name="update_not_newer">The downloaded file is not newer than the one you have</string>
     <string name="update_install_title">Install permission needed</string>
     <string name="update_install_permission">To install the update, allow Studamic to install apps from unknown sources, then come back and try again.</string>
@@ -695,6 +702,7 @@
     <string name="groups_needs_signin">Sign in again to see the ranking</string>
     <string name="update_size">Size: %1$s MB</string>
     <string name="update_progress">Downloading: %1$s of %2$s MB</string>
+    <string name="update_progress_unknown">Downloading: %1$s MB; total size is not available yet</string>
     <!-- «دعوة للاجتهاد»: a member asking another to leave the distractions -->
     <string name="call_button">Call to strive</string>
     <string name="call_sent">Invitation sent</string>

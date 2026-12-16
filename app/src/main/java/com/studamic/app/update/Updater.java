@@ -26,11 +26,19 @@ import com.studamic.app.util.AppLocale;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.EOFException;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.SocketTimeoutException;
 import java.net.URL;
+import java.security.MessageDigest;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Looks at the latest release on GitHub and, only after the person agrees, downloads the APK
@@ -43,8 +51,84 @@ public final class Updater {
     private static final String LATEST =
             "https://api.github.com/repos/" + REPO + "/releases/latest";
     private static final long QUIET_INTERVAL_MS = 12L * 60L * 60L * 1000L;
+    private static final int DOWNLOAD_ATTEMPTS = 4;
+    private static final long MAX_DOWNLOAD_BYTES = 100L * 1024L * 1024L;
+    private static final Pattern CONTENT_RANGE = Pattern.compile("^bytes (\\d+)-(\\d+)/(\\d+|\\*)$", Pattern.CASE_INSENSITIVE);
+
+    enum DownloadFailureReason { NETWORK, SERVER, STORAGE, TIMEOUT, INCOMPLETE, INTEGRITY }
+
+    static final class DownloadFailure extends IOException {
+        final DownloadFailureReason reason;
+        final int statusCode;
+
+        DownloadFailure(DownloadFailureReason reason) {
+            this(reason, 0, null);
+        }
+
+        DownloadFailure(DownloadFailureReason reason, int statusCode) {
+            this(reason, statusCode, null);
+        }
+
+        DownloadFailure(DownloadFailureReason reason, Throwable cause) {
+            this(reason, 0, cause);
+        }
+
+        DownloadFailure(DownloadFailureReason reason, int statusCode, Throwable cause) {
+            super("Update download failed: " + reason + (statusCode > 0 ? " (" + statusCode + ")" : ""), cause);
+            this.reason = reason;
+            this.statusCode = statusCode;
+        }
+    }
 
     private Updater() {
+    }
+
+    static int progressPermille(long done, long total) {
+        if (total <= 0L) {
+            return 0;
+        }
+        return (int) Math.max(0L, Math.min(1000L, done * 1000L / total));
+    }
+
+    static Long contentRangeTotal(String header, long requestedOffset) {
+        if (header == null) {
+            return null;
+        }
+        Matcher match = CONTENT_RANGE.matcher(header.trim());
+        if (!match.matches()) {
+            return null;
+        }
+        try {
+            long start = Long.parseLong(match.group(1));
+            long end = Long.parseLong(match.group(2));
+            if (start != requestedOffset || end < start) {
+                return null;
+            }
+            if ("*".equals(match.group(3))) {
+                return -1L;
+            }
+            long total = Long.parseLong(match.group(3));
+            return total > end ? total : null;
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    static boolean shouldRetryHttpStatus(int status) {
+        return status == 408 || status == 429 || (status >= 500 && status <= 599);
+    }
+
+    private static boolean retryable(DownloadFailure failure) {
+        switch (failure.reason) {
+            case NETWORK:
+            case TIMEOUT:
+            case INCOMPLETE:
+                return true;
+            case SERVER:
+                return shouldRetryHttpStatus(failure.statusCode);
+            default:
+                return false;
+        }
     }
 
     public static final class Update {
@@ -480,14 +564,12 @@ public final class Updater {
     private static void download(Activity activity, Update update) {
         final Context ctx = activity.getApplicationContext();
 
-        // A small dialog with the real numbers: how much is done and how much in total.
         LinearLayout progressBox = new LinearLayout(AppLocale.wrap(activity));
         progressBox.setOrientation(LinearLayout.VERTICAL);
         int boxPad = dp(ctx, 20);
         progressBox.setPadding(boxPad, boxPad, boxPad, dp(ctx, 16));
         final TextView progressText = new TextView(AppLocale.wrap(activity));
-        progressText.setText(activity.getString(R.string.update_progress,
-                megabytes(0), megabytes(update.size)));
+        progressText.setText(activity.getString(R.string.update_progress_unknown, megabytes(0)));
         progressText.setTextSize(14f);
         progressText.setTextColor(Tok.color(R.attr.tok_ink_primary));
         progressBox.addView(progressText);
@@ -506,34 +588,58 @@ public final class Updater {
         new Thread(() -> {
             Uri saved = null;
             File savedFile = null;
+            DownloadFailure failure = null;
+            File staged = null;
             try {
-                HttpURLConnection connection = (HttpURLConnection) new URL(update.apkUrl).openConnection();
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(30000);
-                connection.setInstanceFollowRedirects(true);
-                connection.setRequestProperty("User-Agent", "Studamic");
-                final long total = update.size > 0 ? update.size : connection.getContentLengthLong();
-                try (InputStream in = connection.getInputStream()) {
-                    Saved result = saveApk(ctx, in, "Studamic-" + update.tag.replaceFirst("^v", "") + ".apk",
-                            total, (done, all) -> activity.runOnUiThread(() -> {
-                                if (activity.isFinishing() || activity.isDestroyed()) {
-                                    return;
-                                }
-                                bar.setProgress(all > 0
-                                        ? (int) Math.min(1000, done * 1000 / all) : 0);
-                                progressText.setText(activity.getString(R.string.update_progress,
-                                        megabytes(done), megabytes(all)));
-                            }));
-                    saved = result.uri;
-                    savedFile = result.file;
-                } finally {
-                    connection.disconnect();
+                staged = downloadVerified(ctx, update, (done, total) -> activity.runOnUiThread(() -> {
+                    if (activity.isFinishing() || activity.isDestroyed()) {
+                        return;
+                    }
+                    bar.setProgress(progressPermille(done, total));
+                    if (total > 0L) {
+                        progressText.setText(activity.getString(R.string.update_progress,
+                                megabytes(done), megabytes(total)));
+                    } else {
+                        progressText.setText(activity.getString(R.string.update_progress_unknown,
+                                megabytes(done)));
+                    }
+                }));
+                if (!archiveIsNewer(ctx, staged)) {
+                    throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
                 }
-            } catch (Throwable ignored) {
-                saved = null;
+                Saved result;
+                String fileName = "Studamic-" + update.tag.replaceFirst("^v", "") + ".apk";
+                try (InputStream in = new FileInputStream(staged)) {
+                    result = saveApk(ctx, in, fileName, staged.length(), null);
+                } catch (DownloadFailure e) {
+                    throw e;
+                } catch (IOException e) {
+                    throw new DownloadFailure(DownloadFailureReason.STORAGE, e);
+                }
+                if (!savedCopyMatches(ctx, result, staged)) {
+                    if (result.uri != null) {
+                        try { ctx.getContentResolver().delete(result.uri, null, null); } catch (Throwable ignored) { }
+                    }
+                    throw new DownloadFailure(DownloadFailureReason.STORAGE);
+                }
+                if (result.file != null && !archiveIsNewer(ctx, result.file)) {
+                    throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+                }
+                deleteOlderDownloads(ctx, fileName);
+                saved = result.uri;
+                savedFile = result.file;
+                //noinspection ResultOfMethodCallIgnored
+                staged.delete();
+            } catch (DownloadFailure e) {
+                failure = e;
+            } catch (IOException e) {
+                failure = ioFailure(e);
+            } catch (Exception e) {
+                failure = new DownloadFailure(DownloadFailureReason.NETWORK, e);
             }
             final Uri uri = saved;
             final File file = savedFile;
+            final DownloadFailure failed = failure;
             activity.runOnUiThread(() -> {
                 if (progressDialog.isShowing()) {
                     progressDialog.dismiss();
@@ -542,7 +648,7 @@ public final class Updater {
                     return;
                 }
                 if (uri == null) {
-                    android.widget.Toast.makeText(activity, R.string.update_download_failed,
+                    android.widget.Toast.makeText(activity, downloadFailureText(activity, failed),
                             android.widget.Toast.LENGTH_LONG).show();
                     return;
                 }
@@ -551,12 +657,348 @@ public final class Updater {
                             android.widget.Toast.LENGTH_LONG).show();
                     return;
                 }
-                // Say where it landed, then go straight on to installing.
                 android.widget.Toast.makeText(activity, R.string.update_saved_where,
                         android.widget.Toast.LENGTH_LONG).show();
                 install(activity, uri);
             });
         }).start();
+    }
+
+
+    private static File downloadVerified(Context ctx, Update update, Progress progress) throws DownloadFailure {
+        if (update.size <= 0L || update.size > MAX_DOWNLOAD_BYTES) {
+            throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+        }
+        File cache = new File(ctx.getCacheDir(), "update-downloads");
+        if (!cache.exists() && !cache.mkdirs()) {
+            throw new DownloadFailure(DownloadFailureReason.STORAGE);
+        }
+        String identity = update.sha256 != null
+                ? update.sha256
+                : update.tag.replaceAll("[^A-Za-z0-9._-]", "_") + "-" + update.updatedAt + "-" + update.versionCode;
+        File partial = new File(cache, "studamic-" + identity + ".part");
+        if (partial.length() > update.size || partial.length() > MAX_DOWNLOAD_BYTES) {
+            //noinspection ResultOfMethodCallIgnored
+            partial.delete();
+        }
+        if (partial.isFile() && partial.length() == update.size) {
+            try {
+                verifyCompleteDownload(ctx, update, partial);
+                if (progress != null) {
+                    progress.at(update.size, update.size);
+                }
+                return partial;
+            } catch (DownloadFailure e) {
+                if (e.reason != DownloadFailureReason.INTEGRITY) {
+                    throw e;
+                }
+                // A complete cached file that failed verification is never reused.
+                //noinspection ResultOfMethodCallIgnored
+                partial.delete();
+            }
+        }
+
+        DownloadFailure lastFailure = null;
+        for (int attempt = 0; attempt < DOWNLOAD_ATTEMPTS; attempt++) {
+            HttpURLConnection connection = null;
+            try {
+                long offset = partial.length();
+                connection = (HttpURLConnection) new URL(update.apkUrl).openConnection();
+                connection.setConnectTimeout(30000);
+                connection.setReadTimeout(300000);
+                connection.setInstanceFollowRedirects(true);
+                connection.setUseCaches(false);
+                connection.setRequestProperty("User-Agent", "Studamic");
+                if (offset > 0L) {
+                    connection.setRequestProperty("Range", "bytes=" + offset + "-");
+                }
+                int status = connection.getResponseCode();
+                if (status == 416) {
+                    // Range is stale or unsupported: discard the partial and retry from byte zero.
+                    //noinspection ResultOfMethodCallIgnored
+                    partial.delete();
+                    if (attempt == DOWNLOAD_ATTEMPTS - 1) {
+                        throw new DownloadFailure(DownloadFailureReason.SERVER, status);
+                    }
+                    pauseBeforeRetry(attempt);
+                    continue;
+                }
+                if (status != HttpURLConnection.HTTP_OK && status != HttpURLConnection.HTTP_PARTIAL) {
+                    throw new DownloadFailure(DownloadFailureReason.SERVER, status);
+                }
+                if (!isTrustedDownloadEndpoint(connection.getURL())) {
+                    throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+                }
+                boolean resumed = status == HttpURLConnection.HTTP_PARTIAL;
+                if (resumed && offset <= 0L) {
+                    throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+                }
+                long total;
+                if (resumed) {
+                    Long contentRangeTotal = contentRangeTotal(connection.getHeaderField("Content-Range"), offset);
+                    if (contentRangeTotal == null) {
+                        throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+                    }
+                    total = contentRangeTotal;
+                } else {
+                    total = connection.getContentLengthLong();
+                }
+                if (total > MAX_DOWNLOAD_BYTES || (total > 0L && total != update.size)) {
+                    throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+                }
+                if (!resumed) {
+                    // The server ignored Range or this is a fresh request. Start cleanly using this response.
+                    //noinspection ResultOfMethodCallIgnored
+                    partial.delete();
+                }
+                long done = resumed ? offset : 0L;
+                if (progress != null) {
+                    progress.at(done, total);
+                }
+
+                InputStream in;
+                try {
+                    in = connection.getInputStream();
+                } catch (IOException e) {
+                    throw ioFailure(e);
+                }
+                FileOutputStream out;
+                try {
+                    out = new FileOutputStream(partial, resumed && offset > 0L);
+                } catch (IOException e) {
+                    try { in.close(); } catch (IOException ignored) { }
+                    throw new DownloadFailure(DownloadFailureReason.STORAGE, e);
+                }
+                byte[] buffer = new byte[65536];
+                long lastPublished = done;
+                try {
+                    while (true) {
+                        int read;
+                        try {
+                            read = in.read(buffer);
+                        } catch (IOException e) {
+                            throw ioFailure(e);
+                        }
+                        if (read < 0) {
+                            break;
+                        }
+                        if (read == 0) {
+                            continue;
+                        }
+                        done += read;
+                        if (done > update.size || done > MAX_DOWNLOAD_BYTES || (total > 0L && done > total)) {
+                            throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+                        }
+                        try {
+                            out.write(buffer, 0, read);
+                        } catch (IOException e) {
+                            throw new DownloadFailure(DownloadFailureReason.STORAGE, e);
+                        }
+                        if (progress != null && done - lastPublished >= 262144L) {
+                            progress.at(done, total);
+                            lastPublished = done;
+                        }
+                    }
+                    try {
+                        out.flush();
+                    } catch (IOException e) {
+                        throw new DownloadFailure(DownloadFailureReason.STORAGE, e);
+                    }
+                } finally {
+                    try { in.close(); } catch (IOException ignored) { }
+                    try { out.close(); } catch (IOException ignored) { }
+                }
+
+                long actualSize = partial.length();
+                if (actualSize < update.size || (total > 0L && actualSize < total)) {
+                    throw new DownloadFailure(DownloadFailureReason.INCOMPLETE);
+                }
+                if (actualSize != update.size || (total > 0L && actualSize != total)) {
+                    throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+                }
+                verifyCompleteDownload(ctx, update, partial);
+                if (progress != null) {
+                    progress.at(actualSize, total);
+                }
+                return partial;
+            } catch (DownloadFailure e) {
+                if (e.reason == DownloadFailureReason.STORAGE) {
+                    //noinspection ResultOfMethodCallIgnored
+                    partial.delete();
+                }
+                if (!retryable(e) || attempt == DOWNLOAD_ATTEMPTS - 1) {
+                    throw e;
+                }
+                lastFailure = e;
+                pauseBeforeRetry(attempt);
+            } catch (IOException e) {
+                DownloadFailure failure = ioFailure(e);
+                if (attempt == DOWNLOAD_ATTEMPTS - 1) {
+                    throw failure;
+                }
+                lastFailure = failure;
+                pauseBeforeRetry(attempt);
+            } finally {
+                if (connection != null) {
+                    connection.disconnect();
+                }
+            }
+        }
+        throw lastFailure == null ? new DownloadFailure(DownloadFailureReason.NETWORK) : lastFailure;
+    }
+
+    private static boolean isTrustedDownloadEndpoint(URL url) {
+        if (url == null || !"https".equalsIgnoreCase(url.getProtocol())) {
+            return false;
+        }
+        String host = url.getHost().toLowerCase(Locale.ROOT);
+        return host.equals("github.com")
+                || host.equals("release-assets.githubusercontent.com")
+                || host.equals("objects.githubusercontent.com");
+    }
+
+    private static void verifyCompleteDownload(Context ctx, Update update, File file) throws DownloadFailure {
+        if (!file.isFile() || file.length() != update.size) {
+            throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+        }
+        if (update.sha256 != null && !update.sha256.equalsIgnoreCase(sha256(file))) {
+            throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+        }
+        if (!archiveIsNewer(ctx, file)
+                || (update.versionCode > 0 && archiveVersionCode(ctx, file) != update.versionCode)) {
+            throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+        }
+    }
+
+    private static long archiveVersionCode(Context ctx, File apk) {
+        try {
+            int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                    ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+            PackageInfo info = ctx.getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), flags);
+            if (info == null) {
+                return -1L;
+            }
+            return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                    ? info.getLongVersionCode() : info.versionCode;
+        } catch (Throwable ignored) {
+            return -1L;
+        }
+    }
+
+    private static String sha256(File file) throws DownloadFailure {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            try (InputStream in = new FileInputStream(file)) {
+                byte[] buffer = new byte[65536];
+                int read;
+                while ((read = in.read(buffer)) > 0) {
+                    digest.update(buffer, 0, read);
+                }
+            }
+            StringBuilder out = new StringBuilder(64);
+            for (byte value : digest.digest()) {
+                out.append(String.format(Locale.US, "%02x", value));
+            }
+            return out.toString();
+        } catch (IOException e) {
+            throw new DownloadFailure(DownloadFailureReason.STORAGE, e);
+        } catch (Exception e) {
+            throw new DownloadFailure(DownloadFailureReason.INTEGRITY, e);
+        }
+    }
+
+    private static boolean savedCopyMatches(Context ctx, Saved saved, File source) {
+        if (saved == null || saved.uri == null || source == null || !source.isFile()) {
+            return false;
+        }
+        try (InputStream in = saved.file != null
+                ? new FileInputStream(saved.file)
+                : ctx.getContentResolver().openInputStream(saved.uri)) {
+            if (in == null) {
+                return false;
+            }
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] buffer = new byte[65536];
+            long bytes = 0L;
+            int read;
+            while ((read = in.read(buffer)) > 0) {
+                digest.update(buffer, 0, read);
+                bytes += read;
+            }
+            return bytes == source.length()
+                    && digestHex(digest.digest()).equals(sha256(source));
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static String digestHex(byte[] digest) {
+        StringBuilder out = new StringBuilder(digest.length * 2);
+        for (byte value : digest) {
+            out.append(String.format(Locale.US, "%02x", value));
+        }
+        return out.toString();
+    }
+
+    private static Long contentRangeTotal(String header, long requestedOffset) {
+        if (header == null) {
+            return null;
+        }
+        Matcher match = CONTENT_RANGE.matcher(header.trim());
+        if (!match.matches()) {
+            return null;
+        }
+        try {
+            long start = Long.parseLong(match.group(1));
+            long end = Long.parseLong(match.group(2));
+            if (start != requestedOffset || end < start) {
+                return null;
+            }
+            if ("*".equals(match.group(3))) {
+                return -1L;
+            }
+            long total = Long.parseLong(match.group(3));
+            return total > end ? total : null;
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    private static DownloadFailure ioFailure(IOException error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SocketTimeoutException) {
+                return new DownloadFailure(DownloadFailureReason.TIMEOUT, cause);
+            }
+        }
+        return new DownloadFailure(DownloadFailureReason.NETWORK, error);
+    }
+
+    private static void pauseBeforeRetry(int attempt) throws DownloadFailure {
+        try {
+            Thread.sleep(1000L << attempt);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new DownloadFailure(DownloadFailureReason.NETWORK, e);
+        }
+    }
+
+    private static String downloadFailureText(Activity activity, DownloadFailure failure) {
+        if (failure == null) {
+            return activity.getString(R.string.update_download_network_failed);
+        }
+        if (failure.reason == DownloadFailureReason.SERVER && failure.statusCode > 0) {
+            return activity.getString(R.string.update_download_server_http, failure.statusCode);
+        }
+        int message;
+        switch (failure.reason) {
+            case SERVER: message = R.string.update_download_server_failed; break;
+            case STORAGE: message = R.string.update_download_storage_failed; break;
+            case TIMEOUT: message = R.string.update_download_timeout; break;
+            case INCOMPLETE: message = R.string.update_download_incomplete; break;
+            case INTEGRITY: message = R.string.update_download_integrity; break;
+            default: message = R.string.update_download_network_failed; break;
+        }
+        return activity.getString(message);
     }
 
     /** What one saved download produced: the shareable address and, on older phones, the file. */
@@ -580,7 +1022,7 @@ public final class Updater {
     }
 
     private static Saved saveApk(Context ctx, InputStream in, String fileName,
-                                 long total, Progress progress) throws java.io.IOException {
+                                 long total, Progress progress) throws DownloadFailure {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             android.content.ContentResolver resolver = ctx.getContentResolver();
             android.content.ContentValues values = new android.content.ContentValues();
@@ -589,39 +1031,57 @@ public final class Updater {
             values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
                     android.os.Environment.DIRECTORY_DOWNLOADS + "/" + UPDATE_FOLDER);
             values.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1);
-            Uri uri = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            Uri uri;
+            try {
+                uri = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            } catch (RuntimeException e) {
+                throw new DownloadFailure(DownloadFailureReason.STORAGE, e);
+            }
             if (uri == null) {
-                throw new java.io.IOException("no-downloads-uri");
+                throw new DownloadFailure(DownloadFailureReason.STORAGE);
             }
-            try (java.io.OutputStream out = resolver.openOutputStream(uri)) {
+            try {
+                java.io.OutputStream out = resolver.openOutputStream(uri);
                 if (out == null) {
-                    throw new java.io.IOException("no-stream");
+                    throw new IOException("no-stream");
                 }
-                copy(in, out, total, progress);
+                try (java.io.OutputStream closeable = out) {
+                    copy(in, closeable, total, progress);
+                }
+                android.content.ContentValues done = new android.content.ContentValues();
+                done.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0);
+                if (resolver.update(uri, done, null, null) <= 0) {
+                    throw new IOException("media-store-publish-failed");
+                }
+                return new Saved(uri, null);
+            } catch (IOException | RuntimeException e) {
+                try { resolver.delete(uri, null, null); } catch (RuntimeException ignored) { }
+                throw new DownloadFailure(DownloadFailureReason.STORAGE, e);
             }
-            android.content.ContentValues done = new android.content.ContentValues();
-            done.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0);
-            resolver.update(uri, done, null, null);
-            deleteOlderDownloads(ctx, fileName);
-            return new Saved(uri, null);
         }
         // Android 7 to 9: the app's own Downloads folder, which needs no permission at all.
-        File dir = new File(ctx.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS),
-                UPDATE_FOLDER);
+        File downloads = ctx.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+        if (downloads == null) {
+            throw new DownloadFailure(DownloadFailureReason.STORAGE);
+        }
+        File dir = new File(downloads, UPDATE_FOLDER);
         if (!dir.exists() && !dir.mkdirs()) {
-            throw new java.io.IOException("no-dir");
+            throw new DownloadFailure(DownloadFailureReason.STORAGE);
         }
         File file = new File(dir, fileName);
         try (java.io.OutputStream out = new java.io.FileOutputStream(file)) {
             copy(in, out, total, progress);
+        } catch (IOException | RuntimeException e) {
+            //noinspection ResultOfMethodCallIgnored
+            file.delete();
+            throw new DownloadFailure(DownloadFailureReason.STORAGE, e);
         }
-        deleteOlderDownloads(ctx, fileName);
         return new Saved(androidx.core.content.FileProvider.getUriForFile(ctx,
                 ctx.getPackageName() + ".fileprovider", file), file);
     }
 
     private static void copy(InputStream in, java.io.OutputStream out, long total,
-                             Progress progress) throws java.io.IOException {
+                             Progress progress) throws IOException {
         byte[] buffer = new byte[16384];
         int read;
         long done = 0L;
@@ -629,6 +1089,9 @@ public final class Updater {
         while ((read = in.read(buffer)) > 0) {
             out.write(buffer, 0, read);
             done += read;
+            if (total > 0L && done > total) {
+                throw new IOException("copy-exceeds-content-length");
+            }
             if (done - last > 262144L) {
                 last = done;
                 if (progress != null) {
@@ -638,6 +1101,9 @@ public final class Updater {
         }
         if (progress != null) {
             progress.at(done, total);
+        }
+        if (total > 0L && done != total) {
+            throw new IOException("copy-incomplete");
         }
     }
 
@@ -717,7 +1183,9 @@ public final class Updater {
             }
             PackageInfo installed = ctx.getPackageManager()
                     .getPackageInfo(ctx.getPackageName(), flags);
-            return sameSigners(info, installed);
+            return ctx.getPackageName().equals(info.packageName)
+                    && ctx.getPackageName().equals(installed.packageName)
+                    && sameSigners(info, installed);
         } catch (Throwable ignored) {
             return false;
         }
