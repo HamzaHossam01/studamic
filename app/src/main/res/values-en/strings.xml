@@ -789,7 +789,7 @@
     <string name="about_instagram">hamzahossam01 on Instagram</string>
     <string name="about_open">About Studamic</string>
     <string name="settings_drive_password">Drive backup password</string>
-    <string name="settings_drive_password_none">No password yet. The copy on Drive goes up unencrypted, so anyone who reaches the file can read it. Set a password to lock it.</string>
+    <string name="settings_drive_password_none">No password. The copy on Drive is encrypted with a key inside the app, so it opens on any phone after signing in with the same Google account, with nothing to type. If you want it locked with a password, set one here.</string>
     <string name="settings_drive_password_set">The Drive copy is locked with a password you chose. The same password opens it on any phone.</string>
     <string name="settings_drive_password_title">Drive backup password</string>
     <string name="settings_drive_password_body">Choose a password (at least 8 characters) that locks the copy on Drive. Write it somewhere you will find it: if it is lost the file cannot be opened, and there is no way to recover the password.</string>
