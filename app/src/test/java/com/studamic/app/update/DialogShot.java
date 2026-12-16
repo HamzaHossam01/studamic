@@ -31,6 +31,11 @@ public class DialogShot {
 
     @Test
     public void updateDialog() throws Exception {
+        // Keep the quiet update check from opening its own dialog on a runner with network.
+        com.studamic.app.data.Prefs prefs = new com.studamic.app.data.Prefs(
+                androidx.test.core.app.ApplicationProvider.getApplicationContext());
+        prefs.setUpdateCheckedAt(System.currentTimeMillis());
+        prefs.setUpdateReminderShownAt(System.currentTimeMillis());
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         shadowOf(Looper.getMainLooper()).idle();
         Class<?> cls = Class.forName("com.studamic.app.update.Updater$Update");
