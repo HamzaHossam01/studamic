@@ -39,6 +39,16 @@ jobs:
           GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: echo "$GS" | base64 -d > app/google-services.json
 
+      # The real release key never leaves the vault, so CI signs with a throwaway one and the
+      # APK is re-signed outside CI with the key the phones already trust.
+      - name: Throwaway signing key
+        run: |
+          mkdir -p "$HOME/studamic-keys"
+          keytool -genkeypair -keystore "$HOME/studamic-keys/modaakara-release.jks" \
+            -alias modaakara-release -storepass cibuildonly -keypass cibuildonly \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=CI Build"
+          printf %s cibuildonly > "$HOME/studamic-keys/keystore-pass.txt"
+
       - name: Release APK
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
 
