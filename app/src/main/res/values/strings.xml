@@ -809,7 +809,7 @@
     <string name="about_instagram">hamzahossam01 على إنستجرام</string>
     <string name="about_open">عن ستوداميك</string>
     <string name="settings_drive_password">كلمة سر النسخة على درايف</string>
-    <string name="settings_drive_password_none">مفيش كلمة سر. النسخة اللي على درايف بتترفع من غير تشفير، وأي حد يوصل للملف يقدر يقراه. حدّد كلمة سر عشان النسخة تتقفل بيها.</string>
+    <string name="settings_drive_password_none">مفيش كلمة سر. النسخة اللي على درايف متشفّرة بمفتاح جوّه التطبيق، فبتتفتح على أي موبايل بعد تسجيل الدخول بنفس حساب جوجل من غير ما تكتب حاجة. لو عايز تقفلها بكلمة سر، حدّدها من هنا.</string>
     <string name="settings_drive_password_set">النسخة على درايف مقفولة بكلمة سر اخترتها. نفس الكلمة هي اللي تفتحها على أي موبايل.</string>
     <string name="settings_drive_password_title">كلمة سر النسخة على درايف</string>
     <string name="settings_drive_password_body">اختار كلمة سر (٨ حروف على الأقل) تقفل بيها النسخة اللي بتترفع على درايف. اكتبها في مكان تعرفه: لو ضاعت، الملف مش هيتفتح — مفيش استرجاع لكلمة السر.</string>

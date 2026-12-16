@@ -32,18 +32,21 @@ public class UpdatePromptTest {
 
     @Test
     public void theSameBuildIsNeverAnUpdate() {
-        assertFalse(Updater.shouldOffer(65, 65, null));
-        assertFalse(Updater.shouldOffer(64, 65, null));
-        assertFalse(Updater.shouldOffer(0, 65, null));
-        assertTrue(Updater.shouldOffer(66, 65, null));
-        assertFalse("a skipped build stays skipped", Updater.shouldOffer(66, 65, "66"));
+        assertFalse(Updater.isNewer(65, 65));
+        assertFalse(Updater.isNewer(64, 65));
+        assertFalse(Updater.isNewer(0, 65));
+        assertTrue(Updater.isNewer(66, 65));
     }
 
     @Test
-    public void theNotesCarryTheNumberTheReleaseAdvertises() {
-        assertTrue(Updater.versionCodeInNotes("versionCode: 65\n\nrest of the notes") == 65);
-        assertTrue(Updater.versionCodeInNotes("versionCode=66") == 66);
-        assertTrue(Updater.versionCodeInNotes("no number here") == 0);
+    public void aSkippedReleaseStaysSkipped() {
+        Updater.Update update = Updater.parse("{\"tag_name\":\"v1.0.4\",\"assets\":[{"
+                + "\"name\":\"Studamic-1.0.4.apk\",\"state\":\"uploaded\",\"size\":10,"
+                + "\"browser_download_url\":\"https://github.com/HamzaHossam01/studamic/releases/download/v1.0.4/Studamic-1.0.4.apk\"}]}");
+        assertNotNull(update);
+        assertFalse("a skipped release stays skipped",
+                Updater.shouldOffer(update, 72, "1.0.3", 0L, null, "v1.0.4"));
+        assertTrue(Updater.shouldOffer(update, 72, "1.0.3", 0L, null, null));
     }
 
     @Test
@@ -54,10 +57,11 @@ public class UpdatePromptTest {
                 android.app.Activity.class, Updater.Update.class);
         prompt.setAccessible(true);
         java.lang.reflect.Constructor<Updater.Update> ctor = Updater.Update.class
-                .getDeclaredConstructor(int.class, String.class, String.class, long.class);
+                .getDeclaredConstructor(int.class, String.class, String.class, String.class,
+                        long.class, long.class, String.class);
         ctor.setAccessible(true);
-        Updater.Update update = ctor.newInstance(66, "https://example.invalid/a.apk",
-                "versionCode: 66\n\nnotes", 10_243_277L);
+        Updater.Update update = ctor.newInstance(66, "v1.0.4", "https://example.invalid/a.apk",
+                "notes", 10_243_277L, 0L, null);
         prompt.invoke(null, activity, update);
         shadowOf(Looper.getMainLooper()).idle();
 

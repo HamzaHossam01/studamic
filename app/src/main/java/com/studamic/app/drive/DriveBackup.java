@@ -93,9 +93,9 @@ public final class DriveBackup {
         String token = token(ctx, account);
         ByteArrayOutputStream body = new ByteArrayOutputStream();
         BackupUtil.writeJson(ctx, body);
-        // Locked with the key inside the app: the copy on Drive reads as nothing, and the same
-        // key opens it on any phone the owner signs in to.
-        byte[] data = com.studamic.app.backup.BackupCrypto.encrypt(body.toByteArray());
+        // Locked the way the person chose: with their password when they set one, otherwise with
+        // the key inside the app (which opens on any phone they sign in to).
+        byte[] data = lockedCopy(ctx, body.toByteArray());
         // A second copy on the phone itself, locked the same way, so the data lives in two places.
         try (java.io.FileOutputStream local = new java.io.FileOutputStream(
                 new java.io.File(ctx.getFilesDir(), LOCAL_COPY))) {
@@ -134,6 +134,18 @@ public final class DriveBackup {
         }
         new Prefs(ctx).setLastBackupAt(System.currentTimeMillis());
         return created;
+    }
+
+    /**
+     * The copy as it goes to Drive and to the phone. With a password the file is locked by it and
+     * every restore asks; with none it is locked by the key inside the app and opens by itself.
+     */
+    static byte[] lockedCopy(Context ctx, byte[] plain) throws Exception {
+        String password = new Prefs(ctx).drivePassword();
+        if (password == null || password.isEmpty()) {
+            return com.studamic.app.backup.BackupCrypto.encrypt(plain);
+        }
+        return com.studamic.app.backup.BackupCrypto.encrypt(plain, password);
     }
 
     /** The newest backup in the folder, or null when there is none. */

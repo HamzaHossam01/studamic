@@ -31,6 +31,20 @@ public class DialogShot {
 
     private static final int W = 1080;
 
+    /**
+     * These shots are about the app's own dialogs. The quiet update check, the update nudge and
+     * the "already asked" profile flag would each change which dialog is on top, so they are all
+     * set to "just done" before every shot.
+     */
+    @org.junit.Before
+    public void quietTheUpdater() {
+        com.studamic.app.data.Prefs prefs = new com.studamic.app.data.Prefs(
+                androidx.test.core.app.ApplicationProvider.getApplicationContext());
+        prefs.setUpdateCheckedAt(System.currentTimeMillis());
+        prefs.setUpdateReminderShownAt(System.currentTimeMillis());
+        prefs.setProfileAsked(false);
+    }
+
     @Test
     public void drawSubjectDialog() throws Exception {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();

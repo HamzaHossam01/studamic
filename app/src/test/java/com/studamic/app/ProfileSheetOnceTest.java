@@ -41,6 +41,9 @@ public class ProfileSheetOnceTest {
         prefs.setOnboardingDone(true);
         assertFalse(prefs.profileAsked());
 
+        // The update check is not what this test is about: mark it as just done so it stays quiet.
+        prefs.setUpdateCheckedAt(System.currentTimeMillis());
+        prefs.setUpdateReminderShownAt(System.currentTimeMillis());
         int before = ShadowDialog.getShownDialogs().size();
         Robolectric.buildActivity(MainActivity.class).setup();
         idle();
@@ -66,6 +69,9 @@ public class ProfileSheetOnceTest {
         Prefs prefs = new Prefs(RuntimeEnvironment.getApplication());
         assertFalse(prefs.onboardingDone());
 
+        // The update check is not what this test is about: mark it as just done so it stays quiet.
+        prefs.setUpdateCheckedAt(System.currentTimeMillis());
+        prefs.setUpdateReminderShownAt(System.currentTimeMillis());
         int before = ShadowDialog.getShownDialogs().size();
         ActivityController<MainActivity> controller =
                 Robolectric.buildActivity(MainActivity.class).setup();
