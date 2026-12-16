@@ -686,6 +686,21 @@ public final class Updater {
         }
     }
 
+    /**
+     * A downloaded file is installed only when it is the same build or newer — never older.
+     * The same build counts only when the bytes are not the ones already on the phone, which is
+     * what a fix re-uploaded under the same version looks like.
+     */
+    static boolean acceptsDownload(int downloadedCode, int installedCode, boolean sameFile) {
+        if (downloadedCode < installedCode) {
+            return false;
+        }
+        if (downloadedCode == installedCode) {
+            return !sameFile;
+        }
+        return true;
+    }
+
     /** Reads the version code inside the downloaded file, so a stale asset can never replace a newer app. */
     private static boolean archiveIsNewer(Context ctx, File apk) {
         try {
@@ -697,7 +712,7 @@ public final class Updater {
             }
             long code = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
                     ? info.getLongVersionCode() : info.versionCode;
-            if (code <= BuildConfig.VERSION_CODE) {
+            if (!acceptsDownload((int) code, BuildConfig.VERSION_CODE, false)) {
                 return false;
             }
             PackageInfo installed = ctx.getPackageManager()

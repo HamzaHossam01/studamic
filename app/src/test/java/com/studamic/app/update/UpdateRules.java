@@ -161,4 +161,12 @@ public class UpdateRules {
         assertFalse(Updater.shouldOffer(update, 72, "1.0.3", 0L, "a".repeat(64), null));
         assertTrue(Updater.shouldOffer(update, 72, "1.0.3", 0L, "b".repeat(64), null));
     }
+
+    @Test
+    public void aDowngradeIsNeverInstalled() {
+        assertTrue(Updater.acceptsDownload(73, 72, false));
+        assertFalse("older than what is installed", Updater.acceptsDownload(71, 72, false));
+        assertFalse("the very same file", Updater.acceptsDownload(72, 72, true));
+        assertTrue("same build number, different bytes", Updater.acceptsDownload(72, 72, false));
+    }
 }
