@@ -69,7 +69,7 @@ public class DrivePasswordStatesTest {
     @Test
     public void withNoPasswordTheSettingsLineDoesNotClaimAPasswordOrSayItIsUnencrypted() {
         String line = ctx.getString(R.string.settings_drive_password_none);
-        assertTrue("بيقول إنها متشفّرة: " + line, line.contains("مشفّرة"));
+        assertTrue("بيقول إنها متشفّرة: " + line, line.contains("تشفّر"));
         assertFalse("ومش بيقول إنها مكشوفة: " + line, line.contains("من غير تشفير"));
         assertFalse("ومش بيدّعي كلمة سر موجودة: " + line, line.contains("مقفولة بكلمة سر"));
     }
