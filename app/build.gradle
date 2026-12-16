@@ -24,6 +24,18 @@ android {
         buildConfigField "String", "DEV_EMAIL_SHA256", "\"f2efdad2fdb4a252ae2d34fd5dd05e646c366ed5249c73325568dca5b1d63cd1\""
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric fetches its android-all jar itself at test time, outside Gradle's
+            // repositories. Point it at the same mirror so a 429 from Maven Central cannot stall
+            // the whole suite the way it did on 16 Dec.
+            all { test ->
+                test.systemProperty 'robolectric.dependency.repo.url',
+                        'https://maven-central.storage-download.googleapis.com/maven2/'
+            }
+        }
+    }
+
     buildFeatures {
         buildConfig true
     }
