@@ -940,30 +940,6 @@ public final class Updater {
         return out.toString();
     }
 
-    private static Long contentRangeTotal(String header, long requestedOffset) {
-        if (header == null) {
-            return null;
-        }
-        Matcher match = CONTENT_RANGE.matcher(header.trim());
-        if (!match.matches()) {
-            return null;
-        }
-        try {
-            long start = Long.parseLong(match.group(1));
-            long end = Long.parseLong(match.group(2));
-            if (start != requestedOffset || end < start) {
-                return null;
-            }
-            if ("*".equals(match.group(3))) {
-                return -1L;
-            }
-            long total = Long.parseLong(match.group(3));
-            return total > end ? total : null;
-        } catch (NumberFormatException ignored) {
-            return null;
-        }
-    }
-
     private static DownloadFailure ioFailure(IOException error) {
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
             if (cause instanceof SocketTimeoutException) {
