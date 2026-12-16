@@ -34,9 +34,10 @@ public class DialogShot {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         shadowOf(Looper.getMainLooper()).idle();
         Class<?> cls = Class.forName("com.studamic.app.update.Updater$Update");
-        Constructor<?> ctor = cls.getDeclaredConstructor(int.class, String.class, String.class, long.class);
+        Constructor<?> ctor = cls.getDeclaredConstructor(int.class, String.class, String.class,
+                String.class, long.class, long.class, String.class);
         ctor.setAccessible(true);
-        Object update = ctor.newInstance(43, "https://example.com/Studamic.apk", "", 9615735L);
+        Object update = ctor.newInstance(43, "v1.0.0", "https://example.com/Studamic.apk", "", 9615735L, 0L, null);
         Method prompt = Class.forName("com.studamic.app.update.Updater")
                 .getDeclaredMethod("prompt", android.app.Activity.class, cls);
         prompt.setAccessible(true);
