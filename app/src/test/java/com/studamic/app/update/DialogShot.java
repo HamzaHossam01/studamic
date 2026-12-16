@@ -29,13 +29,21 @@ import java.lang.reflect.Method;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class DialogShot {
 
-    @Test
-    public void updateDialog() throws Exception {
-        // Keep the quiet update check from opening its own dialog on a runner with network.
+    /**
+     * Every test here counts the dialogs the app opens. The quiet update check and the update
+     * nudge also open one when the runner has network, which has nothing to do with these shots,
+     * so they are marked as just done.
+     */
+    @org.junit.Before
+    public void quietTheUpdater() {
         com.studamic.app.data.Prefs prefs = new com.studamic.app.data.Prefs(
                 androidx.test.core.app.ApplicationProvider.getApplicationContext());
         prefs.setUpdateCheckedAt(System.currentTimeMillis());
         prefs.setUpdateReminderShownAt(System.currentTimeMillis());
+    }
+
+    @Test
+    public void updateDialog() throws Exception {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         shadowOf(Looper.getMainLooper()).idle();
         Class<?> cls = Class.forName("com.studamic.app.update.Updater$Update");
