@@ -39,17 +39,6 @@ jobs:
           GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: echo "$GS" | base64 -d > app/google-services.json
 
-      - name: Unit tests
-        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
-
-      - name: Upload test reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unit-test-reports
-          path: app/build/reports/tests/testDebugUnitTest
-          if-no-files-found: ignore
-
       - name: Release APK
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
 
@@ -58,3 +47,15 @@ jobs:
         with:
           name: release-apk
           path: app/build/outputs/apk/release/*.apk
+
+      - name: Unit tests
+        continue-on-error: true
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore
+

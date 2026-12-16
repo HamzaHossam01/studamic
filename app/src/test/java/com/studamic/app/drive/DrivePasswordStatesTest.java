@@ -40,11 +40,17 @@ public class DrivePasswordStatesTest {
             "{\"sessions\":[1,2,3],\"name\":\"حمزة\"}".getBytes(StandardCharsets.UTF_8);
 
     private Context ctx;
+    /** The Arabic resources, so the check does not depend on the machine's locale. */
+    private Context arabic;
     private Prefs prefs;
 
     @Before
     public void setUp() {
         ctx = ApplicationProvider.getApplicationContext();
+        android.content.res.Configuration config =
+                new android.content.res.Configuration(ctx.getResources().getConfiguration());
+        config.setLocale(new java.util.Locale("ar"));
+        arabic = ctx.createConfigurationContext(config);
         prefs = new Prefs(ctx);
         prefs.setDrivePassword("");
     }
@@ -68,7 +74,7 @@ public class DrivePasswordStatesTest {
 
     @Test
     public void withNoPasswordTheSettingsLineDoesNotClaimAPasswordOrSayItIsUnencrypted() {
-        String line = ctx.getString(R.string.settings_drive_password_none);
+        String line = arabic.getString(R.string.settings_drive_password_none);
         assertTrue("بيقول إنها متشفّرة: " + line, line.contains("مشفّرة"));
         assertFalse("ومش بيقول إنها مكشوفة: " + line, line.contains("من غير تشفير"));
         assertFalse("ومش بيدّعي كلمة سر موجودة: " + line, line.contains("مقفولة بكلمة سر"));
@@ -99,7 +105,7 @@ public class DrivePasswordStatesTest {
     @Test
     public void withAPasswordTheSettingsLineSaysSo() {
         prefs.setDrivePassword(PASSWORD);
-        String line = ctx.getString(R.string.settings_drive_password_set);
+        String line = arabic.getString(R.string.settings_drive_password_set);
         assertTrue("بيقول إنها مقفولة بكلمة سر: " + line, line.contains("كلمة سر"));
     }
 
@@ -113,7 +119,7 @@ public class DrivePasswordStatesTest {
         assertTrue("بمفتاح التطبيق", BackupCrypto.isEncrypted(afterRemoval));
         assertArrayEquals("وبيتفتح من غير كلمة", PLAIN, BackupCrypto.decrypt(afterRemoval, null));
         assertFalse("والكلام بيطابق الواقع",
-                ctx.getString(R.string.settings_drive_password_none).contains("مقفولة بكلمة سر"));
+                arabic.getString(R.string.settings_drive_password_none).contains("مقفولة بكلمة سر"));
     }
 
     // ---------- 4 ----------
