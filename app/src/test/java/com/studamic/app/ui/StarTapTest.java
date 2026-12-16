@@ -1,6 +1,7 @@
 package com.studamic.app.ui;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
 import android.graphics.Bitmap;
@@ -55,8 +56,13 @@ public class StarTapTest {
         return list;
     }
 
+    private int currentMonthDays() {
+        return java.time.YearMonth.now(java.time.ZoneId.systemDefault()).lengthOfMonth();
+    }
+
     private SkyView laidOut(List<Db.Session> sessions) {
         SkyView view = new SkyView(RuntimeEnvironment.getApplication());
+        view.setMonth(java.time.YearMonth.now(java.time.ZoneId.systemDefault()));
         view.setSessions(sessions);
         view.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
@@ -76,36 +82,45 @@ public class StarTapTest {
     public void tappingAStarReturnsItsOwnSession() {
         List<Db.Session> sessions = twoSessions();
         SkyView view = laidOut(sessions);
-        List<SkyView.Star> stars = SkyView.placeStars(new RectF(0, 0, W, H), sessions, false, 31);
+        List<SkyView.Star> stars = SkyView.placeStars(new RectF(0, 0, W, H), sessions,
+                false, currentMonthDays());
         assertEquals(2, stars.size());
 
+        Db.Session firstStarSession = stars.get(0).session;
+        Db.Session secondStarSession = stars.get(1).session;
         final Db.Session[] tapped = new Db.Session[1];
         view.setOnStarTap(session -> tapped[0] = session);
 
         tap(view, stars.get(0).x, stars.get(0).y);
-        assertEquals(1L, tapped[0].id);
-        assertEquals("رياضيات", tapped[0].subjectName);
+        assertNotNull("the tapped star must report its session", tapped[0]);
+        assertEquals(firstStarSession.id, tapped[0].id);
+        assertEquals(firstStarSession.subjectName, tapped[0].subjectName);
 
         tapped[0] = null;
         tap(view, stars.get(1).x, stars.get(1).y);
-        assertEquals(2L, tapped[0].id);
-        assertEquals("فيزياء", tapped[0].subjectName);
+        assertNotNull("the second tapped star must report its session", tapped[0]);
+        assertEquals(secondStarSession.id, tapped[0].id);
+        assertEquals(secondStarSession.subjectName, tapped[0].subjectName);
     }
 
     @Test
     public void tappingEmptySkyDoesNothing() {
         List<Db.Session> sessions = twoSessions();
         SkyView view = laidOut(sessions);
-        List<SkyView.Star> stars = SkyView.placeStars(new RectF(0, 0, W, H), sessions, false, 31);
+        List<SkyView.Star> stars = SkyView.placeStars(new RectF(0, 0, W, H), sessions,
+                false, currentMonthDays());
+        Db.Session expectedSession = stars.get(0).session;
         final Db.Session[] tapped = new Db.Session[1];
         view.setOnStarTap(session -> tapped[0] = session);
 
         // a corner no star can reach: stars stay inside 6%..94% of the width
         tap(view, 2f, 2f);
         assertNull(tapped[0]);
-        // and a star is still reachable from a slightly clumsy tap
+        // A nearby tap must still return the session attached to that star.
         tap(view, stars.get(0).x + 12f, stars.get(0).y + 8f);
-        assertEquals(1L, tapped[0].id);
+        assertNotNull("a nearby tap must still hit the intended star", tapped[0]);
+        assertEquals(expectedSession.id, tapped[0].id);
+        assertEquals(expectedSession.subjectName, tapped[0].subjectName);
     }
 
     @Test
