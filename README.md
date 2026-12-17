@@ -11,7 +11,7 @@
   <p>ستوداميك تطبيق مجاني لأندرويد. شغّل مؤقت المذاكرة، اقفل التطبيقات اللي بتشتتك وقت التركيز، وخطّط ليومك وراجع الوقت اللي ذاكرته في كل مادة.</p>
   <p align="center">
     <a href="https://hamzahossam01.github.io/studamic-site/">الموقع</a> ·
-    <a href="https://github.com/HamzaHossam01/studamic/releases/latest/download/Studamic-1.0.2.apk">تحميل التطبيق (APK)</a> ·
+    <a href="https://github.com/HamzaHossam01/studamic/releases/latest/download/Studamic.apk">تحميل التطبيق (APK)</a> ·
     <a href="https://hamzahossam01.github.io/studamic-site/privacy.html">سياسة الخصوصية</a> ·
     <a href="#english">English</a>
   </p>
@@ -92,7 +92,7 @@
 
 Studamic is a free Android app for timing study sessions, blocking distractions, and planning and tracking your study time.
 
-[Website](https://hamzahossam01.github.io/studamic-site/) · [Download the APK](https://github.com/HamzaHossam01/studamic/releases/latest/download/Studamic-1.0.2.apk) · [Privacy policy](https://hamzahossam01.github.io/studamic-site/privacy.html)
+[Website](https://hamzahossam01.github.io/studamic-site/) · [Download the APK](https://github.com/HamzaHossam01/studamic/releases/latest/download/Studamic.apk) · [Privacy policy](https://hamzahossam01.github.io/studamic-site/privacy.html)
 
   <p align="center">
     <a href="docs/screens/home-en.png"><img src="docs/screens/home-en.png" width="200" alt="Home"></a>

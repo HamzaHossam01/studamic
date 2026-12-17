@@ -46,6 +46,22 @@ public class UpdateRules {
     }
 
     @Test
+    public void downloadProgressAndRangeResumeUseActualByteCounts() {
+        assertEquals(500, Updater.progressPermille(500L, 1000L));
+        assertEquals(1000, Updater.progressPermille(1500L, 1000L));
+        assertEquals(0, Updater.progressPermille(500L, -1L));
+        assertEquals(Long.valueOf(10400000L), Updater.contentRangeTotal(
+                "bytes 8300000-10399999/10400000", 8300000L));
+        assertEquals(Long.valueOf(-1L), Updater.contentRangeTotal(
+                "bytes 8300000-10399999/*", 8300000L));
+        assertNull(Updater.contentRangeTotal("bytes 8300001-10399999/10400000", 8300000L));
+        assertTrue(Updater.shouldRetryHttpStatus(408));
+        assertTrue(Updater.shouldRetryHttpStatus(429));
+        assertTrue(Updater.shouldRetryHttpStatus(503));
+        assertFalse(Updater.shouldRetryHttpStatus(404));
+    }
+
+    @Test
     public void onlyAHigherBuildNumberCounts() {
         assertTrue(Updater.isNewer(33, 32));
         assertFalse(Updater.isNewer(32, 32));

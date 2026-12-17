@@ -728,15 +728,42 @@ public class ClickThroughTest {
     public void weekCompareLineShowsTheDifference() {
         Db db = Db.get(activity);
         long subject = db.addSubject("Math", 0xFF1E6BFF);
-        long now = System.currentTimeMillis();
-        db.addSession(subject, now - 3_600_000L, now, 3_600_000L, "free");
+        java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+        java.time.LocalDate today = java.time.LocalDate.now(zone);
+        java.time.LocalDate weekStart = today.minusDays(Fmt.weekdayColumn(today));
+        java.time.LocalDate lastWeekDay = weekStart.minusDays(1);
+        long previousWeek = 1_800_000L;
+        long thisWeek = 3_600_000L;
+        long lastStart = lastWeekDay.atTime(12, 0).atZone(zone).toInstant().toEpochMilli();
+        long thisStart = today.atTime(12, 0).atZone(zone).toInstant().toEpochMilli();
+        db.addSession(subject, lastStart, lastStart + previousWeek, previousWeek, "free");
+        db.addSession(subject, thisStart, thisStart + thisWeek, thisWeek, "free");
         View home = homeView();
         TextView line = home.findViewById(R.id.week_compare);
         assertNotNull("Home must carry the week line", line);
-        String text = line.getText().toString();
-        assertTrue("it must say this week's time", text.length() > 0);
-        assertTrue("and how it compares", text.contains("+") || text.contains("−")
-                || text.contains(activity.getString(R.string.home_week_same)));
+        String expectedTail = activity.getString(R.string.home_week_up,
+                Fmt.duration(thisWeek - previousWeek));
+        String expected = activity.getString(R.string.home_week_line,
+                Fmt.duration(thisWeek), expectedTail);
+        assertEquals("the home line must compare the seeded week totals", expected,
+                line.getText().toString());
+    }
+
+    @Test
+    public void weekCompareLineExplainsWhenThereIsNoEarlierWeek() {
+        Db db = Db.get(activity);
+        long subject = db.addSubject("Math", 0xFF1E6BFF);
+        java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+        java.time.LocalDate today = java.time.LocalDate.now(zone);
+        long thisWeek = 3_600_000L;
+        long start = today.atTime(12, 0).atZone(zone).toInstant().toEpochMilli();
+        db.addSession(subject, start, start + thisWeek, thisWeek, "free");
+        View home = homeView();
+        TextView line = home.findViewById(R.id.week_compare);
+        assertNotNull("Home must carry the week line", line);
+        String expected = activity.getString(R.string.week_delta_none, Fmt.duration(thisWeek));
+        assertEquals("a first week must not claim a comparison that does not exist", expected,
+                line.getText().toString());
     }
 
     // ------------------------------------------------------------ settings

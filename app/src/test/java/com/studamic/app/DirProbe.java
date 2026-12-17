@@ -1,5 +1,8 @@
 package com.studamic.app;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.os.Looper;
@@ -19,29 +22,33 @@ public class DirProbe {
 
     @Test
     public void directions() {
-        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
         shadowOf(Looper.getMainLooper()).idle();
-        View decor = a.getWindow().getDecorView();
+        View decor = activity.getWindow().getDecorView();
         decor.measure(View.MeasureSpec.makeMeasureSpec(1170, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(2532, View.MeasureSpec.EXACTLY));
         decor.layout(0, 0, 1170, 2532);
-        System.out.println("PROBE activity layoutDirection=" + a.getWindow().getDecorView().getLayoutDirection()
-                + " (RTL=" + View.LAYOUT_DIRECTION_RTL + ")");
-        System.out.println("PROBE config=" + a.getResources().getConfiguration().getLayoutDirection());
-        a.findViewById(R.id.nav_planner).performClick();
+        assertEquals("Arabic content must be laid out right-to-left",
+                View.LAYOUT_DIRECTION_RTL, decor.getLayoutDirection());
+
+        activity.findViewById(R.id.nav_planner).performClick();
         shadowOf(Looper.getMainLooper()).idle();
         shadowOf(Looper.getMainLooper()).idle();
         decor.measure(View.MeasureSpec.makeMeasureSpec(1170, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(2532, View.MeasureSpec.EXACTLY));
         decor.layout(0, 0, 1170, 2532);
-        View prev = a.findViewById(R.id.day_prev);
-        View next = a.findViewById(R.id.day_next);
-        System.out.println("PROBE prev x=" + (prev == null ? "null" : prev.getX() + " dir=" + prev.getLayoutDirection()));
-        System.out.println("PROBE next x=" + (next == null ? "null" : next.getX() + " dir=" + next.getLayoutDirection()));
-        System.out.println("PROBE prevText=[" + ((android.widget.Button) prev).getText() + "] nextText=["
-                + ((android.widget.Button) next).getText() + "]");
-        System.out.println("PROBE str ar=[" + a.getString(R.string.day_prev_glyph) + "][" + a.getString(R.string.day_next_glyph) + "]");
-        View skyPrev = a.findViewById(R.id.home_sky_prev);
-        System.out.println("PROBE skyPrev x=" + (skyPrev == null ? "null" : String.valueOf(skyPrev.getX())));
+
+        View previous = activity.findViewById(R.id.day_prev);
+        View next = activity.findViewById(R.id.day_next);
+        assertNotNull("the previous-day control must be present", previous);
+        assertNotNull("the next-day control must be present", next);
+        assertEquals("previous-day control keeps its semantic label",
+                activity.getString(R.string.day_prev_desc), String.valueOf(previous.getContentDescription()));
+        assertEquals("next-day control keeps its semantic label",
+                activity.getString(R.string.day_next_desc), String.valueOf(next.getContentDescription()));
+        assertEquals(View.LAYOUT_DIRECTION_RTL, previous.getLayoutDirection());
+        assertEquals(View.LAYOUT_DIRECTION_RTL, next.getLayoutDirection());
+        assertTrue("previous day belongs on the right in Arabic",
+                previous.getX() > next.getX());
     }
 }
