@@ -58,8 +58,8 @@ jobs:
           name: release-apk
           path: app/build/outputs/apk/release/*.apk
 
+      # No continue-on-error: a red suite must fail the run, so a green run means green tests.
       - name: Unit tests
-        continue-on-error: true
         run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
       - name: Upload test reports
         if: always()
