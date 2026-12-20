@@ -5,7 +5,6 @@ import static org.robolectric.Shadows.shadowOf;
 import android.app.Dialog;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.RectF;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.MotionEvent;
@@ -51,15 +50,23 @@ public class StarDialogShot {
                 View.MeasureSpec.makeMeasureSpec(420, View.MeasureSpec.EXACTLY));
         sky.layout(0, 0, 900, 420);
         sky.draw(new Canvas(Bitmap.createBitmap(900, 420, Bitmap.Config.ARGB_8888)));
-        List<SkyView.Star> stars = SkyView.placeStars(new RectF(0, 0, 900, 420), sessionsOf(db), false, 31);
-        if (stars.isEmpty()) {
+        // the sky also scatters stars with no session behind them, and their order is not fixed,
+        // so tap a star that actually has a session to show
+        SkyView.Star target = null;
+        for (SkyView.Star star : sky.placedStars()) {
+            if (star.session != null) {
+                target = star;
+                break;
+            }
+        }
+        if (target == null) {
             throw new IllegalStateException("no star to tap");
         }
         long at = SystemClock.uptimeMillis();
         sky.dispatchTouchEvent(MotionEvent.obtain(at, at, MotionEvent.ACTION_DOWN,
-                stars.get(0).x, stars.get(0).y, 0));
+                target.x, target.y, 0));
         sky.dispatchTouchEvent(MotionEvent.obtain(at, at, MotionEvent.ACTION_UP,
-                stars.get(0).x, stars.get(0).y, 0));
+                target.x, target.y, 0));
         shadowOf(Looper.getMainLooper()).idle();
 
         Dialog dialog = ShadowDialog.getLatestDialog();

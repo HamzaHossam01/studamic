@@ -145,6 +145,14 @@ public class SkyView extends View {
         invalidate();
     }
 
+    /**
+     * The stars exactly as the last draw placed them, so a test taps where the sky really put
+     * them instead of recomputing the layout with its own guess at the reading direction.
+     */
+    List<Star> placedStars() {
+        return new ArrayList<>(hits);
+    }
+
     /** The session running right now, drawn as it grows. */
     public void setLiveSession(Db.Session session) {
         live = session;
