@@ -17,8 +17,8 @@ android {
         applicationId "com.studamic.app"
         minSdk 24
         targetSdk 34
-        versionCode 73
-        versionName "1.0.3"
+        versionCode 74
+        versionName "1.0.4"
         // The account that wears the developer badge in a group ranking, kept as a hash so the
         // shipped APK never carries the address itself. Change this line and the badge follows.
         buildConfigField "String", "DEV_EMAIL_SHA256", "\"f2efdad2fdb4a252ae2d34fd5dd05e646c366ed5249c73325568dca5b1d63cd1\""

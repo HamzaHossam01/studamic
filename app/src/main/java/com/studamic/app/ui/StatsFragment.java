@@ -162,23 +162,21 @@ public class StatsFragment extends Fragment {
 
         long todayStart = today.atStartOfDay(zone).toInstant().toEpochMilli();
         long tomorrowStart = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
-        long weekStart = today.minusDays((today.getDayOfWeek().getValue() + 1) % 7)
-                .atStartOfDay(zone).toInstant().toEpochMilli();
-        long monthStart = today.withDayOfMonth(1).atStartOfDay(zone).toInstant().toEpochMilli();
 
-        todayValue.setText(Fmt.duration(db.totalBetween(todayStart, tomorrowStart)));
-        weekValue.setText(Fmt.duration(db.totalBetween(weekStart, tomorrowStart)));
-        monthValue.setText(Fmt.duration(db.totalBetween(monthStart, tomorrowStart)));
+        // The three cards under the chart follow the day picked in the calendar: its own day,
+        // the week it falls in and the month it falls in. With no day picked they read today,
+        // this week and this month.
+        long[] window = StatsWindows.forDay(pickedDay == null ? today : pickedDay, zone);
+        todayValue.setText(Fmt.duration(db.totalBetween(window[0], window[1])));
+        weekValue.setText(Fmt.duration(db.totalBetween(window[2], window[3])));
+        monthValue.setText(Fmt.duration(db.totalBetween(window[4], window[5])));
 
         if (pickedDay != null) {
             // one day, hour by hour: the calendar is the control and the heading names the day
             long from = pickedDay.atStartOfDay(zone).toInstant().toEpochMilli();
             long to = pickedDay.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
             float[] hours = new float[24];
-            String[] hourLabels = new String[24];
-            for (int h = 0; h < 24; h++) {
-                hourLabels[h] = h % 6 == 0 ? String.valueOf(h) : "";
-            }
+            String[] hourLabels = StatsWindows.hourLabels();
             for (Db.Session session : db.sessionsBetween(from, to)) {
                 long at = Math.max(from, Math.min(to, session.startMs));
                 int hour = (int) ((at - from) / 3_600_000L);
