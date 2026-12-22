@@ -1,0 +1,540 @@
+# ستوداميك — سيناريوهات الإيموليتر.
+# كل بلوك بيبدأ بسطر «# @flow <name>» وبيتحوّل لملف flow مستقل قبل التشغيل،
+# فلو بلوك فشل الباقي بيكمل والنتيجة بتتجمع في shots/summary.csv.
+# القاعدة: كل ضغطة ليها assert على حالة حقيقية (نص ظاهر) أو صورة،
+# والضغطات على عناصر لسه مش متأكدين منها optional: true عشان ما توقفش السيناريو.
+# التطبيق عربي افتراضيًا (values/strings.xml)، فالنصوص هنا عربية.
+
+# @flow 01_onboarding
+appId: com.studamic.app
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd
+- takeScreenshot: 01_welcome
+- assertVisible: "قبل ما نبدأ"
+- assertVisible: "الإشعارات"
+- tapOn:
+    id: "btn_notif"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 02_notif
+- tapOn:
+    id: "onboarding_next"
+- waitForAnimationToEnd
+- takeScreenshot: 03_access
+- tapOn:
+    id: "btn_access"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "onboarding_next"
+- waitForAnimationToEnd
+- takeScreenshot: 04_dnd
+- tapOn:
+    id: "btn_dnd"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "onboarding_next"
+- waitForAnimationToEnd
+- takeScreenshot: 05_alarm
+- tapOn:
+    id: "btn_alarm"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "onboarding_next"
+- waitForAnimationToEnd
+- takeScreenshot: 06_battery
+- tapOn:
+    id: "btn_battery"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "onboarding_next"
+- waitForAnimationToEnd
+- takeScreenshot: 07_calendar
+- tapOn:
+    id: "btn_calendar"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 08_calendar_dialog
+- tapOn:
+    text: "إلغاء"
+    optional: true
+- tapOn:
+    id: "btn_calendar"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "onboarding_next"
+- waitForAnimationToEnd
+- takeScreenshot: 09_home_after_onboarding
+
+# @flow 02_profile_sheet
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "الملف الشخصي"
+    commands:
+      - takeScreenshot: 10_profile_sheet
+      - tapOn: "تخطي"
+      - waitForAnimationToEnd
+      - takeScreenshot: 11_profile_skipped
+- assertVisible:
+    id: "bottom_nav"
+
+# @flow 03_subjects
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn: "المواد"
+- waitForAnimationToEnd
+- takeScreenshot: 20_subjects
+- tapOn:
+    id: "fab_add_subject"
+- waitForAnimationToEnd
+- takeScreenshot: 21_subject_dialog
+- assertVisible: "مادة جديدة"
+- tapOn:
+    id: "subject_name"
+- inputText: "رياضيات"
+- hideKeyboard
+- tapOn: "حفظ"
+- waitForAnimationToEnd
+- takeScreenshot: 22_subject_saved
+- assertVisible: "رياضيات"
+- tapOn: "رياضيات"
+- waitForAnimationToEnd
+- takeScreenshot: 23_subject_menu
+- tapOn:
+    text: "تعديل المادة"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 24_subject_edit
+- tapOn:
+    text: "إلغاء"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 25_subjects_back
+
+# @flow 04_timer
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn: "المؤقت"
+- waitForAnimationToEnd
+- takeScreenshot: 30_timer_idle
+- assertVisible: "متوقف"
+- tapOn:
+    id: "mode_pomodoro"
+- waitForAnimationToEnd
+- takeScreenshot: 31_timer_pomodoro
+- tapOn:
+    id: "mode_free"
+- waitForAnimationToEnd
+- tapOn:
+    id: "btn_start"
+- waitForAnimationToEnd
+- takeScreenshot: 32_timer_intent
+- tapOn:
+    text: "من غير نية"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 33_timer_running
+- assertVisible: "شغّال"
+- tapOn:
+    id: "btn_start"
+- waitForAnimationToEnd
+- takeScreenshot: 34_timer_paused
+- tapOn:
+    id: "btn_start"
+- waitForAnimationToEnd
+- tapOn:
+    id: "btn_finish"
+- waitForAnimationToEnd
+- takeScreenshot: 35_session_summary
+- tapOn:
+    text: "تخطي"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 36_timer_after_stop
+
+# @flow 05_planner
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn: "البلانر"
+- waitForAnimationToEnd
+- takeScreenshot: 40_planner
+- tapOn:
+    id: "fab_add_task"
+- waitForAnimationToEnd
+- takeScreenshot: 41_task_dialog
+- inputText: "مراجعة رياضيات"
+- hideKeyboard
+- tapOn: "حفظ"
+- waitForAnimationToEnd
+- takeScreenshot: 42_task_saved
+- assertVisible: "مراجعة رياضيات"
+- tapOn:
+    id: "task_check"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 43_task_checked
+- tapOn:
+    id: "day_next"
+- waitForAnimationToEnd
+- takeScreenshot: 44_planner_tomorrow
+- tapOn:
+    id: "day_today"
+- waitForAnimationToEnd
+- tapOn:
+    id: "move_unfinished"
+- waitForAnimationToEnd
+- takeScreenshot: 45_move_unfinished
+
+# @flow 06_stats
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn: "الإحصائيات"
+- waitForAnimationToEnd
+- takeScreenshot: 50_stats_today
+- tapOn:
+    id: "period_week"
+- waitForAnimationToEnd
+- takeScreenshot: 51_stats_week
+- tapOn:
+    id: "period_month"
+- waitForAnimationToEnd
+- takeScreenshot: 52_stats_month
+- tapOn:
+    id: "period_today"
+- waitForAnimationToEnd
+- tapOn:
+    id: "open_history"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 53_history
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 54_stats_back
+
+# @flow 07_groups
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn: "المجموعات"
+- waitForAnimationToEnd
+- takeScreenshot: 60_groups
+- assertVisible: "المجموعات محتاجة تسجيل دخول بجوجل"
+- tapOn:
+    id: "groups_back"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 61_groups_after
+
+# @flow 08_settings_appearance
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_gear"
+- waitForAnimationToEnd
+- takeScreenshot: 70_settings_top
+- assertVisible: "الإعدادات"
+- tapOn:
+    id: "theme_row"
+- waitForAnimationToEnd
+- takeScreenshot: 71_theme_dialog
+- assertVisible: "الدفتر"
+- tapOn: "الهدوء"
+- waitForAnimationToEnd
+- takeScreenshot: 72_theme_quiet
+- tapOn:
+    id: "theme_row"
+- tapOn: "الدفتر"
+- waitForAnimationToEnd
+- tapOn:
+    id: "font_row"
+- waitForAnimationToEnd
+- takeScreenshot: 73_font_dialog
+- tapOn: "الرقعة"
+- waitForAnimationToEnd
+- takeScreenshot: 74_font_ruqaa
+- tapOn:
+    id: "font_row"
+- tapOn: "عادي"
+- waitForAnimationToEnd
+- takeScreenshot: 75_font_normal
+
+# @flow 09_settings_mid
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_gear"
+- waitForAnimationToEnd
+- tapOn:
+    id: "work_minutes_row"
+- waitForAnimationToEnd
+- takeScreenshot: 80_work_dialog
+- tapOn: "إلغاء"
+- waitForAnimationToEnd
+- tapOn:
+    id: "break_minutes_row"
+- waitForAnimationToEnd
+- takeScreenshot: 81_break_dialog
+- tapOn: "إلغاء"
+- waitForAnimationToEnd
+- tapOn:
+    id: "goal_row"
+- waitForAnimationToEnd
+- takeScreenshot: 82_goal_dialog
+- tapOn: "إلغاء"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "strict_focus_switch"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "strict_focus_switch"
+- waitForAnimationToEnd
+- takeScreenshot: 83_strict_toggled
+- tapOn:
+    id: "strict_focus_switch"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "reminders_switch"
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: "reminders_switch"
+- waitForAnimationToEnd
+- takeScreenshot: 84_reminders_toggled
+- tapOn:
+    id: "reminders_switch"
+- waitForAnimationToEnd
+- takeScreenshot: 85_reminders_back
+
+# @flow 10_settings_block
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_gear"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "whitelist_switch"
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: 90_block_section
+- tapOn:
+    id: "whitelist_switch"
+- waitForAnimationToEnd
+- takeScreenshot: 91_whitelist_on
+- tapOn:
+    id: "whitelist_switch"
+- waitForAnimationToEnd
+- tapOn:
+    id: "choose_apps"
+- waitForAnimationToEnd
+- takeScreenshot: 92_choose_apps
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "choose_allowed"
+- waitForAnimationToEnd
+- takeScreenshot: 93_choose_allowed
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 94_settings_after_apps
+
+# @flow 11_settings_data
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_gear"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "export_csv"
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: 100_data_section
+- tapOn:
+    id: "export_csv"
+- waitForAnimationToEnd
+- takeScreenshot: 101_export_picker
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "backup_now"
+- waitForAnimationToEnd
+- takeScreenshot: 102_backup_picker
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "restore_now"
+- waitForAnimationToEnd
+- takeScreenshot: 103_restore_picker
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 104_data_after
+
+# @flow 12_settings_bottom
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_gear"
+- waitForAnimationToEnd
+- repeat:
+    times: 12
+    commands:
+      - scroll
+- waitForAnimationToEnd
+- takeScreenshot: 110_settings_bottom
+- tapOn:
+    id: "tab_order_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 111_tab_order
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "frames_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 112_frames
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "about_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 113_about
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 114_settings_bottom_after
+
+# @flow 13_settings_language
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_gear"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "language_row"
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: 120_language_row
+- tapOn:
+    id: "language_row"
+- waitForAnimationToEnd
+- takeScreenshot: 121_language_dialog
+- tapOn: "English"
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 15000
+- takeScreenshot: 122_settings_en
+- tapOn:
+    id: "language_row"
+- waitForAnimationToEnd
+- tapOn: "العربية"
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "الإعدادات"
+    timeout: 15000
+- takeScreenshot: 123_settings_back_to_ar
+
+# @flow 14_home_extras
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn: "الرئيسية"
+- waitForAnimationToEnd
+- takeScreenshot: 130_home
+- tapOn:
+    id: "level_block"
+- waitForAnimationToEnd
+- takeScreenshot: 131_achievements
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "home_sky"
+- waitForAnimationToEnd
+- takeScreenshot: 132_sky
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "flashcards_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 133_flashcards
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "open_settings_gear"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 134_settings_from_home
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 135_home_again
+
+# @flow 15_stats_year_map
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn: "الإحصائيات"
+- waitForAnimationToEnd
+- repeat:
+    times: 8
+    commands:
+      - scroll
+- waitForAnimationToEnd
+- takeScreenshot: 140_stats_scrolled
+- tapOn:
+    id: "year_open"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 141_year_map
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 142_stats_after_year

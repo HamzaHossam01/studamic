@@ -69,3 +69,56 @@ jobs:
           path: app/build/reports/tests/testDebugUnitTest
           if-no-files-found: ignore
 
+
+  # The build job proves it compiles and the unit tests pass. This job proves the
+  # thing a person actually holds: the signed APK installs, opens, and every screen
+  # and button on it does something. It runs the APK the job above just built, on a
+  # real Android 34 emulator, driven by Maestro, and uploads a screenshot per state
+  # plus a PASS/FAIL row per flow.
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the APK built above
+        uses: actions/download-artifact@v4
+        with:
+          name: release-apk
+          path: apk
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || true
+
+      - name: Install Maestro
+        run: |
+          set -euo pipefail
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version
+
+      - name: Boot the emulator, install the APK, drive every screen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
+          script: bash e2e/run-on-emulator.sh
+
+      - name: Upload screenshots, hierarchies and the pass/fail summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: shots
+          if-no-files-found: warn
