@@ -18,6 +18,12 @@ appId: com.studamic.app
     id: "btn_notif"
     optional: true
 - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- waitForAnimationToEnd
 - takeScreenshot: 02_notif
 - tapOn:
     id: "onboarding_next"
@@ -66,6 +72,12 @@ appId: com.studamic.app
 - tapOn:
     id: "btn_calendar"
     optional: true
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
 - waitForAnimationToEnd
 - takeScreenshot: 08_calendar_dialog
 - tapOn:
@@ -538,3 +550,367 @@ appId: com.studamic.app
 - back
 - waitForAnimationToEnd
 - takeScreenshot: 142_stats_after_year
+
+# @flow 16_timer_rows
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn: "المؤقت"
+- waitForAnimationToEnd
+- takeScreenshot: 150_timer_top
+- tapOn:
+    id: "sound_chip"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 151_sound_sheet
+- tapOn:
+    text: "مطر"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 152_sound_rain
+- tapOn:
+    id: "sound_chip"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "بدون صوت"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_strict_switch"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 153_timer_strict_on
+- tapOn:
+    id: "timer_strict_switch"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_floating_switch"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 154_floating_permission
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_battery_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 155_battery_settings
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 156_timer_after_rows
+
+# @flow 17_settings_profile
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_gear"
+- waitForAnimationToEnd
+- takeScreenshot: 160_settings_profile_top
+- tapOn:
+    id: "profile_name_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 161_name_row
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "student_type_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 162_student_type
+- tapOn:
+    text: "مدرسة"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 163_student_type_picked
+- tapOn:
+    id: "profile_edit_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 164_profile_sheet
+- tapOn:
+    text: "تخطي"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 165_profile_after
+
+# @flow 18_settings_reminders_dnd
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_gear"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "reminders_switch"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "reminders_switch"
+- waitForAnimationToEnd
+- takeScreenshot: 170_reminders_on
+- tapOn:
+    id: "reminder_time_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 171_reminder_time_picker
+- tapOn:
+    text: "CANCEL"
+    optional: true
+- tapOn:
+    text: "إلغاء"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "reminder_days_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 172_reminder_days
+- tapOn:
+    text: "إلغاء"
+    optional: true
+- tapOn:
+    text: "CANCEL"
+    optional: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "dnd_switch"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "dnd_switch"
+- waitForAnimationToEnd
+- takeScreenshot: 173_dnd_on
+- tapOn:
+    id: "open_dnd"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 174_dnd_settings
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 175_dnd_after
+
+# @flow 19_settings_drive
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_gear"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "drive_signin"
+    direction: DOWN
+    timeout: 25000
+- takeScreenshot: 180_drive_section
+- tapOn:
+    id: "drive_upload"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 181_drive_upload_off
+- tapOn:
+    id: "drive_password"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 182_drive_password_dialog
+- tapOn:
+    text: "إلغاء"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "drive_auto"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 183_drive_auto
+- tapOn:
+    id: "drive_signin"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 184_drive_signin_sheet
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 185_drive_after
+
+# @flow 20_settings_more
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_gear"
+- waitForAnimationToEnd
+- repeat:
+    times: 14
+    commands:
+      - scroll
+- waitForAnimationToEnd
+- takeScreenshot: 190_settings_end
+- tapOn:
+    id: "crash_log_switch"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "crash_keep_switch"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 191_crash_switches
+- tapOn:
+    id: "onboarding_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 192_onboarding_again
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "update_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 193_update_check
+- tapOn:
+    text: "لاحقًا"
+    optional: true
+- tapOn:
+    text: "مش دلوقتي"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 194_update_after
+
+# @flow 21_exams
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn: "الرئيسية"
+- waitForAnimationToEnd
+- tapOn:
+    text: "مفيش امتحانات مسجلة"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 200_exams_empty
+- tapOn:
+    text: "إضافة امتحان"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 201_exam_dialog
+- tapOn:
+    text: "إلغاء"
+    optional: true
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 202_home_after_exams
+
+# @flow 22_flashcards
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn: "المواد"
+- waitForAnimationToEnd
+- tapOn: "رياضيات"
+- waitForAnimationToEnd
+- tapOn:
+    text: "فلاش كاردز"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 210_flashcards
+- tapOn:
+    text: "كارت جديد"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 211_card_dialog
+- tapOn:
+    text: "السؤال"
+    optional: true
+- inputText: "2+2"
+- tapOn:
+    text: "الإجابة"
+    optional: true
+- inputText: "4"
+- hideKeyboard
+- tapOn:
+    text: "حفظ"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 212_card_saved
+- tapOn:
+    text: "راجع"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 213_review
+- tapOn:
+    id: "review_front"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 214_review_revealed
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 215_review_done
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 216_after_flashcards
+
+# @flow 23_frames_and_tab_order
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "timer_gear"
+- waitForAnimationToEnd
+- repeat:
+    times: 10
+    commands:
+      - scroll
+- tapOn:
+    id: "frames_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 220_frames
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "tab_order_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 221_tab_order
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 222_settings_after_frames
+
+# @flow 24_home_sky
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn: "الرئيسية"
+- waitForAnimationToEnd
+- tapOn:
+    id: "home_sky_prev"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 230_sky_prev_month
+- tapOn:
+    id: "home_sky_next"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 231_sky_next_month
+- tapOn:
+    id: "home_sky_share"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 232_sky_share_sheet
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 233_home_after_share

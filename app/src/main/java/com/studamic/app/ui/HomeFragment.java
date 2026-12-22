@@ -443,7 +443,11 @@ public class HomeFragment extends Fragment {
             }
         }
         if (nextExam == null) {
-            examCard.setVisibility(View.GONE);
+            // This card is the only way into the exams screen, so it stays on the home
+            // screen with nothing in it: hiding it made the whole feature unreachable on a
+            // fresh install, where there is no exam to show yet.
+            examCard.setVisibility(View.VISIBLE);
+            examLine.setText(R.string.exam_none);
         } else {
             examCard.setVisibility(View.VISIBLE);
             long days = Math.max(0L, java.time.temporal.ChronoUnit.DAYS.between(

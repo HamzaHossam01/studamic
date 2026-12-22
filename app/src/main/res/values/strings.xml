@@ -68,6 +68,7 @@
     <string name="stats_unit_hours">ساعة</string>
     <string name="stats_last7">آخر 7 أيام</string>
     <string name="stats_breakdown_today">توزيع اليوم حسب المادة</string>
+    <string name="stats_breakdown_day">توزيع اليوم حسب المادة · %1$s</string>
     <string name="stats_breakdown_week">توزيع الأسبوع حسب المادة</string>
     <string name="stats_breakdown_month">توزيع الشهر حسب المادة</string>
     <string name="stats_empty_title">لسه مفيش إحصائيات</string>

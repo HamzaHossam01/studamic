@@ -54,6 +54,7 @@
     <string name="stats_month">Mois</string>
     <string name="stats_last7">7 derniers jours</string>
     <string name="stats_breakdown_today">Aujourd\'hui par matière</string>
+    <string name="stats_breakdown_day">Aujourd'hui par matière · %1$s</string>
     <string name="stats_breakdown_week">Cette semaine par matière</string>
     <string name="stats_breakdown_month">Ce mois par matière</string>
     <string name="stats_no_data">Aucune donnée sur cette période</string>

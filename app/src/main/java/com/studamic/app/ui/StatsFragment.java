@@ -512,18 +512,26 @@ public class StatsFragment extends Fragment {
         }
         Db db = Db.get(getContext());
         ZoneId zone = ZoneId.systemDefault();
-        LocalDate today = LocalDate.now();
+        // The breakdown reads the same day the three cards read: the day picked in the
+        // calendar when one is picked, today otherwise. Its week and month come from that
+        // same day, so a day picked two months back never shows this month's subjects.
+        LocalDate day = pickedDay == null ? LocalDate.now() : pickedDay;
+        long[] window = StatsWindows.forDay(day, zone);
         long from;
-        long to = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
+        long to;
         if ("today".equals(period)) {
-            from = today.atStartOfDay(zone).toInstant().toEpochMilli();
-            breakdownTitle.setText(R.string.stats_breakdown_today);
+            from = window[0];
+            to = window[1];
+            breakdownTitle.setText(pickedDay == null
+                    ? getString(R.string.stats_breakdown_today)
+                    : getString(R.string.stats_breakdown_day, Fmt.dayLongYear(pickedDay)));
         } else if ("week".equals(period)) {
-            from = today.minusDays((today.getDayOfWeek().getValue() + 1) % 7)
-                    .atStartOfDay(zone).toInstant().toEpochMilli();
+            from = window[2];
+            to = window[3];
             breakdownTitle.setText(R.string.stats_breakdown_week);
         } else {
-            from = today.withDayOfMonth(1).atStartOfDay(zone).toInstant().toEpochMilli();
+            from = window[4];
+            to = window[5];
             breakdownTitle.setText(R.string.stats_breakdown_month);
         }
         Map<String, Long> per = db.perSubjectBetween(from, to);

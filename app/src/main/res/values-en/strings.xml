@@ -63,6 +63,7 @@
     <string name="stats_unit_hours">hours</string>
     <string name="stats_last7">Last 7 days</string>
     <string name="stats_breakdown_today">Today by subject</string>
+    <string name="stats_breakdown_day">Today by subject · %1$s</string>
     <string name="stats_breakdown_week">This week by subject</string>
     <string name="stats_breakdown_month">This month by subject</string>
     <string name="stats_no_data">No data in this period</string>

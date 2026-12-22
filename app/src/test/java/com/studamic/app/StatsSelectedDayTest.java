@@ -2,12 +2,14 @@ package com.studamic.app;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.os.Looper;
 import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
@@ -94,6 +96,24 @@ public class StatsSelectedDayTest {
                 todayWindow[0], todayWindow[1])), day);
         assertEquals("the week that holds the picked day", Fmt.duration(9_000_000L), week);
         assertEquals("the month that holds the picked day", Fmt.duration(9_000_000L), month);
+
+        // The subject breakdown is the other half of the same promise: with a day picked it
+        // reads that day too, and its heading names the day so the screen is never ambiguous.
+        TextView breakdownTitle = stats.getView().findViewById(R.id.breakdown_title);
+        assertTrue("the breakdown heading names the picked day",
+                breakdownTitle.getText().toString().contains(Fmt.dayLongYear(picked)));
+        LinearLayout rows = stats.getView().findViewById(R.id.breakdown_container);
+        boolean foundSubject = false;
+        for (int i = 0; i < rows.getChildCount(); i++) {
+            TextView name = rows.getChildAt(i).findViewById(R.id.row_name);
+            TextView value = rows.getChildAt(i).findViewById(R.id.row_value);
+            if (name != null && "رياضيات".equals(name.getText().toString())) {
+                foundSubject = true;
+                assertEquals("the picked day's hours under that subject",
+                        Fmt.duration(9_000_000L), value.getText().toString());
+            }
+        }
+        assertTrue("the picked day's subject shows up in the breakdown", foundSubject);
 
         View decor = activity.getWindow().getDecorView();
         shadowOf(Looper.getMainLooper()).idle();
