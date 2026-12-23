@@ -200,7 +200,9 @@ public class HomeFragment extends Fragment {
         for (Db.Session session : sessions) {
             total += session.durationMs;
         }
-        skyTotal.setText(total > 0L ? Fmt.withUnit(Fmt.duration(total)) : "");
+        // the number belongs to a named line: alone beside the month it read as a stray label
+        skyTotal.setText(total > 0L
+                ? getString(R.string.sky_month_total, Fmt.duration(total)) : "");
         if (skyEmpty != null) {
             // the drawn star is the empty sky; the words only speak when the star cannot
             skyEmpty.setVisibility(View.GONE);

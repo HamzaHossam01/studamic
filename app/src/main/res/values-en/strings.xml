@@ -327,6 +327,7 @@
     <string name="session_strict_label">Strict for this session</string>
     <string name="widget_config_strict">Strict for sessions started from this widget</string>
     <string name="sky_title">Sky</string>
+    <string name="sky_month_total">Month total · %1$s</string>
     <string name="sky_share">Share the sky</string>
     <string name="sky_tagline">Keeping your focus</string>
     <string name="sky_caption_note">Each star is a session</string>

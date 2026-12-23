@@ -383,8 +383,9 @@ public class ClickThroughTest {
         click(home.findViewById(R.id.home_sky_prev));
         assertEquals("the left arrow steps back a month", Fmt.monthLabel(previous),
                 month.getText().toString());
-        assertEquals("that month shows its own total",
-                Fmt.withUnit(Fmt.duration(1_800_000L)).toString(), total.getText().toString());
+        assertEquals("that month shows its own total, under its own label",
+                activity.getString(R.string.sky_month_total, Fmt.duration(1_800_000L)),
+                total.getText().toString());
 
         click(home.findViewById(R.id.home_sky_next));
         assertEquals("the right arrow comes back", Fmt.monthLabel(now),

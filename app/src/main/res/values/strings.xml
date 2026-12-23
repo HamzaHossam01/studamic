@@ -342,6 +342,7 @@
     <string name="session_strict_label">الوضع الصارم للجلسة دي</string>
     <string name="widget_config_strict">وضع الجلسة اللي الودجت هيبدأها</string>
     <string name="sky_title">السماء</string>
+    <string name="sky_month_total">إجمالي الشهر · %1$s</string>
     <string name="sky_share">شارك السما</string>
     <string name="sky_share_text">شاهد سماي في ستوداميك — نتيجة جهدي\n\n\nحمّل من هنا\nhttps://github.com/HamzaHossam01/studamic/releases/latest</string>
     <string name="sky_share_failed">مش قادر أجهّز الصورة</string>

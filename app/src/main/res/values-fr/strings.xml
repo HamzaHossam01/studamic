@@ -313,6 +313,7 @@
     <string name="session_strict_label">Mode strict pour cette séance</string>
     <string name="widget_config_strict">Mode strict pour les séances lancées depuis ce widget</string>
     <string name="sky_title">Ciel</string>
+    <string name="sky_month_total">Total du mois · %1$s</string>
     <string name="sky_share">Partager le ciel</string>
     <string name="sky_share_text">Mon ciel dans Studamic</string>
     <string name="sky_share_failed">Impossible de préparer l\'image</string>

@@ -51,7 +51,7 @@ public class TabBar extends LinearLayout {
         setBackgroundResource(R.drawable.bg_nav_bar);
         // the design gives the bar one hairline along its top and no shadow
         setElevation(0f);
-        setPadding(dp(10), 0, dp(10), 0);
+        setPadding(dp(4), 0, dp(4), 0);
     }
 
     /** Called from the activity once, with the six tabs in the order they should appear. */

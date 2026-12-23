@@ -386,7 +386,7 @@
     </style>
     <style name="S.NavLabel" parent="android:style/TextAppearance">
         <item name="android:fontFamily">@font/plex_ar_light</item>
-        <item name="android:textSize">9sp</item>
+        <item name="android:textSize">8sp</item>
         <item name="android:textColor">?attr/tok_ink_faint</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:letterSpacing">0</item>
