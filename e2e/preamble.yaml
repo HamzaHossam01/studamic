@@ -1,10 +1,49 @@
-# Shared start for every flow after the first one. It opens the app and, if this is still
-# a fresh install that never got past setup, walks past the account gate, the permission
-# cards and the name sheet - so one unfinished setup can never take the whole suite down.
+# Shared start for every flow after the first one. It opens the app and puts it back in a
+# known place: out of a browser page a flow opened, out of the settings screen, back to
+# Arabic if a language test left it in English, and past any unfinished first-run setup.
 appId: com.studamic.app
 ---
 - launchApp
 - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Sign in - Google Accounts"
+    commands:
+      - back
+      - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Create account"
+    commands:
+      - back
+      - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "بومودورو"
+    commands:
+      - tapOn:
+          id: "settings_back"
+      - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Home"
+    commands:
+      - tapOn:
+          id: "open_settings_gear"
+      - waitForAnimationToEnd
+      - scrollUntilVisible:
+          element:
+            id: "language_row"
+          direction: DOWN
+          timeout: 25000
+      - tapOn:
+          id: "language_row"
+      - waitForAnimationToEnd
+      - tapOn: "العربية"
+      - waitForAnimationToEnd
+      - tapOn:
+          id: "settings_back"
+      - waitForAnimationToEnd
 - runFlow:
     when:
       visible: "سجّل بحساب جوجل"

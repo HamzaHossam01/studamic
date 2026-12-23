@@ -177,8 +177,6 @@ appId: com.studamic.app
     id: "fab_add_task"
 - waitForAnimationToEnd
 - takeScreenshot: 41_task_dialog
-- tapOn:
-    text: "اكتب مهمة لليوم ده"
 - inputText: "مراجعة رياضيات"
 - hideKeyboard
 - tapOn: "إضافة"
@@ -257,7 +255,8 @@ appId: com.studamic.app
     id: "open_settings_gear"
 - waitForAnimationToEnd
 - takeScreenshot: 70_settings_top
-- assertVisible: "الإعدادات"
+- assertVisible: "بومودورو"
+- assertVisible: "الملف الشخصي"
 - scrollUntilVisible:
     element:
       id: "theme_row"
@@ -473,20 +472,14 @@ appId: com.studamic.app
 - tapOn:
     id: "open_settings_gear"
 - waitForAnimationToEnd
-- repeat:
-    times: 12
-    commands:
-      - scroll
-- waitForAnimationToEnd
-- takeScreenshot: 110_settings_bottom
 - scrollUntilVisible:
     element:
       id: "tab_order_row"
     direction: DOWN
     timeout: 25000
+- takeScreenshot: 110_tab_order_row
 - tapOn:
     id: "tab_order_row"
-    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 111_tab_order
 - back
@@ -498,7 +491,6 @@ appId: com.studamic.app
     timeout: 25000
 - tapOn:
     id: "frames_row"
-    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 112_frames
 - back
@@ -508,14 +500,14 @@ appId: com.studamic.app
       id: "about_row"
     direction: DOWN
     timeout: 25000
+- takeScreenshot: 113_settings_bottom
 - tapOn:
     id: "about_row"
-    optional: true
 - waitForAnimationToEnd
-- takeScreenshot: 113_about
+- takeScreenshot: 114_about
 - back
 - waitForAnimationToEnd
-- takeScreenshot: 114_settings_bottom_after
+- takeScreenshot: 115_settings_bottom_after
 
 # @flow 13_settings_language
 appId: com.studamic.app
@@ -832,13 +824,8 @@ appId: com.studamic.app
       id: "drive_signin"
     direction: DOWN
     timeout: 25000
-- tapOn:
-    id: "drive_signin"
-    optional: true
-- waitForAnimationToEnd
-- takeScreenshot: 184_drive_signin_sheet
-- back
-- waitForAnimationToEnd
+- assertVisible: "تسجيل الدخول بجوجل"
+- takeScreenshot: 184_drive_signin_row
 - takeScreenshot: 185_drive_after
 
 # @flow 20_settings_more
