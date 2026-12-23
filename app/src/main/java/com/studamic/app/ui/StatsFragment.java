@@ -41,6 +41,8 @@ public class StatsFragment extends Fragment {
     private BarChartView barChart;
     private HeatmapView heatmap;
     private TextView last7Label;
+    private com.google.android.material.button.MaterialButton trendWeeks;
+    private com.google.android.material.button.MaterialButton trendMonths;
     /** The day picked in the calendar, or null while the seven day view is showing. */
     private LocalDate pickedDay;
     private LinearLayout breakdown;
