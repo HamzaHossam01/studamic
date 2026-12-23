@@ -164,6 +164,12 @@ public class ExamsActivity extends com.studamic.app.ui.StudamicActivity {
                 android.R.layout.simple_spinner_dropdown_item, names));
         final EditText title = box.findViewById(R.id.exam_title_input);
         final EditText units = box.findViewById(R.id.exam_units_input);
+        // A placeholder must read as a placeholder: the same label ink at half strength, so
+        // an empty field never looks filled in.
+        int hintInk = Tok.color(R.attr.tok_ink_label);
+        hintInk = (hintInk & 0x00FFFFFF) | (0x8C << 24);
+        title.setHintTextColor(hintInk);
+        units.setHintTextColor(hintInk);
 
         final long[] chosen = {LocalDate.now().plusDays(7)
                 .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()};

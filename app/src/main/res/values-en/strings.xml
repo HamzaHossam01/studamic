@@ -208,6 +208,9 @@
     <string name="exam_title">Exams</string>
     <string name="exam_add">Add an exam</string>
     <string name="exam_new">New exam</string>
+    <string name="exam_title_label">Exam name</string>
+    <string name="exam_title_hint">e.g. Midterm</string>
+    <string name="exam_units_hint">e.g. 12</string>
     <string name="exam_subject">Subject</string>
     <string name="exam_date">Exam date</string>
     <string name="exam_units">Chapters or pages</string>
@@ -368,7 +371,9 @@
     <string name="trend_title">Your study over time</string>
     <string name="trend_weeks">Weeks</string>
     <string name="trend_months">Months</string>
-    <string name="trend_summary">Average %1$s · actual %2$s of %3$s</string>
+    <string name="trend_summary">Average %1$s · total %2$s</string>
+    <string name="trend_summary_flat">Studied %1$s in this period</string>
+    <string name="trend_summary_none">No study in this period</string>
     <string name="day_timeline_title">Your day, hour by hour</string>
     <string name="day_timeline_empty">No study sessions on this day yet.</string>
     <string name="floating_title">Floating timer</string>

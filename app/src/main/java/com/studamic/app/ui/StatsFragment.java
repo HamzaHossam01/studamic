@@ -480,7 +480,6 @@ public class StatsFragment extends Fragment {
         java.time.LocalDate today = java.time.LocalDate.now();
         java.util.List<Long> values = new java.util.ArrayList<>();
         long actualTotal = 0L;
-        long elapsedTotal = 0L;
         if (trendByMonth) {
             for (int i = 5; i >= 0; i--) {
                 java.time.YearMonth month = java.time.YearMonth.from(today).minusMonths(i);
@@ -488,7 +487,6 @@ public class StatsFragment extends Fragment {
                 long to = month.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant().toEpochMilli();
                 values.add(db.totalBetween(from, to));
                 actualTotal += db.studiedBetween(from, to);
-                elapsedTotal += db.totalBetween(from, to);
             }
         } else {
             java.time.LocalDate weekStart = com.studamic.app.ui.HeatmapView.weekStartOf(today);
@@ -498,22 +496,30 @@ public class StatsFragment extends Fragment {
                 long to = start.plusDays(7).atStartOfDay(zone).toInstant().toEpochMilli();
                 values.add(db.totalBetween(from, to));
                 actualTotal += db.studiedBetween(from, to);
-                elapsedTotal += db.totalBetween(from, to);
             }
         }
         trendChart.setValues(values);
-        if (trendWeeks != null && trendMonths != null) {
-            // the chosen range has to look chosen, not like two stray labels
-            trendWeeks.setChecked(!trendByMonth);
-            trendMonths.setChecked(trendByMonth);
-        }
         long average = 0L;
         for (Long v : values) {
             average += v == null ? 0L : v;
         }
         average = average / Math.max(1, values.size());
-        trendSummary.setText(getString(R.string.trend_summary, Fmt.duration(average),
-                Fmt.duration(actualTotal), Fmt.duration(elapsedTotal)));
+        String averageText = Fmt.duration(average);
+        String totalText = Fmt.duration(actualTotal);
+        // Each number is said once: with almost no data the average and the total are the
+        // same words, and the old sentence repeated them until it stopped meaning anything.
+        if (actualTotal <= 0L) {
+            trendSummary.setText(R.string.trend_summary_none);
+        } else if (averageText.equals(totalText)) {
+            trendSummary.setText(getString(R.string.trend_summary_flat, totalText));
+        } else {
+            trendSummary.setText(getString(R.string.trend_summary, averageText, totalText));
+        }
+        if (trendWeeks != null && trendMonths != null) {
+            // the chosen range has to look chosen, not like two stray labels
+            trendWeeks.setChecked(!trendByMonth);
+            trendMonths.setChecked(trendByMonth);
+        }
     }
 
     private void refreshBreakdown() {

@@ -220,6 +220,9 @@
     <string name="exam_title">الامتحانات</string>
     <string name="exam_add">إضافة امتحان</string>
     <string name="exam_new">امتحان جديد</string>
+    <string name="exam_title_label">اسم الامتحان</string>
+    <string name="exam_title_hint">مثال: امتحان نصف الترم</string>
+    <string name="exam_units_hint">مثال: 12</string>
     <string name="exam_subject">المادة</string>
     <string name="exam_date">تاريخ الامتحان</string>
     <string name="exam_units">عدد الفصول أو الصفحات</string>
@@ -383,7 +386,9 @@
     <string name="trend_title">مذاكرتك مع الوقت</string>
     <string name="trend_weeks">أسابيع</string>
     <string name="trend_months">شهور</string>
-    <string name="trend_summary">المتوسط %1$s · الفعلي %2$s من %3$s</string>
+    <string name="trend_summary">المتوسط %1$s · الإجمالي %2$s</string>
+    <string name="trend_summary_flat">ذاكرت %1$s في الفترة دي</string>
+    <string name="trend_summary_none">مفيش مذاكرة في الفترة دي</string>
     <string name="day_timeline_title">يومك ساعة بساعة</string>
     <string name="day_timeline_empty">لسه مفيش جلسات مذاكرة مسجلة لليوم ده.</string>
     <string name="floating_title">المؤقت العائم</string>

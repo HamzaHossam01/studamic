@@ -200,6 +200,9 @@
     <string name="exam_title">Examens</string>
     <string name="exam_add">Ajouter un examen</string>
     <string name="exam_new">Nouvel examen</string>
+    <string name="exam_title_label">Nom de l\'examen</string>
+    <string name="exam_title_hint">ex. Partiel</string>
+    <string name="exam_units_hint">ex. 12</string>
     <string name="exam_subject">Matière</string>
     <string name="exam_date">Date de l\'examen</string>
     <string name="exam_units">Chapitres ou pages</string>
@@ -347,7 +350,9 @@
     <string name="trend_title">Tendance</string>
     <string name="trend_weeks">Semaines</string>
     <string name="trend_months">Mois</string>
-    <string name="trend_summary">Moyenne %1$s · réel %2$s sur %3$s</string>
+    <string name="trend_summary">Moyenne %1$s · total %2$s</string>
+    <string name="trend_summary_flat">%1$s étudiées sur la période</string>
+    <string name="trend_summary_none">Aucune étude sur cette période</string>
     <string name="day_timeline_title">Votre journée heure par heure</string>
     <string name="day_timeline_empty">Aucune session aujourd\'hui</string>
     <string name="floating_title">Minuteur flottant</string>
