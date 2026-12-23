@@ -4,7 +4,7 @@
   <p align="center"><strong>ذاكر بتركيز، واعرف وقتك راح فين.</strong></p>
   <p align="center">
     <img src="https://img.shields.io/badge/Android-1E6BFF" alt="Android">
-    <img src="https://img.shields.io/badge/version-1.0.2-1E6BFF" alt="الإصدار 1.0.2">
+    <img src="https://img.shields.io/badge/version-1.0.4-1E6BFF" alt="الإصدار 1.0.4">
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-All%20rights%20reserved-1E6BFF" alt="جميع الحقوق محفوظة"></a>
     <img src="https://img.shields.io/badge/price-Free-1E6BFF" alt="مجاني">
   </p>
@@ -187,6 +187,17 @@ You may build the app for your own non-commercial use. Publishing, distributing,
 3. Sync Gradle and run the `app` configuration on an Android device or emulator. To build a debug APK from a terminal, run `./gradlew assembleDebug` (`gradlew.bat assembleDebug` on Windows). The APK is written to `app/build/outputs/apk/debug/`.
 
 The official release signing key is not included. Use your own signing key for any release builds from this repository.
+
+## How it is tested
+
+Every release is checked twice before it goes up, and the APK that ships is the APK that passed.
+
+1. **Unit tests** — `./gradlew :app:testDebugUnitTest`. The workflow fails if any test fails; there is no `continue-on-error` anywhere.
+2. **The real APK on a real Android** — a second job in the same workflow takes the APK the first job built, installs it on an Android 14 emulator (API 34, Pixel 6), and drives it with [Maestro](https://maestro.mobile.dev/). The scenarios live in `e2e/flows.yaml`, one `# @flow` block per screen, split into separate flows before the run so one failure cannot stop the rest. Each flow ends with a PASS/FAIL row in `shots/summary.csv`, a screenshot, and the phone's real view hierarchy.
+
+The suite covers onboarding and every permission card, the home screen, the timer (free and pomodoro, pause, resume, finish, the session note), subjects, the planner, all of stats including the calendar day picker, groups, and every settings section: appearance, fonts, language round-trip, pomodoro lengths, daily goal, reminders, app blocking, backup and export, Drive, tab order, frames, updates, crash log, and the about screen — plus exams, flashcards, the sky, and the year map.
+
+The emulator pass runs on demand: push to `ci/**` or `release/**` for the build and the unit tests, and start the workflow manually when the emulator run is wanted.
 
 ## Tech stack
 
