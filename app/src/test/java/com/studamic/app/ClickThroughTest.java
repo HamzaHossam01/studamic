@@ -669,11 +669,24 @@ public class ClickThroughTest {
         com.studamic.app.ui.TrendView chart = stats.findViewById(R.id.trend_chart);
         assertNotNull("the trend card must be on Stats", chart);
         assertNotNull("with its summary", summary);
-        assertTrue("the summary must carry the average and the totals",
-                summary.getText().toString().contains("·"));
-        click(stats.findViewById(R.id.trend_months));
-        assertTrue("the month view must still draw a summary",
-                summary.getText().toString().contains("·"));
+        com.google.android.material.button.MaterialButton weeks =
+                stats.findViewById(R.id.trend_weeks);
+        com.google.android.material.button.MaterialButton months =
+                stats.findViewById(R.id.trend_months);
+        assertNotNull("the week option", weeks);
+        assertNotNull("the month option", months);
+        assertTrue("the week option starts chosen", weeks.isChecked());
+        assertFalse("the month option starts unchosen", months.isChecked());
+        // With nothing recorded the caption is one plain sentence, never the same words
+        // three times the way it read before.
+        assertEquals("the empty caption is the one-sentence version",
+                activity.getString(R.string.trend_summary_none),
+                summary.getText().toString());
+        click(months);
+        assertTrue("the month option is chosen after the tap", months.isChecked());
+        assertFalse("and the week option is not", weeks.isChecked());
+        assertTrue("the month view still says something",
+                summary.getText().toString().length() > 0);
     }
 
     // ------------------------------------------------------- day timeline
