@@ -178,6 +178,8 @@ appId: com.studamic.app
 - waitForAnimationToEnd
 - assertVisible: "مهمة جديدة"
 - takeScreenshot: 41_task_dialog
+- tapOn:
+    id: "planner_task_input"
 - inputText: "مراجعة رياضيات"
 - waitForAnimationToEnd
 - takeScreenshot: 42_task_typed
@@ -388,14 +390,16 @@ appId: com.studamic.app
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element:
-      id: "whitelist_switch"
+      id: "choose_apps"
     direction: DOWN
-    timeout: 20000
+    timeout: 25000
 - takeScreenshot: 90_block_section
 - tapOn:
-    id: "whitelist_switch"
+    id: "choose_apps"
 - waitForAnimationToEnd
-- takeScreenshot: 91_whitelist_on
+- takeScreenshot: 91_choose_blocked
+- back
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       id: "whitelist_switch"
@@ -404,12 +408,7 @@ appId: com.studamic.app
 - tapOn:
     id: "whitelist_switch"
 - waitForAnimationToEnd
-- tapOn:
-    id: "choose_apps"
-- waitForAnimationToEnd
-- takeScreenshot: 92_choose_apps
-- back
-- waitForAnimationToEnd
+- takeScreenshot: 92_whitelist_on
 - scrollUntilVisible:
     element:
       id: "choose_allowed"
@@ -421,7 +420,15 @@ appId: com.studamic.app
 - takeScreenshot: 93_choose_allowed
 - back
 - waitForAnimationToEnd
-- takeScreenshot: 94_settings_after_apps
+- scrollUntilVisible:
+    element:
+      id: "whitelist_switch"
+    direction: UP
+    timeout: 25000
+- tapOn:
+    id: "whitelist_switch"
+- waitForAnimationToEnd
+- takeScreenshot: 94_whitelist_off
 
 # @flow 11_settings_data
 appId: com.studamic.app
@@ -1021,20 +1028,19 @@ appId: com.studamic.app
       visible: "قبل ما نبدأ"
     commands:
       - assertVisible: "السماح بالإشعارات"
+      - tapOn:
+          id: "onboarding_next"
+      - waitForAnimationToEnd
+      - takeScreenshot: 241_access_card
       - assertVisible: "فتح إعدادات إمكانية الوصول"
       - tapOn:
           id: "btn_access"
           optional: true
       - waitForAnimationToEnd
-      - takeScreenshot: 241_access_settings
+      - takeScreenshot: 242_access_settings
       - back
       - waitForAnimationToEnd
-      - takeScreenshot: 242_back_from_access
-      - tapOn:
-          id: "onboarding_next"
-          optional: true
-      - waitForAnimationToEnd
-      - takeScreenshot: 243_second_card
+      - takeScreenshot: 243_back_from_access
       - tapOn:
           id: "onboarding_skip"
           optional: true

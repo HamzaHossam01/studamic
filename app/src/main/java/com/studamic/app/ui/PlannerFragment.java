@@ -104,6 +104,7 @@ public class PlannerFragment extends Fragment {
             return;
         }
         final android.widget.EditText input = new android.widget.EditText(getContext());
+        input.setId(R.id.planner_task_input);
         input.setHint(R.string.planner_new_task);
         final android.widget.EditText estimate = new android.widget.EditText(getContext());
         estimate.setHint(R.string.task_estimate);

@@ -6,4 +6,5 @@
     <item name="nav_planner" type="id" />
     <item name="nav_groups" type="id" />
     <item name="nav_stats" type="id" />
+    <item name="planner_task_input" type="id" />
 </resources>
