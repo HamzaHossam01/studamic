@@ -152,11 +152,12 @@
                     android:text="@string/sky_share" />
             </LinearLayout>
 
-            <!-- the sky card: one edge, the star dead centre, sized so the empty sky does
-                 not read as a big blank box around a small circle -->
+            <!-- the sky card: one edge, the star dead centre. Its height is what keeps the
+                 start button above the fold once the week line is there, so the button is
+                 never cut in half on a first look. -->
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="196dp"
+                android:layout_height="148dp"
                 android:layout_marginStart="@dimen/gutter"
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="@dimen/gutter"
@@ -169,8 +170,8 @@
 
                 <com.studamic.app.ui.StarView
                     android:id="@+id/sky_star"
-                    android:layout_width="156dp"
-                    android:layout_height="156dp"
+                    android:layout_width="128dp"
+                    android:layout_height="128dp"
                     android:layout_gravity="center"
                     android:contentDescription="@string/home_sky_empty" />
 
@@ -264,7 +265,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="26dp"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:layout_marginEnd="26dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
@@ -318,7 +319,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="12dp"
                 android:layout_marginStart="26dp"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:layout_marginEnd="26dp" />
 
             <com.studamic.app.ui.AppButton
@@ -326,7 +327,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
                 android:layout_marginStart="26dp"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="12dp"
                 android:layout_marginEnd="26dp"
                 sb:sbIcon="@drawable/ic_play"
                 sb:sbText="@string/home_start_now" />
