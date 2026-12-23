@@ -985,6 +985,7 @@ appId: com.studamic.app
 - runFlow: "../preamble.yaml"
 - tapOn: "الرئيسية"
 - waitForAnimationToEnd
+- takeScreenshot: 229_home_sky_month
 - tapOn:
     id: "home_sky_prev"
     optional: true

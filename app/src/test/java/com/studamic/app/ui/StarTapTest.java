@@ -3,6 +3,7 @@ package com.studamic.app.ui;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -113,8 +114,26 @@ public class StarTapTest {
         final Db.Session[] tapped = new Db.Session[1];
         view.setOnStarTap(session -> tapped[0] = session);
 
-        // a corner no star can reach: stars stay inside 6%..94% of the width
-        tap(view, 2f, 2f);
+        // A star is drawn large now, so the empty spot is whichever corner is farthest from
+        // every star rather than a fixed one.
+        float emptyX = 0f;
+        float emptyY = 0f;
+        float nearest = -1f;
+        for (float[] corner : new float[][]{{2f, 2f}, {W - 2f, 2f}, {2f, H - 2f}, {W - 2f, H - 2f}}) {
+            float closest = Float.MAX_VALUE;
+            for (SkyView.Star star : stars) {
+                float dx = star.x - corner[0];
+                float dy = star.y - corner[1];
+                closest = Math.min(closest, (float) Math.sqrt(dx * dx + dy * dy));
+            }
+            if (closest > nearest) {
+                nearest = closest;
+                emptyX = corner[0];
+                emptyY = corner[1];
+            }
+        }
+        assertTrue("the sky has to keep some empty space", nearest > 40f);
+        tap(view, emptyX, emptyY);
         assertNull(tapped[0]);
         // A nearby tap must still return the session attached to that star.
         tap(view, stars.get(0).x + 12f, stars.get(0).y + 8f);

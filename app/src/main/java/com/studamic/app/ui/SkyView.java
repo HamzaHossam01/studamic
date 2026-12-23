@@ -210,13 +210,11 @@ public class SkyView extends View {
             longest = Math.max(longest, total);
         }
 
-        // A month with only a handful of sessions cannot fill the field with small dots: a
-        // single evening would read as one speck in an empty box. While the sky is young the
-        // few stars it has are drawn large and share the sky between them, so the first session
-        // already looks like a star and every longer one visibly grows.
-        boolean young = sessions.size() <= 4;
-        float smallRadius = area.width() / 140f;
-        float largeRadius = area.width() / 10f;
+        // Every star is the app's four-point star, and its size is the session it stands for:
+        // a short session is a small star, a long one is a big star, and the smallest still has
+        // enough body to read as a star rather than a speck.
+        float smallRadius = area.width() / 90f;
+        float largeRadius = Math.max(area.width() / 16f, slot * 1.4f);
 
         List<Star> stars = new ArrayList<>();
         for (Map.Entry<LocalDate, List<Db.Session>> entry : byDay.entrySet()) {
@@ -239,18 +237,14 @@ public class SkyView extends View {
                 // length never line up as a ruler, while the column stays where the day says.
                 star.x = columnX + (random.nextFloat() - 0.5f) * slot * 0.5f;
                 star.y = area.bottom - area.height() * (0.04f + 0.90f * Math.min(1f, at));
-                if (young) {
-                    float share = Math.min(1f, duration / (float) longest);
-                    star.radius = smallRadius + (largeRadius - smallRadius) * share;
-                    // a big star still has to sit inside the card it is drawn on
-                    float lowest = star.radius + 2f;
-                    float highest = area.height() - star.radius - 2f;
-                    if (highest > lowest) {
-                        star.y = Math.min(Math.max(star.y, lowest), highest);
-                    }
-                } else {
-                    star.radius = area.width() / 300f
-                            + Math.min(area.width() / 150f, minutes * area.width() / 4200f);
+                // an hour of study fills the scale; below that the star grows with the session
+                float grown = (float) Math.min(1.0, Math.sqrt(minutes / 60.0));
+                star.radius = smallRadius + (largeRadius - smallRadius) * grown;
+                // a big star still has to sit inside the card it is drawn on
+                float lowest = star.radius + 2f;
+                float highest = area.height() - star.radius - 2f;
+                if (highest > lowest) {
+                    star.y = Math.min(Math.max(star.y, lowest), highest);
                 }
                 stars.add(star);
             }

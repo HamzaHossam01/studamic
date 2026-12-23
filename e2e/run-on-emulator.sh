@@ -57,6 +57,36 @@ PY
 
 tap_wait_if_anr
 
+# The emulator can only study for as long as the suite runs, so the sky would only ever show
+# one size of star. Before the sky screenshot the database gets a month of ordinary sessions of
+# different lengths, written into the app's own table, so the picture shows the real size ladder.
+# Every step here is allowed to fail: a run must never be lost to the seeding.
+seed_demo_month() {
+  echo "seeding a month of sessions for the sky screenshot"
+  adb root >/dev/null 2>&1 || true
+  sleep 3
+  adb wait-for-device || true
+  adb shell am force-stop com.studamic.app || true
+  sleep 1
+  rm -rf /tmp/seed && mkdir -p /tmp/seed
+  DBDIR=/data/data/com.studamic.app/databases
+  adb pull "$DBDIR/studamic.db" /tmp/seed/studamic.db >/dev/null 2>&1 || {
+    echo "no database to seed yet"; return 0; }
+  adb pull "$DBDIR/studamic.db-wal" /tmp/seed/studamic.db-wal >/dev/null 2>&1 || true
+  adb pull "$DBDIR/studamic.db-shm" /tmp/seed/studamic.db-shm >/dev/null 2>&1 || true
+  python3 e2e/seed_sessions.py /tmp/seed/studamic.db || { echo "seeding failed"; return 0; }
+  adb push /tmp/seed/studamic.db "$DBDIR/studamic.db" >/dev/null 2>&1 || {
+    echo "push failed"; return 0; }
+  OWNER=$(adb shell stat -c "%u:%g" /data/data/com.studamic.app 2>/dev/null | tr -d "\r")
+  adb shell rm -f "$DBDIR/studamic.db-wal" "$DBDIR/studamic.db-shm" || true
+  adb shell chown "$OWNER" "$DBDIR/studamic.db" || true
+  adb shell chmod 660 "$DBDIR/studamic.db" || true
+  adb shell restorecon -R "$DBDIR" || true
+  adb unroot >/dev/null 2>&1 || true
+  sleep 2
+  adb wait-for-device || true
+}
+
 # Split the one readable suite into one flow per "# @flow <name>" block.
 if [ -f e2e/flows.yaml ]; then
   awk '/^# @flow /{name=$3; f="e2e/generated/" name ".yaml"; next} {if (f!="") print >> f}' e2e/flows.yaml
@@ -68,6 +98,7 @@ for f in e2e/generated/*.yaml; do
   [ -e "$f" ] || continue
   n=$(basename "$f" .yaml)
   mkdir -p "shots/$n"
+  if [ "$n" = "24_home_sky" ]; then seed_demo_month; fi
   tap_wait_if_anr
   EXTRA=""
   if maestro test --help 2>&1 | grep -q -- "--test-output-dir"; then
