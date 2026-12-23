@@ -1,0 +1,26 @@
+# Shared start for every flow after the first one. It opens the app and, if this is still
+# a fresh install that never got past setup, walks past the account gate, the permission
+# cards and the name sheet - so one unfinished setup can never take the whole suite down.
+appId: com.studamic.app
+---
+- launchApp
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "سجّل بحساب جوجل"
+    commands:
+      - tapOn: "تخطي"
+      - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "قبل ما نبدأ"
+    commands:
+      - tapOn:
+          id: "onboarding_skip"
+      - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "الملف الشخصي"
+    commands:
+      - tapOn: "تخطي"
+      - waitForAnimationToEnd

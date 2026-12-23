@@ -11,9 +11,15 @@ appId: com.studamic.app
 - launchApp:
     clearState: true
 - waitForAnimationToEnd
-- takeScreenshot: 01_welcome
+- takeScreenshot: 00_account_gate
+- assertVisible: "سجّل بحساب جوجل"
+- assertVisible: "تخطي"
+- tapOn: "تخطي"
+- waitForAnimationToEnd
+- takeScreenshot: 01_step_notifications
 - assertVisible: "قبل ما نبدأ"
 - assertVisible: "الإشعارات"
+- assertVisible: "السماح بالإشعارات"
 - tapOn:
     id: "btn_notif"
     optional: true
@@ -24,81 +30,55 @@ appId: com.studamic.app
     commands:
       - tapOn: "Allow"
 - waitForAnimationToEnd
-- takeScreenshot: 02_notif
+- takeScreenshot: 02_notif_after
 - tapOn:
     id: "onboarding_next"
 - waitForAnimationToEnd
-- takeScreenshot: 03_access
-- tapOn:
-    id: "btn_access"
-    optional: true
-- waitForAnimationToEnd
-- back
-- waitForAnimationToEnd
+- takeScreenshot: 03_step_access
+- assertVisible: "إمكانية الوصول"
+- assertVisible: "فتح إعدادات إمكانية الوصول"
 - tapOn:
     id: "onboarding_next"
 - waitForAnimationToEnd
-- takeScreenshot: 04_dnd
-- tapOn:
-    id: "btn_dnd"
-    optional: true
-- waitForAnimationToEnd
-- back
-- waitForAnimationToEnd
+- takeScreenshot: 04_step_dnd
+- assertVisible: "عدم الإزعاج"
+- assertVisible: "فتح إعدادات عدم الإزعاج"
 - tapOn:
     id: "onboarding_next"
 - waitForAnimationToEnd
-- takeScreenshot: 05_alarm
-- tapOn:
-    id: "btn_alarm"
-    optional: true
-- waitForAnimationToEnd
-- back
-- waitForAnimationToEnd
+- takeScreenshot: 05_step_alarm
+- assertVisible: "التنبيهات الدقيقة"
+- assertVisible: "فتح إعدادات التنبيهات"
 - tapOn:
     id: "onboarding_next"
 - waitForAnimationToEnd
-- takeScreenshot: 06_battery
-- tapOn:
-    id: "btn_battery"
-    optional: true
-- waitForAnimationToEnd
-- back
-- waitForAnimationToEnd
+- takeScreenshot: 06_step_battery
+- assertVisible: "توفير البطارية"
+- assertVisible: "فتح إعدادات البطارية"
 - tapOn:
     id: "onboarding_next"
 - waitForAnimationToEnd
-- takeScreenshot: 07_calendar
+- takeScreenshot: 07_step_calendar
+- assertVisible: "الكالندر"
+- assertVisible: "السماح بقراءة الكالندر"
 - tapOn:
-    id: "btn_calendar"
-    optional: true
+    id: "onboarding_next"
 - waitForAnimationToEnd
+- takeScreenshot: 08_home_after_onboarding
 - runFlow:
     when:
-      visible: "Allow"
+      visible: "الملف الشخصي"
     commands:
-      - tapOn: "Allow"
-- waitForAnimationToEnd
-- takeScreenshot: 08_calendar_dialog
-- tapOn:
-    text: "إلغاء"
-    optional: true
-- tapOn:
-    id: "btn_calendar"
-    optional: true
-- waitForAnimationToEnd
-- back
-- waitForAnimationToEnd
-- tapOn:
-    id: "onboarding_next"
-- waitForAnimationToEnd
-- takeScreenshot: 09_home_after_onboarding
+      - tapOn: "تخطي"
+      - waitForAnimationToEnd
+- takeScreenshot: 09_home_ready
+- assertVisible:
+    id: "bottom_nav"
 
 # @flow 02_profile_sheet
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - runFlow:
     when:
       visible: "الملف الشخصي"
@@ -113,8 +93,7 @@ appId: com.studamic.app
 # @flow 03_subjects
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn: "المواد"
 - waitForAnimationToEnd
 - takeScreenshot: 20_subjects
@@ -148,8 +127,7 @@ appId: com.studamic.app
 # @flow 04_timer
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn: "المؤقت"
 - waitForAnimationToEnd
 - takeScreenshot: 30_timer_idle
@@ -191,8 +169,7 @@ appId: com.studamic.app
 # @flow 05_planner
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn: "البلانر"
 - waitForAnimationToEnd
 - takeScreenshot: 40_planner
@@ -226,8 +203,7 @@ appId: com.studamic.app
 # @flow 06_stats
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn: "الإحصائيات"
 - waitForAnimationToEnd
 - takeScreenshot: 50_stats_today
@@ -254,8 +230,7 @@ appId: com.studamic.app
 # @flow 07_groups
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn: "المجموعات"
 - waitForAnimationToEnd
 - takeScreenshot: 60_groups
@@ -269,8 +244,7 @@ appId: com.studamic.app
 # @flow 08_settings_appearance
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn:
     id: "timer_gear"
 - waitForAnimationToEnd
@@ -304,8 +278,7 @@ appId: com.studamic.app
 # @flow 09_settings_mid
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn:
     id: "timer_gear"
 - waitForAnimationToEnd
@@ -356,8 +329,7 @@ appId: com.studamic.app
 # @flow 10_settings_block
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn:
     id: "timer_gear"
 - waitForAnimationToEnd
@@ -391,8 +363,7 @@ appId: com.studamic.app
 # @flow 11_settings_data
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn:
     id: "timer_gear"
 - waitForAnimationToEnd
@@ -425,8 +396,7 @@ appId: com.studamic.app
 # @flow 12_settings_bottom
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn:
     id: "timer_gear"
 - waitForAnimationToEnd
@@ -462,8 +432,7 @@ appId: com.studamic.app
 # @flow 13_settings_language
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn:
     id: "timer_gear"
 - waitForAnimationToEnd
@@ -496,8 +465,7 @@ appId: com.studamic.app
 # @flow 14_home_extras
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn: "الرئيسية"
 - waitForAnimationToEnd
 - takeScreenshot: 130_home
@@ -532,8 +500,7 @@ appId: com.studamic.app
 # @flow 15_stats_year_map
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn: "الإحصائيات"
 - waitForAnimationToEnd
 - repeat:
@@ -554,8 +521,7 @@ appId: com.studamic.app
 # @flow 16_timer_rows
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn: "المؤقت"
 - waitForAnimationToEnd
 - takeScreenshot: 150_timer_top
@@ -605,8 +571,7 @@ appId: com.studamic.app
 # @flow 17_settings_profile
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn:
     id: "timer_gear"
 - waitForAnimationToEnd
@@ -642,8 +607,7 @@ appId: com.studamic.app
 # @flow 18_settings_reminders_dnd
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn:
     id: "timer_gear"
 - waitForAnimationToEnd
@@ -701,8 +665,7 @@ appId: com.studamic.app
 # @flow 19_settings_drive
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn:
     id: "timer_gear"
 - waitForAnimationToEnd
@@ -743,8 +706,7 @@ appId: com.studamic.app
 # @flow 20_settings_more
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn:
     id: "timer_gear"
 - waitForAnimationToEnd
@@ -787,8 +749,7 @@ appId: com.studamic.app
 # @flow 21_exams
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn: "الرئيسية"
 - waitForAnimationToEnd
 - tapOn:
@@ -812,8 +773,7 @@ appId: com.studamic.app
 # @flow 22_flashcards
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn: "المواد"
 - waitForAnimationToEnd
 - tapOn: "رياضيات"
@@ -864,8 +824,7 @@ appId: com.studamic.app
 # @flow 23_frames_and_tab_order
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn:
     id: "timer_gear"
 - waitForAnimationToEnd
@@ -892,8 +851,7 @@ appId: com.studamic.app
 # @flow 24_home_sky
 appId: com.studamic.app
 ---
-- launchApp
-- waitForAnimationToEnd
+- runFlow: "../preamble.yaml"
 - tapOn: "الرئيسية"
 - waitForAnimationToEnd
 - tapOn:
@@ -914,3 +872,76 @@ appId: com.studamic.app
 - back
 - waitForAnimationToEnd
 - takeScreenshot: 233_home_after_share
+
+# @flow 25_onboarding_system_buttons
+appId: com.studamic.app
+---
+- runFlow: "../preamble.yaml"
+- tapOn:
+    id: "timer_gear"
+- waitForAnimationToEnd
+- repeat:
+    times: 14
+    commands:
+      - scroll
+- tapOn:
+    id: "onboarding_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 240_onboarding_again
+- assertVisible: "قبل ما نبدأ"
+- tapOn:
+    id: "btn_access"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 241_access_settings
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "onboarding_next"
+- waitForAnimationToEnd
+- tapOn:
+    id: "btn_dnd"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 242_dnd_settings
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "onboarding_next"
+- waitForAnimationToEnd
+- tapOn:
+    id: "btn_alarm"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 243_alarm_settings
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "onboarding_next"
+- waitForAnimationToEnd
+- tapOn:
+    id: "btn_battery"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 244_battery_settings
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "onboarding_next"
+- waitForAnimationToEnd
+- tapOn:
+    id: "btn_calendar"
+    optional: true
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- takeScreenshot: 245_calendar_after
+- tapOn:
+    id: "onboarding_skip"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 246_after_onboarding_skip
