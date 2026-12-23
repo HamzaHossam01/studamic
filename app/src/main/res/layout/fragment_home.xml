@@ -170,8 +170,8 @@
 
                 <com.studamic.app.ui.StarView
                     android:id="@+id/sky_star"
-                    android:layout_width="128dp"
-                    android:layout_height="128dp"
+                    android:layout_width="108dp"
+                    android:layout_height="108dp"
                     android:layout_gravity="center"
                     android:contentDescription="@string/home_sky_empty" />
 
