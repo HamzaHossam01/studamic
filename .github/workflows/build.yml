@@ -3,12 +3,12 @@ name: Build APK
 # Unit tests, then an unsigned release APK as a workflow artifact. Signing happens outside CI
 # with the release keystore, which never leaves the vault.
 on:
-  # A push only compiles and runs the unit tests. The emulator pass costs ~25 private-repo
-  # minutes, so it runs when it is asked for: on a manual dispatch, against the exact commit
-  # whose APK will ship.
+  # A push compiles the APK and runs the unit tests. The emulator pass is asked for with a
+  # manual dispatch, against the exact commit whose APK will ship, so a run is a decision
+  # rather than a side effect of every commit.
   workflow_dispatch:
   push:
-    branches: [ "release/**" ]
+    branches: [ "ci/**", "release/**" ]
 
 permissions:
   contents: read
