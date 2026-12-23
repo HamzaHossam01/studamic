@@ -177,9 +177,11 @@ appId: com.studamic.app
     id: "fab_add_task"
 - waitForAnimationToEnd
 - takeScreenshot: 41_task_dialog
+- tapOn:
+    text: "اكتب مهمة لليوم ده"
 - inputText: "مراجعة رياضيات"
 - hideKeyboard
-- tapOn: "حفظ"
+- tapOn: "إضافة"
 - waitForAnimationToEnd
 - takeScreenshot: 42_task_saved
 - assertVisible: "مراجعة رياضيات"
@@ -207,6 +209,12 @@ appId: com.studamic.app
 - tapOn: "الإحصائيات"
 - waitForAnimationToEnd
 - takeScreenshot: 50_stats_today
+- scrollUntilVisible:
+    element:
+      id: "period_week"
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: 50b_period_tabs
 - tapOn:
     id: "period_week"
 - waitForAnimationToEnd
@@ -234,7 +242,7 @@ appId: com.studamic.app
 - tapOn: "المجموعات"
 - waitForAnimationToEnd
 - takeScreenshot: 60_groups
-- assertVisible: "المجموعات محتاجة تسجيل دخول بجوجل"
+- assertVisible: "سجّل بجوجل"
 - tapOn:
     id: "groups_back"
     optional: true
@@ -246,10 +254,15 @@ appId: com.studamic.app
 ---
 - runFlow: "../preamble.yaml"
 - tapOn:
-    id: "timer_gear"
+    id: "open_settings_gear"
 - waitForAnimationToEnd
 - takeScreenshot: 70_settings_top
 - assertVisible: "الإعدادات"
+- scrollUntilVisible:
+    element:
+      id: "theme_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "theme_row"
 - waitForAnimationToEnd
@@ -258,10 +271,20 @@ appId: com.studamic.app
 - tapOn: "الهدوء"
 - waitForAnimationToEnd
 - takeScreenshot: 72_theme_quiet
+- scrollUntilVisible:
+    element:
+      id: "theme_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "theme_row"
 - tapOn: "الدفتر"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "font_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "font_row"
 - waitForAnimationToEnd
@@ -269,6 +292,11 @@ appId: com.studamic.app
 - tapOn: "الرقعة"
 - waitForAnimationToEnd
 - takeScreenshot: 74_font_ruqaa
+- scrollUntilVisible:
+    element:
+      id: "font_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "font_row"
 - tapOn: "عادي"
@@ -280,20 +308,35 @@ appId: com.studamic.app
 ---
 - runFlow: "../preamble.yaml"
 - tapOn:
-    id: "timer_gear"
+    id: "open_settings_gear"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "work_minutes_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "work_minutes_row"
 - waitForAnimationToEnd
 - takeScreenshot: 80_work_dialog
 - tapOn: "إلغاء"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "break_minutes_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "break_minutes_row"
 - waitForAnimationToEnd
 - takeScreenshot: 81_break_dialog
 - tapOn: "إلغاء"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "goal_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "goal_row"
 - waitForAnimationToEnd
@@ -309,6 +352,11 @@ appId: com.studamic.app
     id: "strict_focus_switch"
 - waitForAnimationToEnd
 - takeScreenshot: 83_strict_toggled
+- scrollUntilVisible:
+    element:
+      id: "strict_focus_switch"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "strict_focus_switch"
 - waitForAnimationToEnd
@@ -321,6 +369,11 @@ appId: com.studamic.app
     id: "reminders_switch"
 - waitForAnimationToEnd
 - takeScreenshot: 84_reminders_toggled
+- scrollUntilVisible:
+    element:
+      id: "reminders_switch"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "reminders_switch"
 - waitForAnimationToEnd
@@ -331,7 +384,7 @@ appId: com.studamic.app
 ---
 - runFlow: "../preamble.yaml"
 - tapOn:
-    id: "timer_gear"
+    id: "open_settings_gear"
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element:
@@ -343,6 +396,11 @@ appId: com.studamic.app
     id: "whitelist_switch"
 - waitForAnimationToEnd
 - takeScreenshot: 91_whitelist_on
+- scrollUntilVisible:
+    element:
+      id: "whitelist_switch"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "whitelist_switch"
 - waitForAnimationToEnd
@@ -352,6 +410,11 @@ appId: com.studamic.app
 - takeScreenshot: 92_choose_apps
 - back
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "choose_allowed"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "choose_allowed"
 - waitForAnimationToEnd
@@ -365,7 +428,7 @@ appId: com.studamic.app
 ---
 - runFlow: "../preamble.yaml"
 - tapOn:
-    id: "timer_gear"
+    id: "open_settings_gear"
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element:
@@ -379,12 +442,22 @@ appId: com.studamic.app
 - takeScreenshot: 101_export_picker
 - back
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "backup_now"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "backup_now"
 - waitForAnimationToEnd
 - takeScreenshot: 102_backup_picker
 - back
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "restore_now"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "restore_now"
 - waitForAnimationToEnd
@@ -398,7 +471,7 @@ appId: com.studamic.app
 ---
 - runFlow: "../preamble.yaml"
 - tapOn:
-    id: "timer_gear"
+    id: "open_settings_gear"
 - waitForAnimationToEnd
 - repeat:
     times: 12
@@ -406,6 +479,11 @@ appId: com.studamic.app
       - scroll
 - waitForAnimationToEnd
 - takeScreenshot: 110_settings_bottom
+- scrollUntilVisible:
+    element:
+      id: "tab_order_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "tab_order_row"
     optional: true
@@ -413,6 +491,11 @@ appId: com.studamic.app
 - takeScreenshot: 111_tab_order
 - back
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "frames_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "frames_row"
     optional: true
@@ -420,6 +503,11 @@ appId: com.studamic.app
 - takeScreenshot: 112_frames
 - back
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "about_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "about_row"
     optional: true
@@ -434,7 +522,7 @@ appId: com.studamic.app
 ---
 - runFlow: "../preamble.yaml"
 - tapOn:
-    id: "timer_gear"
+    id: "open_settings_gear"
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element:
@@ -452,6 +540,11 @@ appId: com.studamic.app
     visible: "Settings"
     timeout: 15000
 - takeScreenshot: 122_settings_en
+- scrollUntilVisible:
+    element:
+      id: "language_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "language_row"
 - waitForAnimationToEnd
@@ -573,9 +666,14 @@ appId: com.studamic.app
 ---
 - runFlow: "../preamble.yaml"
 - tapOn:
-    id: "timer_gear"
+    id: "open_settings_gear"
 - waitForAnimationToEnd
 - takeScreenshot: 160_settings_profile_top
+- scrollUntilVisible:
+    element:
+      id: "profile_name_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "profile_name_row"
     optional: true
@@ -583,6 +681,11 @@ appId: com.studamic.app
 - takeScreenshot: 161_name_row
 - back
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "student_type_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "student_type_row"
     optional: true
@@ -593,6 +696,11 @@ appId: com.studamic.app
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 163_student_type_picked
+- scrollUntilVisible:
+    element:
+      id: "profile_edit_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "profile_edit_row"
     optional: true
@@ -609,7 +717,7 @@ appId: com.studamic.app
 ---
 - runFlow: "../preamble.yaml"
 - tapOn:
-    id: "timer_gear"
+    id: "open_settings_gear"
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element:
@@ -620,6 +728,11 @@ appId: com.studamic.app
     id: "reminders_switch"
 - waitForAnimationToEnd
 - takeScreenshot: 170_reminders_on
+- scrollUntilVisible:
+    element:
+      id: "reminder_time_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "reminder_time_row"
     optional: true
@@ -632,6 +745,11 @@ appId: com.studamic.app
     text: "إلغاء"
     optional: true
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "reminder_days_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "reminder_days_row"
     optional: true
@@ -653,6 +771,11 @@ appId: com.studamic.app
     id: "dnd_switch"
 - waitForAnimationToEnd
 - takeScreenshot: 173_dnd_on
+- scrollUntilVisible:
+    element:
+      id: "open_dnd"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "open_dnd"
     optional: true
@@ -667,7 +790,7 @@ appId: com.studamic.app
 ---
 - runFlow: "../preamble.yaml"
 - tapOn:
-    id: "timer_gear"
+    id: "open_settings_gear"
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element:
@@ -680,6 +803,11 @@ appId: com.studamic.app
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 181_drive_upload_off
+- scrollUntilVisible:
+    element:
+      id: "drive_password"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "drive_password"
     optional: true
@@ -689,11 +817,21 @@ appId: com.studamic.app
     text: "إلغاء"
     optional: true
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "drive_auto"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "drive_auto"
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 183_drive_auto
+- scrollUntilVisible:
+    element:
+      id: "drive_signin"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "drive_signin"
     optional: true
@@ -708,7 +846,7 @@ appId: com.studamic.app
 ---
 - runFlow: "../preamble.yaml"
 - tapOn:
-    id: "timer_gear"
+    id: "open_settings_gear"
 - waitForAnimationToEnd
 - repeat:
     times: 14
@@ -716,15 +854,30 @@ appId: com.studamic.app
       - scroll
 - waitForAnimationToEnd
 - takeScreenshot: 190_settings_end
+- scrollUntilVisible:
+    element:
+      id: "crash_log_switch"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "crash_log_switch"
     optional: true
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "crash_keep_switch"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "crash_keep_switch"
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 191_crash_switches
+- scrollUntilVisible:
+    element:
+      id: "onboarding_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "onboarding_row"
     optional: true
@@ -732,6 +885,11 @@ appId: com.studamic.app
 - takeScreenshot: 192_onboarding_again
 - back
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "update_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "update_row"
     optional: true
@@ -826,12 +984,17 @@ appId: com.studamic.app
 ---
 - runFlow: "../preamble.yaml"
 - tapOn:
-    id: "timer_gear"
+    id: "open_settings_gear"
 - waitForAnimationToEnd
 - repeat:
     times: 10
     commands:
       - scroll
+- scrollUntilVisible:
+    element:
+      id: "frames_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "frames_row"
     optional: true
@@ -839,6 +1002,11 @@ appId: com.studamic.app
 - takeScreenshot: 220_frames
 - back
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "tab_order_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "tab_order_row"
     optional: true
@@ -878,12 +1046,17 @@ appId: com.studamic.app
 ---
 - runFlow: "../preamble.yaml"
 - tapOn:
-    id: "timer_gear"
+    id: "open_settings_gear"
 - waitForAnimationToEnd
 - repeat:
     times: 14
     commands:
       - scroll
+- scrollUntilVisible:
+    element:
+      id: "onboarding_row"
+    direction: DOWN
+    timeout: 25000
 - tapOn:
     id: "onboarding_row"
     optional: true
