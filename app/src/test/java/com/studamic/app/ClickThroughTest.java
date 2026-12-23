@@ -689,8 +689,12 @@ public class ClickThroughTest {
 
         Db db = Db.get(activity);
         long subject = db.addSubject("Math", 0xFF1E6BFF);
-        long now = System.currentTimeMillis();
-        db.addSession(subject, now - 1_800_000L, now, 1_800_000L, "free");
+        // Anchored at midday on purpose: "now minus half an hour" crosses into yesterday on
+        // any run that happens just after midnight, and the planner would then be right to
+        // leave today's timeline empty. That made this test fail at night for no reason.
+        long noon = java.time.LocalDate.now().atTime(12, 0)
+                .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        db.addSession(subject, noon, noon + 1_800_000L, 1_800_000L, "free");
         View again = plannerResumed();
         assertEquals("with a session the note goes away", View.GONE,
                 again.findViewById(R.id.day_timeline_empty).getVisibility());

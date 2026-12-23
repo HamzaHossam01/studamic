@@ -97,23 +97,19 @@ public class StatsSelectedDayTest {
         assertEquals("the week that holds the picked day", Fmt.duration(9_000_000L), week);
         assertEquals("the month that holds the picked day", Fmt.duration(9_000_000L), month);
 
-        // The subject breakdown is the other half of the same promise: with a day picked it
-        // reads that day too, and its heading names the day so the screen is never ambiguous.
-        TextView breakdownTitle = stats.getView().findViewById(R.id.breakdown_title);
-        assertTrue("the breakdown heading names the picked day",
-                breakdownTitle.getText().toString().contains(Fmt.dayLongYear(picked)));
-        LinearLayout rows = stats.getView().findViewById(R.id.breakdown_container);
-        boolean foundSubject = false;
-        for (int i = 0; i < rows.getChildCount(); i++) {
-            TextView name = rows.getChildAt(i).findViewById(R.id.row_name);
-            TextView value = rows.getChildAt(i).findViewById(R.id.row_value);
-            if (name != null && "رياضيات".equals(name.getText().toString())) {
-                foundSubject = true;
-                assertEquals("the picked day's hours under that subject",
-                        Fmt.duration(9_000_000L), value.getText().toString());
-            }
-        }
-        assertTrue("the picked day's subject shows up in the breakdown", foundSubject);
+        // The subject breakdown is the other half of the same promise. The month tab is the
+        // one shown by default, and with a day picked two months back it must read that
+        // month's subject, not this month's. The day and week tabs read that same day.
+        assertEquals("the picked month's subject", "رياضيات",
+                subjectInBreakdown(stats, Fmt.duration(9_000_000L), "توزيع الشهر حسب المادة"));
+        stats.getView().findViewById(R.id.period_today).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("the picked day's subject", "رياضيات",
+                subjectInBreakdown(stats, Fmt.duration(9_000_000L), Fmt.dayLongYear(picked)));
+        stats.getView().findViewById(R.id.period_week).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("the picked week's subject", "رياضيات",
+                subjectInBreakdown(stats, Fmt.duration(9_000_000L), "توزيع الأسبوع حسب المادة"));
 
         View decor = activity.getWindow().getDecorView();
         shadowOf(Looper.getMainLooper()).idle();
@@ -127,5 +123,22 @@ public class StatsSelectedDayTest {
         FileOutputStream stream = new FileOutputStream(out);
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
         stream.close();
+    }
+
+    /** The one subject row under the breakdown, checked against the heading it must carry. */
+    private static String subjectInBreakdown(Fragment stats, String expectedHours, String heading) {
+        TextView title = stats.getView().findViewById(R.id.breakdown_title);
+        assertTrue("the breakdown heading should mention " + heading + " but was: " + title.getText(),
+                title.getText().toString().contains(heading));
+        LinearLayout rows = stats.getView().findViewById(R.id.breakdown_container);
+        for (int i = 0; i < rows.getChildCount(); i++) {
+            TextView name = rows.getChildAt(i).findViewById(R.id.row_name);
+            TextView value = rows.getChildAt(i).findViewById(R.id.row_value);
+            if (name != null && "رياضيات".equals(name.getText().toString())) {
+                assertEquals("hours under that subject", expectedHours, value.getText().toString());
+                return name.getText().toString();
+            }
+        }
+        return "";
     }
 }
