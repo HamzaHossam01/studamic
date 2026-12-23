@@ -22,7 +22,7 @@ import com.studamic.app.ui.Tok;
 public class StampView extends FrameLayout {
 
     private final Paint frame = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint inset = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextView word;
 
     public StampView(Context context) {
@@ -59,8 +59,8 @@ public class StampView extends FrameLayout {
 
         frame.setStyle(Paint.Style.STROKE);
         frame.setColor(Tok.color(R.attr.tok_stamp_border));
-        inset.setStyle(Paint.Style.STROKE);
-        inset.setColor(Tok.color(R.attr.tok_stamp_inset));
+        fill.setStyle(Paint.Style.FILL);
+        fill.setColor(Tok.color(R.attr.tok_stamp_inset));
     }
 
     public void setWord(CharSequence text) {
@@ -71,14 +71,13 @@ public class StampView extends FrameLayout {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         float density = getResources().getDisplayMetrics().density;
-        float radius = 2f * density;
+        // A filled, rounded badge with one border: two hairlines and no fill read as a
+        // selection rectangle rather than as the level stamp.
+        float radius = 7f * density;
         RectF outer = new RectF(0.7f * density, 0.7f * density,
                 getWidth() - 0.7f * density, getHeight() - 0.7f * density);
+        canvas.drawRoundRect(outer, radius, radius, fill);
         frame.setStrokeWidth(1.4f * density);
         canvas.drawRoundRect(outer, radius, radius, frame);
-        RectF inner = new RectF(outer.left + 2.6f * density, outer.top + 2.6f * density,
-                outer.right - 2.6f * density, outer.bottom - 2.6f * density);
-        inset.setStrokeWidth(1f * density);
-        canvas.drawRoundRect(inner, radius, radius, inset);
     }
 }

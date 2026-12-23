@@ -152,76 +152,75 @@ public class ExamsActivity extends com.studamic.app.ui.StudamicActivity {
             Toast.makeText(this, R.string.timer_add_subject_hint, Toast.LENGTH_SHORT).show();
             return;
         }
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(20);
-        box.setPadding(pad, pad, pad, pad);
-
-        TextView subjectLabel = new TextView(this);
-        subjectLabel.setText(R.string.exam_subject);
-        box.addView(subjectLabel);
-
-        final Spinner spinner = new Spinner(this);
+        // The dialog in the app's own clothes: bordered fields, a tappable date row and the
+        // same two buttons every other sheet uses, instead of stock Material widgets.
+        View box = getLayoutInflater().inflate(R.layout.dialog_exam, null);
+        final Spinner spinner = box.findViewById(R.id.exam_subject_spinner);
         List<String> names = new ArrayList<>();
         for (Db.Subject subject : subjects) {
             names.add(subject.name);
         }
         spinner.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item, names));
-        box.addView(spinner);
-
-        final EditText title = new EditText(this);
-        title.setHint(R.string.exam_new);
-        box.addView(title);
-
-        final EditText units = new EditText(this);
-        units.setHint(R.string.exam_units);
-        units.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-        box.addView(units);
+        final EditText title = box.findViewById(R.id.exam_title_input);
+        final EditText units = box.findViewById(R.id.exam_units_input);
 
         final long[] chosen = {LocalDate.now().plusDays(7)
                 .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()};
-        final Button dateButton = new Button(this);
-        dateButton.setText(getString(R.string.exam_date) + ": "
-                + Fmt.dateShort(Instant.ofEpochMilli(chosen[0])
+        final TextView dateValue = box.findViewById(R.id.exam_date_value);
+        dateValue.setText(Fmt.dateShort(Instant.ofEpochMilli(chosen[0])
                 .atZone(ZoneId.systemDefault()).toLocalDate()));
-        dateButton.setOnClickListener(v -> {
+        box.findViewById(R.id.exam_date_row).setOnClickListener(v -> {
             LocalDate current = Instant.ofEpochMilli(chosen[0])
                     .atZone(ZoneId.systemDefault()).toLocalDate();
             new DatePickerDialog(this, (view, year, month, day) -> {
                 LocalDate picked = LocalDate.of(year, month + 1, day);
                 chosen[0] = picked.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
-                dateButton.setText(getString(R.string.exam_date) + ": " + Fmt.dateShort(picked));
+                dateValue.setText(Fmt.dateShort(picked));
             }, current.getYear(), current.getMonthValue() - 1, current.getDayOfMonth()).show();
         });
-        box.addView(dateButton);
 
-        new AlertDialog.Builder(this)
+        final AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.exam_new)
                 .setView(box)
-                .setPositiveButton(R.string.save, (d, w) -> {
-                    int position = spinner.getSelectedItemPosition();
-                    if (position < 0 || position >= subjects.size()) {
-                        position = 0;
-                    }
-                    String label = title.getText().toString().trim();
-                    if (label.isEmpty()) {
-                        label = subjects.get(position).name;
-                    }
-                    int unitCount;
-                    try {
-                        unitCount = Integer.parseInt(units.getText().toString().trim());
-                    } catch (NumberFormatException ignored) {
-                        unitCount = 1;
-                    }
-                    if (unitCount < 1) {
-                        unitCount = 1;
-                    }
-                    db.addExam(subjects.get(position).id, label, chosen[0], unitCount);
-                    load();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+                .create();
+
+        AppButton save = Ui.primary(this, R.string.save, R.drawable.ic_check);
+        AppButton cancel = Ui.secondary(this, R.string.cancel, 0);
+        LinearLayout footer = new LinearLayout(this);
+        footer.setOrientation(LinearLayout.HORIZONTAL);
+        int gap = dp(10);
+        footer.setPadding(dp(20), 0, dp(20), dp(20));
+        LinearLayout.LayoutParams saveParams = new LinearLayout.LayoutParams(0, dp(52), 1f);
+        saveParams.setMarginEnd(gap);
+        footer.addView(save, saveParams);
+        footer.addView(cancel, new LinearLayout.LayoutParams(0, dp(52), 1f));
+        ((LinearLayout) box).addView(footer);
+
+        save.setOnClickListener(v -> {
+            int position = spinner.getSelectedItemPosition();
+            if (position < 0 || position >= subjects.size()) {
+                position = 0;
+            }
+            String label = title.getText().toString().trim();
+            if (label.isEmpty()) {
+                label = subjects.get(position).name;
+            }
+            int unitCount;
+            try {
+                unitCount = Integer.parseInt(units.getText().toString().trim());
+            } catch (NumberFormatException ignored) {
+                unitCount = 1;
+            }
+            if (unitCount < 1) {
+                unitCount = 1;
+            }
+            db.addExam(subjects.get(position).id, label, chosen[0], unitCount);
+            dialog.dismiss();
+            load();
+        });
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
     }
 
     private int dp(int value) {

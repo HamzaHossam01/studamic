@@ -71,6 +71,9 @@ public class StatsFragment extends Fragment {
         monthValue = root.findViewById(R.id.month_value);
         trendChart = root.findViewById(R.id.trend_chart);
         trendSummary = root.findViewById(R.id.trend_summary);
+        Ui.styleSegments(root.findViewById(R.id.trend_group));
+        trendWeeks = root.findViewById(R.id.trend_weeks);
+        trendMonths = root.findViewById(R.id.trend_months);
         root.findViewById(R.id.trend_weeks).setOnClickListener(v -> {
             trendByMonth = false;
             refreshTrend();
@@ -229,7 +232,7 @@ public class StatsFragment extends Fragment {
         }
         int[] always = {R.id.last7_label, R.id.bar_chart, R.id.heatmap, R.id.week_plan_label,
                 R.id.plan_stats_rows, R.id.week_delta_line, R.id.trend_title_label,
-                R.id.trend_weeks, R.id.trend_months, R.id.trend_chart, R.id.trend_summary,
+                R.id.trend_group, R.id.trend_chart, R.id.trend_summary,
                 R.id.breakdown_title, R.id.period_group, R.id.breakdown_container};
         for (int id : always) {
             android.view.View v = getView().findViewById(id);
@@ -497,6 +500,11 @@ public class StatsFragment extends Fragment {
             }
         }
         trendChart.setValues(values);
+        if (trendWeeks != null && trendMonths != null) {
+            // the chosen range has to look chosen, not like two stray labels
+            trendWeeks.setChecked(!trendByMonth);
+            trendMonths.setChecked(trendByMonth);
+        }
         long average = 0L;
         for (Long v : values) {
             average += v == null ? 0L : v;
