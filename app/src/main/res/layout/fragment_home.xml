@@ -129,7 +129,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="26dp"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="10dp"
                 android:layout_marginEnd="26dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
@@ -157,7 +157,7 @@
                  never cut in half on a first look. -->
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="148dp"
+                android:layout_height="140dp"
                 android:layout_marginStart="@dimen/gutter"
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="@dimen/gutter"
