@@ -28,6 +28,35 @@ adb shell settings put global transition_animation_scale 0 || true
 adb shell settings put global animator_duration_scale 0 || true
 adb shell settings put secure show_ime_with_hard_keyboard 0 || true
 
+# On a cold boot under swiftshader the stock launcher ANRs and its "isn't responding"
+# dialog sits over every screen, which hid the app from all 24 flows on the first run.
+# Hide system error dialogs outright, and clear any dialog that is already up.
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell settings put global show_first_crash_dialog 0 || true
+adb shell wm dismiss-keyguard || true
+
+tap_wait_if_anr() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || return 0
+  adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null || return 0
+  grep -q "isn't responding" /tmp/ui.xml || return 0
+  coords=$(python3 - <<'PY'
+import re
+s = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+for m in re.finditer(r'text="(Wait|Close app)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    if m.group(1) == 'Wait':
+        print((int(m.group(2)) + int(m.group(4))) // 2, (int(m.group(3)) + int(m.group(5))) // 2)
+        break
+PY
+)
+  if [ -n "$coords" ]; then
+    echo "dismissing an ANR dialog at $coords"
+    adb shell input tap $coords || true
+    sleep 2
+  fi
+}
+
+tap_wait_if_anr
+
 # Split the one readable suite into one flow per "# @flow <name>" block.
 if [ -f e2e/flows.yaml ]; then
   awk '/^# @flow /{name=$3; f="e2e/generated/" name ".yaml"; next} {if (f!="") print >> f}' e2e/flows.yaml
@@ -39,6 +68,7 @@ for f in e2e/generated/*.yaml; do
   [ -e "$f" ] || continue
   n=$(basename "$f" .yaml)
   mkdir -p "shots/$n"
+  tap_wait_if_anr
   EXTRA=""
   if maestro test --help 2>&1 | grep -q -- "--test-output-dir"; then
     EXTRA="--test-output-dir shots/$n"
@@ -53,6 +83,10 @@ for f in e2e/generated/*.yaml; do
   adb exec-out screencap -p > "shots/${n}-final.png" || true
   adb exec-out uiautomator dump /dev/tty > "shots/${n}-hierarchy.xml" 2>/dev/null || true
 done
+
+# If the app itself went down anywhere, this is where the reason is.
+adb logcat -d -b crash > shots/crash.txt 2>/dev/null || true
+adb logcat -d '*:E' > shots/logcat-errors.txt 2>/dev/null || true
 
 echo "===== SUMMARY ====="
 cat shots/summary.csv
