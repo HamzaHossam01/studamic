@@ -105,7 +105,6 @@ appId: com.studamic.app
 - tapOn:
     id: "subject_name"
 - inputText: "رياضيات"
-- hideKeyboard
 - tapOn: "حفظ"
 - waitForAnimationToEnd
 - takeScreenshot: 22_subject_saved
@@ -924,7 +923,6 @@ appId: com.studamic.app
     text: "الإجابة"
     optional: true
 - inputText: "4"
-- hideKeyboard
 - tapOn:
     text: "حفظ"
     optional: true
