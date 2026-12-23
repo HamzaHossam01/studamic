@@ -3,6 +3,7 @@ package com.studamic.app.ui;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
@@ -257,6 +258,21 @@ public class SkyView extends View {
         return stars;
     }
 
+    /**
+     * The brand's four-point star, drawn to a given tip radius. A sky star at a small radius is
+     * a speck either way, but a big one has to be the shape the app uses everywhere, not a disc.
+     */
+    static void starPath(Path out, float cx, float cy, float radius) {
+        float k = radius / 44f;
+        out.reset();
+        out.moveTo(cx, cy - 44f * k);
+        out.cubicTo(cx + 4.5f * k, cy - 15f * k, cx + 13f * k, cy - 5.5f * k, cx + 43f * k, cy);
+        out.cubicTo(cx + 13f * k, cy + 5.5f * k, cx + 4.5f * k, cy + 15f * k, cx, cy + 44f * k);
+        out.cubicTo(cx - 5f * k, cy + 15f * k, cx - 13.5f * k, cy + 5.5f * k, cx - 43f * k, cy);
+        out.cubicTo(cx - 13.5f * k, cy - 5.5f * k, cx - 5f * k, cy - 15f * k, cx, cy - 44f * k);
+        out.close();
+    }
+
     /** The middle of a day's slot, counted from the reading side so Arabic starts on the right. */
     static float columnX(RectF area, int dayOfMonth, int days, boolean rtl) {
         float offset = (dayOfMonth - 0.5f) * (area.width() / days);
@@ -306,13 +322,16 @@ public class SkyView extends View {
             boolean clean = session.distractionCount == 0;
             star.setColor(clean ? soft : brand);
             star.setAlpha(clean ? 235 : 170);
-            canvas.drawCircle(placed.x, placed.y, placed.radius, star);
 
-            // a soft halo so the bright ones read at a glance
+            // a soft halo so the bright ones read at a glance, behind the body
             Paint halo = new Paint(Paint.ANTI_ALIAS_FLAG);
             halo.setColor(clean ? soft : brand);
             halo.setAlpha(26);
-            canvas.drawCircle(placed.x, placed.y, placed.radius * 1.7f, halo);
+            canvas.drawCircle(placed.x, placed.y, placed.radius * 1.5f, halo);
+
+            Path body = new Path();
+            starPath(body, placed.x, placed.y, placed.radius);
+            canvas.drawPath(body, star);
 
             LocalDate day = java.time.Instant.ofEpochMilli(session.startMs)
                     .atZone(zone).toLocalDate();

@@ -203,6 +203,8 @@ public class HomeFragment extends Fragment {
         // the number belongs to a named line: alone beside the month it read as a stray label
         skyTotal.setText(total > 0L
                 ? getString(R.string.sky_month_total, Fmt.duration(total)) : "");
+        // an empty line still takes a line's height, so a month with nothing in it keeps no gap
+        skyTotal.setVisibility(total > 0L ? View.VISIBLE : View.GONE);
         if (skyEmpty != null) {
             // the drawn star is the empty sky; the words only speak when the star cannot
             skyEmpty.setVisibility(View.GONE);
