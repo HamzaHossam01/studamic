@@ -317,11 +317,14 @@ public class SkyView extends View {
             star.setColor(clean ? soft : brand);
             star.setAlpha(clean ? 235 : 170);
 
-            // a soft halo so the bright ones read at a glance, behind the body
+            // a soft halo so the bright ones read at a glance, behind the body and in the
+            // same shape: a circle around a four-point star reads as a bubble, not a glow
             Paint halo = new Paint(Paint.ANTI_ALIAS_FLAG);
             halo.setColor(clean ? soft : brand);
-            halo.setAlpha(26);
-            canvas.drawCircle(placed.x, placed.y, placed.radius * 1.5f, halo);
+            halo.setAlpha(30);
+            Path glow = new Path();
+            starPath(glow, placed.x, placed.y, placed.radius * 1.45f);
+            canvas.drawPath(glow, halo);
 
             Path body = new Path();
             starPath(body, placed.x, placed.y, placed.radius);
