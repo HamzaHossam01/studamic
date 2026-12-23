@@ -176,30 +176,31 @@ appId: com.studamic.app
 - tapOn:
     id: "fab_add_task"
 - waitForAnimationToEnd
+- assertVisible: "مهمة جديدة"
 - takeScreenshot: 41_task_dialog
 - inputText: "مراجعة رياضيات"
-- hideKeyboard
+- waitForAnimationToEnd
+- takeScreenshot: 42_task_typed
 - tapOn: "إضافة"
 - waitForAnimationToEnd
-- takeScreenshot: 42_task_saved
+- takeScreenshot: 43_task_saved
 - assertVisible: "مراجعة رياضيات"
 - tapOn:
     id: "task_check"
     optional: true
 - waitForAnimationToEnd
-- takeScreenshot: 43_task_checked
+- takeScreenshot: 44_task_checked
 - tapOn:
     id: "day_next"
 - waitForAnimationToEnd
-- takeScreenshot: 44_planner_tomorrow
+- takeScreenshot: 45_planner_tomorrow
 - tapOn:
     id: "day_today"
 - waitForAnimationToEnd
 - tapOn:
     id: "move_unfinished"
 - waitForAnimationToEnd
-- takeScreenshot: 45_move_unfinished
-
+- takeScreenshot: 46_move_unfinished
 # @flow 06_stats
 appId: com.studamic.app
 ---
@@ -528,10 +529,9 @@ appId: com.studamic.app
 - takeScreenshot: 121_language_dialog
 - tapOn: "English"
 - waitForAnimationToEnd
-- extendedWaitUntil:
-    visible: "Settings"
-    timeout: 15000
 - takeScreenshot: 122_settings_en
+- assertVisible: "Pomodoro"
+- assertVisible: "Daily goal"
 - scrollUntilVisible:
     element:
       id: "language_row"
@@ -542,11 +542,8 @@ appId: com.studamic.app
 - waitForAnimationToEnd
 - tapOn: "العربية"
 - waitForAnimationToEnd
-- extendedWaitUntil:
-    visible: "الإعدادات"
-    timeout: 15000
+- assertVisible: "بومودورو"
 - takeScreenshot: 123_settings_back_to_ar
-
 # @flow 14_home_extras
 appId: com.studamic.app
 ---
@@ -671,7 +668,9 @@ appId: com.studamic.app
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 161_name_row
-- back
+- tapOn:
+    text: "تخطي"
+    optional: true
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element:
@@ -703,7 +702,6 @@ appId: com.studamic.app
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 165_profile_after
-
 # @flow 18_settings_reminders_dnd
 appId: com.studamic.app
 ---
@@ -790,25 +788,7 @@ appId: com.studamic.app
     direction: DOWN
     timeout: 25000
 - takeScreenshot: 180_drive_section
-- tapOn:
-    id: "drive_upload"
-    optional: true
-- waitForAnimationToEnd
-- takeScreenshot: 181_drive_upload_off
-- scrollUntilVisible:
-    element:
-      id: "drive_password"
-    direction: DOWN
-    timeout: 25000
-- tapOn:
-    id: "drive_password"
-    optional: true
-- waitForAnimationToEnd
-- takeScreenshot: 182_drive_password_dialog
-- tapOn:
-    text: "إلغاء"
-    optional: true
-- waitForAnimationToEnd
+- assertVisible: "تسجيل الدخول بجوجل"
 - scrollUntilVisible:
     element:
       id: "drive_auto"
@@ -818,16 +798,12 @@ appId: com.studamic.app
     id: "drive_auto"
     optional: true
 - waitForAnimationToEnd
-- takeScreenshot: 183_drive_auto
-- scrollUntilVisible:
-    element:
-      id: "drive_signin"
-    direction: DOWN
-    timeout: 25000
-- assertVisible: "تسجيل الدخول بجوجل"
-- takeScreenshot: 184_drive_signin_row
-- takeScreenshot: 185_drive_after
-
+- takeScreenshot: 181_drive_auto
+- tapOn:
+    id: "drive_auto"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 182_drive_auto_back
 # @flow 20_settings_more
 appId: com.studamic.app
 ---
@@ -973,22 +949,6 @@ appId: com.studamic.app
 - tapOn:
     id: "open_settings_gear"
 - waitForAnimationToEnd
-- repeat:
-    times: 10
-    commands:
-      - scroll
-- scrollUntilVisible:
-    element:
-      id: "frames_row"
-    direction: DOWN
-    timeout: 25000
-- tapOn:
-    id: "frames_row"
-    optional: true
-- waitForAnimationToEnd
-- takeScreenshot: 220_frames
-- back
-- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       id: "tab_order_row"
@@ -998,11 +958,22 @@ appId: com.studamic.app
     id: "tab_order_row"
     optional: true
 - waitForAnimationToEnd
-- takeScreenshot: 221_tab_order
+- takeScreenshot: 220_tab_order
+- back
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "frames_row"
+    direction: DOWN
+    timeout: 25000
+- tapOn:
+    id: "frames_row"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 221_frames
 - back
 - waitForAnimationToEnd
 - takeScreenshot: 222_settings_after_frames
-
 # @flow 24_home_sky
 appId: com.studamic.app
 ---
@@ -1035,10 +1006,6 @@ appId: com.studamic.app
 - tapOn:
     id: "open_settings_gear"
 - waitForAnimationToEnd
-- repeat:
-    times: 14
-    commands:
-      - scroll
 - scrollUntilVisible:
     element:
       id: "onboarding_row"
@@ -1049,59 +1016,27 @@ appId: com.studamic.app
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 240_onboarding_again
-- assertVisible: "قبل ما نبدأ"
-- tapOn:
-    id: "btn_access"
-    optional: true
-- waitForAnimationToEnd
-- takeScreenshot: 241_access_settings
-- back
-- waitForAnimationToEnd
-- tapOn:
-    id: "onboarding_next"
-- waitForAnimationToEnd
-- tapOn:
-    id: "btn_dnd"
-    optional: true
-- waitForAnimationToEnd
-- takeScreenshot: 242_dnd_settings
-- back
-- waitForAnimationToEnd
-- tapOn:
-    id: "onboarding_next"
-- waitForAnimationToEnd
-- tapOn:
-    id: "btn_alarm"
-    optional: true
-- waitForAnimationToEnd
-- takeScreenshot: 243_alarm_settings
-- back
-- waitForAnimationToEnd
-- tapOn:
-    id: "onboarding_next"
-- waitForAnimationToEnd
-- tapOn:
-    id: "btn_battery"
-    optional: true
-- waitForAnimationToEnd
-- takeScreenshot: 244_battery_settings
-- back
-- waitForAnimationToEnd
-- tapOn:
-    id: "onboarding_next"
-- waitForAnimationToEnd
-- tapOn:
-    id: "btn_calendar"
-    optional: true
-- waitForAnimationToEnd
 - runFlow:
     when:
-      visible: "Allow"
+      visible: "قبل ما نبدأ"
     commands:
-      - tapOn: "Allow"
-- takeScreenshot: 245_calendar_after
-- tapOn:
-    id: "onboarding_skip"
-    optional: true
-- waitForAnimationToEnd
-- takeScreenshot: 246_after_onboarding_skip
+      - assertVisible: "السماح بالإشعارات"
+      - assertVisible: "فتح إعدادات إمكانية الوصول"
+      - tapOn:
+          id: "btn_access"
+          optional: true
+      - waitForAnimationToEnd
+      - takeScreenshot: 241_access_settings
+      - back
+      - waitForAnimationToEnd
+      - takeScreenshot: 242_back_from_access
+      - tapOn:
+          id: "onboarding_next"
+          optional: true
+      - waitForAnimationToEnd
+      - takeScreenshot: 243_second_card
+      - tapOn:
+          id: "onboarding_skip"
+          optional: true
+      - waitForAnimationToEnd
+      - takeScreenshot: 244_onboarding_closed

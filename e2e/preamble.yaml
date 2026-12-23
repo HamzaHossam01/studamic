@@ -11,6 +11,8 @@ appId: com.studamic.app
     commands:
       - back
       - waitForAnimationToEnd
+      - launchApp
+      - waitForAnimationToEnd
 - runFlow:
     when:
       visible: "Create account"
