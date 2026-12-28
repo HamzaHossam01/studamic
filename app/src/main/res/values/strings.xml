@@ -841,4 +841,35 @@
     <string name="backup_password_wrong_body">الكلمة دي مش بتفتح النسخة. جرّب الكلمة اللي اخترتها وقت ما عملت النسخة.</string>
     <string name="backup_password_try_again">جرّب تاني</string>
     <string name="settings_drive_password_remove">شيل كلمة السر</string>
+    <!-- 1.0.6: reminders, cards, calendar -->
+    <string name="settings_backup_reminder">تذكير النسخة الاحتياطية</string>
+    <string name="backup_reminder_dialog">تذكير النسخة الاحتياطية</string>
+    <string name="backup_reminder_daily">يومي</string>
+    <string name="backup_reminder_weekly">أسبوعي</string>
+    <string name="backup_reminder_off">متوقف</string>
+    <string name="backup_reminder_auto">متوقف — النسخ التلقائي شغال</string>
+    <string name="settings_weekly_report">تقرير الأسبوع</string>
+    <string name="notif_backup_title">وقت النسخة الاحتياطية</string>
+    <string name="notif_backup_text">اعمل نسخة من بياناتك النهاردة، عشان لو غيّرت التليفون متخسرش حاجة.</string>
+    <string name="notif_exam_title">امتحان قريب</string>
+    <string name="notif_exam_days">امتحان %1$s بعد %2$s أيام.</string>
+    <string name="notif_exam_tomorrow">امتحان %1$s بكرة. راجع اللي فاضل.</string>
+    <string name="notif_exams_days">امتحانات بعد %2$s أيام: %1$s.</string>
+    <string name="notif_exams_tomorrow">امتحانات بكرة: %1$s.</string>
+    <string name="notif_streak_title">سلسلتك في خطر</string>
+    <string name="notif_streak_text">عدّيت %1$s أيام ورا بعض. ذاكر شوية النهاردة عشان متضيعهم.</string>
+    <string name="notif_weekly_title">تقرير أسبوعك</string>
+    <string name="notif_weekly_text">ذاكرت %1$s الأسبوع ده في %2$s جلسة.</string>
+    <string name="notif_weekly_text_subject">ذاكرت %1$s الأسبوع ده في %2$s جلسة، وأكتر مادة خدت وقتك: %3$s.</string>
+    <string name="exam_add_calendar">ضيفه للكالندر</string>
+    <string name="exam_calendar_failed">مفيش تطبيق كالندر على الجهاز</string>
+    <string name="cards_export">تصدير الكروت</string>
+    <string name="cards_export_done">اتصدّر %1$s كارت في الملف</string>
+    <string name="cards_export_failed">مقدرتش أكتب الملف</string>
+    <string name="cards_import">استيراد كروت</string>
+    <string name="cards_import_done">اتضاف %1$s كارت جديد</string>
+    <string name="cards_import_empty">الملف مفيهوش كروت</string>
+    <string name="cards_import_failed">مقدرتش أقرا الملف</string>
+    <string name="list_and"> و</string>
+    <string name="list_comma">، </string>
 </resources>

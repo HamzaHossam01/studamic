@@ -90,6 +90,8 @@ public class MainActivity extends com.studamic.app.ui.StudamicActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         streakFooter = findViewById(R.id.streak_footer);
+        // Filled before the first frame, so the strip never grows under a finger already down.
+        streakFooter.refresh();
         Notifications.ensureChannels(this);
 
         nav = findViewById(R.id.bottom_nav);

@@ -41,6 +41,19 @@ public class SkyActivity extends com.studamic.app.ui.StudamicActivity {
         // as a stray angle bracket instead of the share icon
         shareButton.setIconSize(Ui.dp(this, 16));
         shareButton.setOnClickListener(v -> share());
+        findViewById(R.id.sky_prev).setOnClickListener(v -> step(-1));
+        findViewById(R.id.sky_next).setOnClickListener(v -> step(1));
+        load();
+    }
+
+    /** The same two arrows the home card has: this screen walks the months with them too. */
+    private void step(int months) {
+        YearMonth now = YearMonth.now();
+        YearMonth target = month.plusMonths(months);
+        if (target.isAfter(now) || target.isBefore(now.minusMonths(HomeFragment.SKY_FLOOR_MONTHS))) {
+            return;
+        }
+        month = target;
         load();
     }
 
@@ -57,6 +70,15 @@ public class SkyActivity extends com.studamic.app.ui.StudamicActivity {
                 Db.get(this).protectedDays());
 
         ((TextView) findViewById(R.id.sky_month)).setText(Fmt.monthLabel(month));
+        YearMonth now = YearMonth.now();
+        android.view.View prev = findViewById(R.id.sky_prev);
+        android.view.View next = findViewById(R.id.sky_next);
+        boolean back = month.isAfter(now.minusMonths(HomeFragment.SKY_FLOOR_MONTHS));
+        boolean forward = month.isBefore(now);
+        prev.setEnabled(back);
+        prev.setAlpha(back ? 1f : 0.3f);
+        next.setEnabled(forward);
+        next.setAlpha(forward ? 1f : 0.3f);
         TextView totalView = findViewById(R.id.sky_total);
         String totalText = Fmt.duration(total);
         totalView.setText(totalText);

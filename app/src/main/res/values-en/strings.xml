@@ -821,4 +821,35 @@
     <string name="backup_password_wrong_body">This password does not open the backup. Try the one you chose when the copy was made.</string>
     <string name="backup_password_try_again">Try again</string>
     <string name="settings_drive_password_remove">Remove password</string>
+    <!-- 1.0.6: reminders, cards, calendar -->
+    <string name="settings_backup_reminder">Backup reminder</string>
+    <string name="backup_reminder_dialog">Backup reminder</string>
+    <string name="backup_reminder_daily">Daily</string>
+    <string name="backup_reminder_weekly">Weekly</string>
+    <string name="backup_reminder_off">Off</string>
+    <string name="backup_reminder_auto">Off - automatic backup is on</string>
+    <string name="settings_weekly_report">Weekly report</string>
+    <string name="notif_backup_title">Time to back up</string>
+    <string name="notif_backup_text">Save a copy of your data today, so nothing is lost if you change phones.</string>
+    <string name="notif_exam_title">Exam coming up</string>
+    <string name="notif_exam_days">%1$s is in %2$s days.</string>
+    <string name="notif_exam_tomorrow">%1$s is tomorrow. Go over what is left.</string>
+    <string name="notif_exams_days">Exams in %2$s days: %1$s.</string>
+    <string name="notif_exams_tomorrow">Exams tomorrow: %1$s.</string>
+    <string name="notif_streak_title">Your streak is at risk</string>
+    <string name="notif_streak_text">You are %1$s days in a row. Study a little today so it does not break.</string>
+    <string name="notif_weekly_title">Your week in review</string>
+    <string name="notif_weekly_text">You studied %1$s this week over %2$s sessions.</string>
+    <string name="notif_weekly_text_subject">You studied %1$s this week over %2$s sessions; %3$s took the biggest share.</string>
+    <string name="exam_add_calendar">Add to calendar</string>
+    <string name="exam_calendar_failed">No calendar app on this phone</string>
+    <string name="cards_export">Export cards</string>
+    <string name="cards_export_done">%1$s cards written to the file</string>
+    <string name="cards_export_failed">Could not write that file</string>
+    <string name="cards_import">Import cards</string>
+    <string name="cards_import_done">%1$s new cards added</string>
+    <string name="cards_import_empty">That file has no cards</string>
+    <string name="cards_import_failed">Could not read that file</string>
+    <string name="list_and"> and </string>
+    <string name="list_comma">, </string>
 </resources>

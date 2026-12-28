@@ -353,6 +353,24 @@ public class Prefs {
         put("whitelist_mode", String.valueOf(on));
     }
 
+    /** "off", "daily" or "weekly": how often the app asks for a backup, if at all. */
+    public String backupReminder() {
+        return text("backup_reminder", "weekly");
+    }
+
+    public void setBackupReminder(String mode) {
+        put("backup_reminder", mode == null ? "weekly" : mode);
+    }
+
+    /** Saturday evening, the week's hours and where they went. On unless turned off. */
+    public boolean weeklyReport() {
+        return flag("weekly_report", true);
+    }
+
+    public void setWeeklyReport(boolean on) {
+        put("weekly_report", String.valueOf(on));
+    }
+
     public boolean remindersEnabled() {
         return flag("reminders_enabled", false);
     }

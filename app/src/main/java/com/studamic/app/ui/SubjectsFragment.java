@@ -63,6 +63,14 @@ public class SubjectsFragment extends Fragment {
         reload();
     }
 
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden && isAdded() && getContext() != null) {
+            reload();
+        }
+    }
+
     private void reload() {
         if (getContext() == null) {
             return;

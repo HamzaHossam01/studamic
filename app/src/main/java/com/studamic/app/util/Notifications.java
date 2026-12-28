@@ -24,6 +24,12 @@ public final class Notifications {
     public static final int ID_ALERT = 43;
     public static final int ID_REMINDER = 44;
     public static final int ID_GOAL = 45;
+    public static final int ID_EXAM_TOMORROW = 46;
+    public static final int ID_EXAM_SOON = 47;
+    public static final int ID_EXAM_WEEK = 48;
+    public static final int ID_STREAK = 49;
+    public static final int ID_BACKUP = 50;
+    public static final int ID_WEEKLY = 51;
 
     private Notifications() {
     }

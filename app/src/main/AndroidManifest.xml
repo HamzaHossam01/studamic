@@ -123,6 +123,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".reminder.EveningCheckReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".reminder.BootReceiver"
             android:exported="false">
             <intent-filter>

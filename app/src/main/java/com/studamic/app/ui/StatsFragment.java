@@ -157,6 +157,15 @@ public class StatsFragment extends Fragment {
         refreshAll();
     }
 
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden && isAdded() && getContext() != null) {
+            refreshBadges();
+            refreshAll();
+        }
+    }
+
     private void refreshAll() {
         if (getContext() == null) {
             return;

@@ -611,9 +611,12 @@ public final class Updater {
                 String fileName = "Studamic-" + update.tag.replaceFirst("^v", "") + ".apk";
                 try (InputStream in = new FileInputStream(staged)) {
                     result = saveApk(ctx, in, fileName, staged.length(), null);
-                } catch (DownloadFailure e) {
-                    throw e;
                 } catch (IOException e) {
+                    // A failure the download already named keeps its reason; any other file
+                    // error here is the storage refusing the write.
+                    if (e instanceof DownloadFailure) {
+                        throw (DownloadFailure) e;
+                    }
                     throw new DownloadFailure(DownloadFailureReason.STORAGE, e);
                 }
                 if (!savedCopyMatches(ctx, result, staged)) {

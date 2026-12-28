@@ -33,13 +33,13 @@
     <a href="docs/screens/history-ar.png"><img src="docs/screens/history-ar.png" width="155" alt="السجل"></a>
   </p>
   <h3>السماء والإنجازات</h3>
-  <p>كل جلسة بتضيف نجمة في السما على قد وقتها، والأيام المتتابعة بتوصل بينها بخط. دوس على أي نجمة تشوف الجلسة اللي وراها، واتنقل بين الشهور، وشارك السما كصورة. صفحة الإنجازات فيها سلم الساعات (شرارة، مثابر، مجتهد، محترف، أسطورة)، وشعارات اليوم (يوم كويس، يوم جامد، يوم نار، يوم أسطوري) وبتتاخد كل يوم مش مرة واحدة، ولقب «أبو الهمّة» بعد أول دعوة حد يلبيها، ومستواك بالنقاط، وشعارات المواد في مكان واحد.</p>
+  <p>كل جلسة بتضيف نجمة في السما على قد وقتها، والأيام المتتابعة بتوصل بينها بخط. دوس على أي نجمة تشوف الجلسة اللي وراها. والسهمين اللي على يمين وشمال اسم الشهر بينقّلوك بين سماوات الشهور: الشهر اللي قبله والشهر اللي بعده، كل شهر بسماوته وبإجمالي وقته، وترجع لورا لحد سنتين. وشارك السما كصورة. صفحة الإنجازات فيها سلم الساعات (شرارة، مثابر، مجتهد، محترف، أسطورة)، وشعارات اليوم (يوم كويس، يوم جامد، يوم نار، يوم أسطوري) وبتتاخد كل يوم مش مرة واحدة، ولقب «أبو الهمّة» بعد أول دعوة حد يلبيها، ومستواك بالنقاط، وشعارات المواد في مكان واحد.</p>
   <p align="center">
     <a href="docs/screens/sky-ar.png"><img src="docs/screens/sky-ar.png" width="155" alt="السماء"></a>
     <a href="docs/screens/achievements-ar.png"><img src="docs/screens/achievements-ar.png" width="155" alt="الإنجازات"></a>
   </p>
   <h3>المواد والامتحانات والفلاش كاردز</h3>
-  <p>ضيف موادك واختار لون لكل واحدة، وقول للتطبيق انت طالب مدرسة ولا جامعة ولا «كاره للمشتتات». النوع التالت بيقترح عليك مواد من نوعه (مراجعة، حل مسائل، حفظ، قراءة، امتحانات سابقة، تلخيص) وبيبدأ والوضع الصارم شغال. سجّل امتحاناتك بتاريخها وعدد الفصول أو الصفحات، والتطبيق يقولك باقي كام يوم وحصتك النهاردة من المنهج. وضيف فلاش كاردز لكل مادة، وراجع المستحق منها كل يوم.</p>
+  <p>ضيف موادك واختار لون لكل واحدة، وقول للتطبيق انت طالب مدرسة ولا جامعة ولا «كاره للمشتتات». النوع التالت بيقترح عليك مواد من نوعه (مراجعة، حل مسائل، حفظ، قراءة، امتحانات سابقة، تلخيص) وبيبدأ والوضع الصارم شغال. سجّل امتحاناتك بتاريخها وعدد الفصول أو الصفحات، والتطبيق يقولك باقي كام يوم وحصتك النهاردة من المنهج، وينبهك قبل كل امتحان بأسبوع وتلات أيام ويوم الساعة ٨ بالليل (ولو عندك امتحانين في نفس اليوم بيجولك في تنبيه واحد). ومن كارت الامتحان تقدر تحطه في كالندر موبايلك بضغطة. وضيف فلاش كاردز لكل مادة، وراجع المستحق منها كل يوم، وصدّر كروت أي مادة لملف CSV واستوردها تاني — الكومة والاقتباس وسطور النص بتفضل زي ما هي، والكروت اللي موجودة مش بتتكرر.</p>
   <p align="center">
     <a href="docs/screens/subjects-ar.png"><img src="docs/screens/subjects-ar.png" width="155" alt="المواد"></a>
     <a href="docs/screens/flashcards-ar.png"><img src="docs/screens/flashcards-ar.png" width="155" alt="الفلاش كاردز"></a>
@@ -52,14 +52,14 @@
   <h3>مجموعات المذاكرة</h3>
   <p>سجّل دخول بجوجل عشان تعمل مجموعة أو تنضم لمجموعة بكود. ترتيب الأعضاء مبني على إجمالي دقايق المذاكرة خلال الشهر، وفي لوحة تانية بترتيب الأشخاص على مستوى التطبيق النهارده. المجموعة بتشوف البروفايل وحالة المذاكرة والإجمالي، مش سجل كل جلسة. من بروفايل أي عضو تقدر تدعوه «دعوة للاجتهاد»، ولو بدأ جلسة في نص ساعة من الدعوة انت وهو بتاخدوا نقط زيادة. الدعوات محدودة بـ١٠ في اليوم، وتقدر توقفها من الإعدادات. واعمل دعوة لصاحبك بالاسم، ولو عنده دعوة مستنية هتلاقيها في قايمة الدعوات.</p>
   <h3>الودجت والاختصارات والتنبيهات</h3>
-  <p>حط ودجت على الشاشة الرئيسية تختار له مادة، ويوريك مذاكرة النهارده وفيه زراير بدء وإيقاف. ومن أيقونة التطبيق فيه اختصارات: ابدأ تركيز، جلسة حرة، المؤقت، الإحصائيات، الخطة. وفعّل تنبيهات المذاكرة في الوقت والأيام اللي تختارها.</p>
+  <p>حط ودجت على الشاشة الرئيسية تختار له مادة، ويوريك مذاكرة النهارده وفيه زراير بدء وإيقاف. ومن أيقونة التطبيق فيه اختصارات: ابدأ تركيز، جلسة حرة، المؤقت، الإحصائيات، الخطة. وفعّل تنبيهات المذاكرة في الوقت والأيام اللي تختارها. والساعة ٨ بالليل التطبيق بيقول اللي محتاج يتقال: امتحان قرب، أو سلسلتك في خطر (وبيسكت لو انت عملت نص هدفك النهاردة أو استخدمت درع اليوم)، وكل سبت بيوصلك تقرير أسبوعك بالساعات وعدد الجلسات وأكتر مادة خدت وقتك.</p>
   <h3>التخصيص</h3>
   <p>رتّب التابات بالطريقة اللي توصّلك أسرع للشاشات اللي بتستخدمها. اختار فريم لصورة البروفايل، وحدّد لو عايز الفريم يظهر في المجموعات. غيّر الثيم (الدفتر، الهدوء، ورق قديم، جرافيت، أو حسب الموبايل) والخط، وبدّل الواجهة بين العربي والإنجليزي والفرنسي من الإعدادات.</p>
   <p align="center">
     <a href="docs/screens/settings-ar.png"><img src="docs/screens/settings-ar.png" width="155" alt="الإعدادات"></a>
   </p>
   <h3>النسخ الاحتياطي والتصدير</h3>
-  <p>احفظ نسخة يدوية من بياناتك، أو سجّل دخول بجوجل وفعّل النسخ التلقائي على حسابك في Drive من الإعدادات. النسخ على Drive اختياري، وتقدر تسترجع النسخة على موبايل تاني بدل ما تبدأ من الصفر. وتقدر تصدّر جلساتك CSV لو عايز تشوفها على الكمبيوتر.</p>
+  <p>احفظ نسخة يدوية من بياناتك، أو سجّل دخول بجوجل وفعّل النسخ التلقائي على حسابك في Drive من الإعدادات. النسخ على Drive اختياري، وتقدر تسترجع النسخة على موبايل تاني بدل ما تبدأ من الصفر. وتقدر تصدّر جلساتك CSV لو عايز تشوفها على الكمبيوتر. وفيه تذكير بالنسخة الاحتياطية تختار منه يومي أو أسبوعي أو متوقف، وبيقف لوحده وبيقول «متوقف — النسخ التلقائي شغال» لما النسخ التلقائي يكون شغال، ومش بيزعجك لو انت عملت نسخة في الفترة.</p>
   <h3>التحديث و«عن ستوداميك» وسجل الأعطال</h3>
   <p>التطبيق بيسأل جيت هاب لو فيه نسخة أحدث، ولو فيه بيسألك الأول وبعد موافقتك بينزّلها ويسلّمها للمثبّت. وفي الإعدادات شاشة «عن ستوداميك» فيها الإصدار وروابط التواصل وريبو المشروع. وسجل الأعطال مقفول افتراضيًا: تقدر تخلي السجل يفتح لوحده لو حصل عطل، وتختار يحتفظ بالسجلات القديمة بدل ما الجديد يستبدلها.</p>
   <p align="center">
@@ -122,7 +122,7 @@ Home shows today's study time and your daily goal. Open Stats to review session 
 
 ### The sky and achievements
 
-Every session adds a star to your sky, sized by how long it lasted, and consecutive days are joined by a line. Tap any star to see the session behind it, move between months, and share the sky as an image. Achievements holds the hours ladder (Spark, Persistent, Diligent, Professional, Legend), the daily badges (Good day, Strong day, Fire day, Legendary day) that are earned each day rather than once, the Torchbearer title after the first invitation someone accepts, your level by points, and your subject badges in one place.
+Every session adds a star to your sky, sized by how long it lasted, and consecutive days are joined by a line. Tap any star to see the session behind it. The two arrows either side of the month name walk the months: back and forward, each month with its own sky and its own total, as far back as two years. And share the sky as an image. Achievements holds the hours ladder (Spark, Persistent, Diligent, Professional, Legend), the daily badges (Good day, Strong day, Fire day, Legendary day) that are earned each day rather than once, the Torchbearer title after the first invitation someone accepts, your level by points, and your subject badges in one place.
 
   <p align="center">
     <a href="docs/screens/sky-en.png"><img src="docs/screens/sky-en.png" width="155" alt="The sky"></a>
@@ -131,7 +131,7 @@ Every session adds a star to your sky, sized by how long it lasted, and consecut
 
 ### Subjects, exams and flashcards
 
-Add your subjects and pick a colour for each, and tell the app whether you are a school student, a university student or a distraction hater. The third type suggests subjects of its own (revision, problem solving, memorising, reading, past exams, summarising) and starts with strict mode on. Add your exams with their date and chapter or page count, and the app tells you how many days are left and your share of the material today. Add flashcards to any subject and review the ones due each day.
+Add your subjects and pick a colour for each, and tell the app whether you are a school student, a university student or a distraction hater. The third type suggests subjects of its own (revision, problem solving, memorising, reading, past exams, summarising) and starts with strict mode on. Add your exams with their date and chapter or page count, and the app tells you how many days are left and your share of the material today, and reminds you a week, three days and one day before each exam at eight in the evening (two exams on the same day arrive as one reminder). An exam card also offers to put the day in your phone calendar. Add flashcards to any subject and review the ones due each day, and export a subject's deck to a CSV file and import it back: commas, quotes and line breaks survive, and cards you already have are not added twice.
 
   <p align="center">
     <a href="docs/screens/subjects-en.png"><img src="docs/screens/subjects-en.png" width="155" alt="Subjects"></a>
@@ -152,7 +152,7 @@ Sign in with Google to create a group or join one with a code. The leaderboard r
 
 ### The widget, shortcuts and reminders
 
-Put a widget on your home screen, pick a subject for it, and it shows today's study time with start and stop buttons. From the app icon you get shortcuts: start focus, free session, timer, stats, planner. Turn on study reminders for the time and days you choose.
+Put a widget on your home screen, pick a subject for it, and it shows today's study time with start and stop buttons. From the app icon you get shortcuts: start focus, free session, timer, stats, planner. Turn on study reminders for the time and days you choose. At eight in the evening the app says what needs saying: an exam coming up, a streak about to break (and it stays quiet if half the daily goal is already done or the day shield was used), and every Saturday a report of your week in hours, sessions and the subject that took the biggest share.
 
 ### Personalization
 
@@ -164,7 +164,7 @@ Reorder the bottom tabs so your most-used screens are easier to reach. Choose a 
 
 ### Backups and export
 
-Save a backup manually, or sign in with Google and enable automatic backups to your own Drive in Settings. Drive backup is optional. The copy is locked with a key inside the app, so it opens on any phone after you sign in with Google: on a phone with no data it comes back by itself, and a phone that already has work on it is asked first. You can also set a password in Settings to lock the copy with it instead, and then every restore asks for it. A second locked copy stays on the phone itself. You can also export your sessions as CSV if you want to look at them on a computer.
+Save a backup manually, or sign in with Google and enable automatic backups to your own Drive in Settings. Drive backup is optional. The copy is locked with a key inside the app, so it opens on any phone after you sign in with Google: on a phone with no data it comes back by itself, and a phone that already has work on it is asked first. You can also set a password in Settings to lock the copy with it instead, and then every restore asks for it. A second locked copy stays on the phone itself. You can also export your sessions as CSV if you want to look at them on a computer. A backup reminder can be set to daily, weekly or off: it turns itself off and says so while automatic backup is on, and it stays quiet when you have made a backup in that period.
 
 ### Updates, About and the crash log
 

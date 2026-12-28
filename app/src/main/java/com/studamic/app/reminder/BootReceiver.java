@@ -13,6 +13,7 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context ctx, Intent intent) {
         try {
         ReminderScheduler.reschedule(ctx);
+        EveningCheckScheduler.reschedule(ctx);
         StudamicWidgetProvider.refresh(ctx);
         } catch (Throwable failure) {
             com.studamic.app.util.CrashLog.record(ctx, failure);

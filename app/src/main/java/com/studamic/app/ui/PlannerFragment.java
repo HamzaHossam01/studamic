@@ -98,6 +98,14 @@ public class PlannerFragment extends Fragment {
         reload();
     }
 
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden && isAdded() && getContext() != null) {
+            reload();
+        }
+    }
+
     /** The plus button: same job as the inline row, but always reachable. */
     private void showAddDialog() {
         if (getContext() == null) {

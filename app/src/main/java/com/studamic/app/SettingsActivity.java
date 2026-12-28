@@ -95,6 +95,8 @@ public class SettingsActivity extends com.studamic.app.ui.StudamicActivity {
     private TextView reminderTimeValue;
     private TextView dndState;
     private TextView languageValue;
+    private TextView backupReminderValue;
+    private com.studamic.app.ui.DesignToggle weeklyReportSwitch;
     private CompoundButton remindersSwitch;
     private CompoundButton whitelistSwitch;
     private CompoundButton dndSwitch;
@@ -235,6 +237,14 @@ public class SettingsActivity extends com.studamic.app.ui.StudamicActivity {
         findViewById(R.id.choose_allowed).setOnClickListener(v -> chooseApps(InstalledAppsActivity.MODE_ALLOW));
         findViewById(R.id.reminder_time_row).setOnClickListener(v -> pickReminderTime());
         findViewById(R.id.language_row).setOnClickListener(v -> pickLanguage());
+        backupReminderValue = findViewById(R.id.backup_reminder_value);
+        findViewById(R.id.backup_reminder_row).setOnClickListener(v -> pickBackupReminder());
+        weeklyReportSwitch = findViewById(R.id.weekly_report_switch);
+        weeklyReportSwitch.setChecked(prefs.weeklyReport());
+        weeklyReportSwitch.setOnCheckedChangeListener((button, checked) ->
+                prefs.setWeeklyReport(checked));
+        findViewById(R.id.weekly_report_row).setOnClickListener(v ->
+                weeklyReportSwitch.toggle());
         findViewById(R.id.theme_row).setOnClickListener(v -> pickTheme());
         findViewById(R.id.font_row).setOnClickListener(v -> pickFont());
         findViewById(R.id.tab_order_row).setOnClickListener(v ->
@@ -424,6 +434,10 @@ public class SettingsActivity extends com.studamic.app.ui.StudamicActivity {
         dndSwitch.setChecked(prefs.dndDuringSession());
 
         languageValue.setText(languageLabel());
+        backupReminderValue.setText(backupReminderLabel());
+        if (weeklyReportSwitch != null) {
+            weeklyReportSwitch.setChecked(prefs.weeklyReport());
+        }
         ((TextView) findViewById(R.id.theme_value)).setText(themeLabel());
         ((TextView) findViewById(R.id.font_value)).setText(
                 prefs.ruqaaFace() ? R.string.font_ruqaa : R.string.font_normal);
@@ -440,6 +454,38 @@ public class SettingsActivity extends com.studamic.app.ui.StudamicActivity {
         tv.setText(getString(R.string.perm_line, getString(titleRes),
                 getString(granted ? R.string.perm_granted : R.string.perm_denied)));
         tv.setTextColor(Tok.color(granted ? R.attr.tok_signal_ink : R.attr.tok_ink_label));
+    }
+
+    /** What the backup reminder is set to, including the state where it has nothing to do. */
+    private String backupReminderLabel() {
+        if (prefs.driveAuto()) {
+            return getString(R.string.backup_reminder_auto);
+        }
+        String mode = prefs.backupReminder();
+        if ("daily".equals(mode)) {
+            return getString(R.string.backup_reminder_daily);
+        }
+        if ("weekly".equals(mode)) {
+            return getString(R.string.backup_reminder_weekly);
+        }
+        return getString(R.string.backup_reminder_off);
+    }
+
+    private void pickBackupReminder() {
+        final String[] modes = {"daily", "weekly", "off"};
+        String[] labels = {
+                getString(R.string.backup_reminder_daily),
+                getString(R.string.backup_reminder_weekly),
+                getString(R.string.backup_reminder_off)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.backup_reminder_dialog)
+                .setItems(labels, (dialog, which) -> {
+                    prefs.setBackupReminder(modes[which]);
+                    refresh();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private String languageLabel() {

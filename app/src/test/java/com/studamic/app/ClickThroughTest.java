@@ -405,7 +405,7 @@ public class ClickThroughTest {
     }
 
     @Test
-    public void homeSkyWillNotStepBeforeTheFirstSession() {
+    public void homeSkyStepsBackIntoAMonthWithNothingInIt() {
         Db db = Db.get(activity);
         long subject = db.addSubject("Math", 0xFF1E6BFF);
         long start = skySessionAt(java.time.YearMonth.now(), 3);
@@ -415,9 +415,12 @@ public class ClickThroughTest {
         assertNotNull("Home must be on screen", home);
         TextView month = home.findViewById(R.id.home_sky_month);
         View previous = home.findViewById(R.id.home_sky_prev);
-        assertFalse("there is no sky before the first session", previous.isEnabled());
+        // The arrow used to die at the first session, which on a young account meant two arrows
+        // that never moved. It opens the month before this one whether or not it holds a session.
+        assertTrue("the arrow opens the month before", previous.isEnabled());
         click(previous);
-        assertEquals("the empty past stays out of reach", Fmt.monthLabel(java.time.YearMonth.now()),
+        assertEquals("the month before is a sky too",
+                Fmt.monthLabel(java.time.YearMonth.now().minusMonths(1)),
                 month.getText().toString());
     }
 

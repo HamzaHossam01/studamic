@@ -46,11 +46,14 @@ public class HomeFragment extends Fragment {
     private android.widget.TextView skyEmpty;
     private View skyStar;
     private android.widget.TextView skyTotal;
-    private android.widget.TextView skyPrev;
-    private android.widget.TextView skyNext;
+    private android.view.View skyPrev;
+    private android.view.View skyNext;
     /** The month the card is showing. Home always opens on the current month. */
     private android.widget.TextView weekCompare;
     private java.time.YearMonth skyMonth = java.time.YearMonth.now();
+
+    /** How far back the sky's arrows go: two years of months, every one of them reachable. */
+    static final int SKY_FLOOR_MONTHS = 24;
     private TextView levelName;
     private StampView levelStamp;
     private TextView levelPoints;
@@ -160,6 +163,18 @@ public class HomeFragment extends Fragment {
         refresh();
     }
 
+    /**
+     * The tabs are shown and hidden, not recreated, so a screen that comes back to the front
+     * has to read the phone again: a session finished in the timer is already in the numbers.
+     */
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden && isAdded() && getContext() != null) {
+            refresh();
+        }
+    }
+
     /** The month on the card, drawn in place, with the running session filling in live. */
     private void refreshSky() {
         if (skyView == null || getContext() == null) {
@@ -214,14 +229,16 @@ public class HomeFragment extends Fragment {
             }
         }
         java.time.YearMonth now = java.time.YearMonth.now();
-        skyNext.setEnabled(skyMonth.isBefore(now));
-        skyNext.setAlpha(skyMonth.isBefore(now) ? 1f : 0.3f);
-        java.time.ZoneId zone = java.time.ZoneId.systemDefault();
-        // the arrow looks at the month it would open, not the one on screen
-        long targetEnd = skyMonth.atDay(1).atStartOfDay(zone).toInstant().toEpochMilli();
-        boolean earlier = !Db.get(requireContext()).sessionsBetween(0L, targetEnd).isEmpty();
-        skyPrev.setEnabled(earlier);
-        skyPrev.setAlpha(earlier ? 1f : 0.3f);
+        // The arrows browse months, they do not gate on whether a month happens to hold a
+        // session: a month with nothing in it is still a sky you can stand on, and an arrow
+        // that dies at the newest empty month reads as broken. They stop at today going
+        // forward, and SKY_FLOOR_MONTHS back going the other way.
+        boolean canGoForward = skyMonth.isBefore(now);
+        skyNext.setEnabled(canGoForward);
+        skyNext.setAlpha(canGoForward ? 1f : 0.3f);
+        boolean canGoBack = skyMonth.isAfter(now.minusMonths(SKY_FLOOR_MONTHS));
+        skyPrev.setEnabled(canGoBack);
+        skyPrev.setAlpha(canGoBack ? 1f : 0.3f);
     }
 
     /** The session behind one star: what was studied, when, and for how long. */
@@ -299,14 +316,9 @@ public class HomeFragment extends Fragment {
         if (getContext() == null) {
             return;
         }
+        java.time.YearMonth now = java.time.YearMonth.now();
         java.time.YearMonth target = skyMonth.plusMonths(months);
-        if (target.isAfter(java.time.YearMonth.now())) {
-            return;
-        }
-        java.time.ZoneId zone = java.time.ZoneId.systemDefault();
-        long targetEnd = target.plusMonths(1).atDay(1).atStartOfDay(zone)
-                .toInstant().toEpochMilli();
-        if (months < 0 && Db.get(requireContext()).sessionsBetween(0L, targetEnd).isEmpty()) {
+        if (target.isAfter(now) || target.isBefore(now.minusMonths(SKY_FLOOR_MONTHS))) {
             return;
         }
         skyMonth = target;

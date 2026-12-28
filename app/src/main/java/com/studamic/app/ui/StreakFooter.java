@@ -51,6 +51,11 @@ public class StreakFooter extends LinearLayout {
         // a secondary fact: caption weight, so it never competes with the timer or Start
         value.setTextAppearance(getContext(), R.style.S_StreakLabel);
         value.setIncludeFontPadding(true);
+        // One line, always. The bar sits directly under this strip, and a sentence that wrapped
+        // to a second line after the first frame would move the tabs out from under a finger
+        // that was already on them, which is how a first tap went to the wrong tab.
+        value.setSingleLine(true);
+        value.setEllipsize(android.text.TextUtils.TruncateAt.END);
         addView(value);
     }
 

@@ -296,20 +296,24 @@ public class TimerEngine {
         lastStoredSessionId = -1L;
         long elapsed = elapsedMs();
         captureDistractions(ctx);
+        // The session is as long as the clock says it was. Time the phone noticed you away is
+        // written beside it, never taken off it: a real half hour with two minutes of distraction
+        // is a half hour, and a session could never round down to "less than a minute" while the
+        // timer in front of you said otherwise.
         long studied = Math.max(0L, elapsed - distractedMs);
         lastDistractionCount = distractionCount;
         lastDistractedMs = distractedMs;
-        lastStudiedMs = studied;
+        lastStudiedMs = elapsed;
         lastTaskId = taskId;
         boolean stored = false;
-        if (subjectId >= 0 && studied >= 2000L) {
+        if (subjectId >= 0 && elapsed >= 2000L) {
             long end = sessionStart + elapsed;
             if (end > System.currentTimeMillis()) {
                 end = System.currentTimeMillis();
             }
             int points = com.studamic.app.util.Rewards.pointsFor(studied, distractionCount,
                     sessionStrict);
-            lastStoredSessionId = Db.get(ctx).addSession(subjectId, sessionStart, end, studied, mode,
+            lastStoredSessionId = Db.get(ctx).addSession(subjectId, sessionStart, end, elapsed, mode,
                     intention, taskId, distractionCount, distractedMs, points);
             stored = true;
         }
@@ -387,7 +391,8 @@ public class TimerEngine {
                 long studied = Math.max(0L, workMs - distractedMs);
                 int points = com.studamic.app.util.Rewards.pointsFor(studied, distractionCount,
                         sessionStrict);
-                lastStoredSessionId = Db.get(ctx).addSession(subjectId, sessionStart, end, studied,
+                lastStudiedMs = workMs;
+                lastStoredSessionId = Db.get(ctx).addSession(subjectId, sessionStart, end, workMs,
                         MODE_POMODORO, intention, taskId, distractionCount, distractedMs, points);
                 distractionCount = 0;
                 distractedMs = 0L;

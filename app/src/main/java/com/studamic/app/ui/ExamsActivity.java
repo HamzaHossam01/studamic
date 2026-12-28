@@ -121,11 +121,40 @@ public class ExamsActivity extends com.studamic.app.ui.StudamicActivity {
         todayShare.setPadding(0, dp(4), 0, 0);
         card.addView(todayShare);
 
+        // An exam is a day in the calendar too. The app hands the day to the phone's own
+        // calendar app and keeps no permission for it: nothing is read, nothing is written here.
+        TextView toCalendar = new TextView(this);
+        toCalendar.setText(R.string.exam_add_calendar);
+        toCalendar.setTextColor(Tok.color(R.attr.tok_signal_ink));
+        toCalendar.setTextSize(13f);
+        toCalendar.setPadding(0, dp(10), 0, 0);
+        toCalendar.setOnClickListener(v -> addToCalendar(exam));
+        card.addView(toCalendar);
+
         card.setOnLongClickListener(v -> {
             confirmDelete(exam);
             return true;
         });
         return card;
+    }
+
+    /** Opens the phone's calendar on a new event for this exam, filled in but not saved. */
+    private void addToCalendar(Db.Exam exam) {
+        try {
+            String title = exam.title == null || exam.title.trim().isEmpty()
+                    ? exam.subjectName : exam.subjectName + " · " + exam.title;
+            android.content.Intent intent = new android.content.Intent(
+                    android.content.Intent.ACTION_INSERT);
+            intent.setData(android.provider.CalendarContract.Events.CONTENT_URI);
+            intent.putExtra(android.provider.CalendarContract.Events.TITLE, title);
+            intent.putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, exam.dateMs);
+            intent.putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME,
+                    exam.dateMs + 3_600_000L);
+            intent.putExtra(android.provider.CalendarContract.Events.ALL_DAY, true);
+            startActivity(intent);
+        } catch (Exception failure) {
+            Toast.makeText(this, R.string.exam_calendar_failed, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private long daysLeft(long dateMs) {

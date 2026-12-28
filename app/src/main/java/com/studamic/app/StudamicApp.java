@@ -89,6 +89,7 @@ public class StudamicApp extends Application {
                 new com.studamic.app.data.Prefs(this).driveAuto()
                         && !com.studamic.app.drive.DriveBackup.signedInEmail(this).isEmpty());
         ReminderScheduler.reschedule(this);
+        com.studamic.app.reminder.EveningCheckScheduler.reschedule(this);
         StudamicWidgetProvider.refresh(this);
     }
 

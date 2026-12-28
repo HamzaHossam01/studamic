@@ -218,15 +218,15 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
+                <ImageButton
                     android:id="@+id/home_sky_prev"
-                    style="@style/S.Chevron"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/sky_month_prev"
-                    android:gravity="center"
-                    android:text="\u2039" />
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_chevron_left" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -249,15 +249,15 @@
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
 
-                <TextView
+                <ImageButton
                     android:id="@+id/home_sky_next"
-                    style="@style/S.Chevron"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/sky_month_next"
-                    android:gravity="center"
-                    android:text="\u203A" />
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_chevron_right" />
             </LinearLayout>
 
             <!-- streak row: label, value and the pencil mark at the start; stamp and points at the end -->

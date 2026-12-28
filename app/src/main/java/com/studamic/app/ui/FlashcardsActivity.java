@@ -26,6 +26,23 @@ public class FlashcardsActivity extends com.studamic.app.ui.StudamicActivity {
         super.attachBaseContext(com.studamic.app.util.AppLocale.wrap(base));
     }
 
+    /** The card file this deck writes, and the one it reads back. */
+    private final androidx.activity.result.ActivityResultLauncher<String> exportFile =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts
+                    .CreateDocument("text/csv"), uri -> {
+                if (uri != null) {
+                    writeDeck(uri);
+                }
+            });
+
+    private final androidx.activity.result.ActivityResultLauncher<String[]> importFile =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts
+                    .OpenDocument(), uri -> {
+                if (uri != null) {
+                    readDeck(uri);
+                }
+            });
+
     private LinearLayout list;
     private TextView dueLine;
     private long subjectId = -1L;
@@ -58,7 +75,91 @@ public class FlashcardsActivity extends com.studamic.app.ui.StudamicActivity {
             startActivity(intent);
         });
         findViewById(R.id.cards_add).setOnClickListener(v -> editCard(null));
+        findViewById(R.id.cards_export).setOnClickListener(v ->
+                exportFile.launch(exportName()));
+        findViewById(R.id.cards_import).setOnClickListener(v ->
+                importFile.launch(new String[]{"text/csv", "text/comma-separated-values",
+                        "text/plain", "*/*"}));
         reload();
+    }
+
+    /** A name that says which deck it is, in a form every file manager accepts. */
+    private String exportName() {
+        String base = subjectName == null || subjectName.trim().isEmpty()
+                ? getString(R.string.cards_title) : subjectName.trim();
+        String safe = base.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+        if (safe.isEmpty()) {
+            safe = "cards";
+        }
+        return safe + ".csv";
+    }
+
+    private void writeDeck(android.net.Uri uri) {
+        try {
+            List<Db.Card> cards = Db.get(this).cards(subjectId);
+            String body = com.studamic.app.data.CardCsv.write(cards);
+            try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) {
+                if (out == null) {
+                    throw new java.io.IOException("no stream");
+                }
+                out.write(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                out.flush();
+            }
+            android.widget.Toast.makeText(this,
+                    getString(R.string.cards_export_done, Fmt.num(cards.size())),
+                    android.widget.Toast.LENGTH_SHORT).show();
+        } catch (Exception failure) {
+            android.widget.Toast.makeText(this, R.string.cards_export_failed,
+                    android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void readDeck(android.net.Uri uri) {
+        try {
+            String body;
+            try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) {
+                    throw new java.io.IOException("no stream");
+                }
+                java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+                byte[] chunk = new byte[8192];
+                int read;
+                while ((read = in.read(chunk)) > 0) {
+                    buffer.write(chunk, 0, read);
+                }
+                body = buffer.toString("UTF-8");
+            }
+            List<com.studamic.app.data.CardCsv.Row> rows = com.studamic.app.data.CardCsv.parse(body);
+            if (rows.isEmpty()) {
+                android.widget.Toast.makeText(this, R.string.cards_import_empty,
+                        android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
+            Db db = Db.get(this);
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (Db.Card card : db.cards(subjectId)) {
+                seen.add(key(card.front, card.back));
+            }
+            int added = 0;
+            for (com.studamic.app.data.CardCsv.Row row : rows) {
+                if (!seen.add(key(row.front, row.back))) {
+                    continue;
+                }
+                db.addCard(subjectId, row.front, row.back);
+                added++;
+            }
+            reload();
+            android.widget.Toast.makeText(this,
+                    getString(R.string.cards_import_done, Fmt.num(added)),
+                    android.widget.Toast.LENGTH_LONG).show();
+        } catch (Exception failure) {
+            android.widget.Toast.makeText(this, R.string.cards_import_failed,
+                    android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static String key(String front, String back) {
+        return (front == null ? "" : front.trim()) + "\u0000" + (back == null ? "" : back.trim());
     }
 
     @Override

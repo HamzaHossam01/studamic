@@ -271,7 +271,7 @@ public final class BackupUtil {
                 long id = db.subjectIdByName(o.optString("subject", ""));
                 String front = o.optString("front", "").trim();
                 String back = o.optString("back", "").trim();
-                if (id > 0L && !front.isEmpty()) {
+                if (id > 0L && !front.isEmpty() && !hasCard(db, id, front, back)) {
                     db.addCard(id, front, back);
                     added++;
                 }
@@ -285,7 +285,7 @@ public final class BackupUtil {
                 long id = db.subjectIdByName(o.optString("subject", ""));
                 String title = o.optString("title", "").trim();
                 long date = o.optLong("date", 0L);
-                if (id > 0L && !title.isEmpty() && date > 0L) {
+                if (id > 0L && !title.isEmpty() && date > 0L && !hasExam(db, id, title, date)) {
                     db.addExam(id, title, date, o.optInt("units", 1));
                     added++;
                 }
@@ -329,6 +329,33 @@ public final class BackupUtil {
                 prefs.setCloudGroup(settings.optString("group_id", ""));
             }
         }
+        // A restore can bring back exams the evening check speaks about, so the alarms are set
+        // again from the state the phone now holds.
+        try {
+            com.studamic.app.reminder.ReminderScheduler.reschedule(ctx);
+            com.studamic.app.reminder.EveningCheckScheduler.reschedule(ctx);
+        } catch (Throwable ignored) {
+            // a refused alarm never blocks a restore
+        }
         return added;
+    }
+
+    private static boolean hasCard(Db db, long subjectId, String front, String back) {
+        for (Db.Card card : db.cards(subjectId)) {
+            if (card.front.trim().equals(front) && card.back.trim().equals(back)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasExam(Db db, long subjectId, String title, long date) {
+        for (Db.Exam exam : db.exams()) {
+            if (exam.subjectId == subjectId && exam.title.trim().equals(title)
+                    && exam.dateMs == date) {
+                return true;
+            }
+        }
+        return false;
     }
 }
