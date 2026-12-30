@@ -633,10 +633,10 @@ public final class Updater {
                 savedFile = result.file;
                 //noinspection ResultOfMethodCallIgnored
                 staged.delete();
-            } catch (DownloadFailure e) {
-                failure = e;
             } catch (IOException e) {
-                failure = ioFailure(e);
+                // The download's own failure keeps its reason; any other file error is the
+                // storage refusing the write.
+                failure = e instanceof DownloadFailure ? (DownloadFailure) e : ioFailure(e);
             } catch (Exception e) {
                 failure = new DownloadFailure(DownloadFailureReason.NETWORK, e);
             }

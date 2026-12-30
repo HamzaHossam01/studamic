@@ -69,14 +69,14 @@ public class MultiGroupShots {
     private void list(android.content.Context context, LinearLayout box, boolean withJoin) {
         box.addView(GroupsFragment.cardsRow(context, GroupsFragment.CARD_GROUPS, 2, w -> { }));
         GroupsFragment.headingInto(box, context, context.getString(R.string.groups_your_groups));
-        box.addView(GroupsFragment.groupCardView(context, GROUP_A,
+        box.addView(GroupsFragment.groupCardFor(context, GROUP_A,
                 context.getString(R.string.groups_card_meta,
                         context.getString(R.string.groups_owner_badge),
-                        Fmt.num(6), Fmt.durationWords(720)), true));
-        box.addView(GroupsFragment.groupCardView(context, GROUP_B,
+                        Fmt.num(6), Fmt.durationWords(720)), true, true, v -> { }));
+        box.addView(GroupsFragment.groupCardFor(context, GROUP_B,
                 context.getString(R.string.groups_card_meta,
                         context.getString(R.string.groups_role_member),
-                        Fmt.num(12), Fmt.durationWords(300)), false));
+                        Fmt.num(12), Fmt.durationWords(300)), false, false, v -> { }));
         box.addView(GroupsFragment.groupsActionsRow(context, () -> { }, () -> { }));
         if (withJoin) {
             box.addView(GroupsFragment.joinForm(context, new Prefs(context), () -> { }));
@@ -103,6 +103,7 @@ public class MultiGroupShots {
         LinearLayout box = column(activity);
         list(activity, box, false);
         save(box, "multi-list-ar");
+        save(box, "multi-list-gear-ar");
     }
 
     @Test

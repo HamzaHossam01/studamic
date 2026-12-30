@@ -676,11 +676,15 @@ public class GroupsFragment extends Fragment {
     /** One group in the list. Tapping it makes it the group the ranking below is about. */
     private View groupCard(final String gid, String fallbackName) {
         final boolean selected = gid.equals(groupId);
-        final LinearLayout card = groupCardView(requireContext(),
+        // The gear is there from the first frame for a group he owns, so it never waits on the read.
+        final LinearLayout card = groupCardFor(requireContext(),
                 fallbackName == null || fallbackName.isEmpty()
                         ? getString(R.string.groups_untitled) : fallbackName,
-                getString(R.string.groups_loading), selected);
-        final TextView name = (TextView) card.getChildAt(0);
+                getString(R.string.groups_loading), selected, prefs.ownsGroup(gid),
+                v -> startActivity(new Intent(requireContext(), GroupSettingsActivity.class)
+                        .putExtra(GroupSettingsActivity.EXTRA_GROUP, gid)));
+        final LinearLayout head = (LinearLayout) card.findViewWithTag("group_card_header");
+        final TextView name = (TextView) head.getChildAt(0);
         final TextView meta = (TextView) card.getChildAt(1);
         card.setOnClickListener(v -> {
             prefs.setCloudGroup(gid);
@@ -699,6 +703,7 @@ public class GroupsFragment extends Fragment {
             int members = doc.contains("memberCount")
                     ? ((Number) doc.get("memberCount")).intValue() : 0;
             boolean owner = Cloud.uid().equals(doc.getString("ownerUid"));
+            prefs.setOwnsGroup(gid, owner);
             if (owner) {
                 // Only the owner ever gets the gear: everyone else sees the card as it was.
                 addSettingsGear(card, v -> startActivity(new Intent(requireContext(),
@@ -781,12 +786,29 @@ public class GroupsFragment extends Fragment {
     }
 
     /**
+     * One card of the list as the screen builds it: the shared card, with the owner's gear when the
+     * group is his. Shared with the tests so what is checked is what ships.
+     */
+    public static LinearLayout groupCardFor(android.content.Context context, CharSequence title,
+                                            CharSequence meta, boolean selected, boolean owner,
+                                            android.view.View.OnClickListener open) {
+        LinearLayout card = groupCardView(context, title, meta, selected);
+        if (owner && open != null) {
+            addSettingsGear(card, open);
+        }
+        return card;
+    }
+
+    /**
      * The owner's gear beside a group's name. It is only ever added for the group's owner, so a
-     * member never sees a control they cannot use.
+     * member never sees a control they cannot use, and adding it twice leaves one gear.
      */
     public static void addSettingsGear(LinearLayout card, android.view.View.OnClickListener open) {
         android.view.View head = card.findViewWithTag("group_card_header");
         if (!(head instanceof LinearLayout)) {
+            return;
+        }
+        if (((LinearLayout) head).findViewWithTag("group_settings_gear") != null) {
             return;
         }
         android.content.Context context = card.getContext();
@@ -794,6 +816,7 @@ public class GroupsFragment extends Fragment {
         gear.setImageResource(R.drawable.ic_settings_gear);
         gear.setColorFilter(Tok.color(R.attr.tok_ink_label));
         gear.setContentDescription(context.getString(R.string.groups_settings_open));
+        gear.setTag("group_settings_gear");
         gear.setBackgroundResource(selectableBackground(context));
         int side = Ui.dp(context, 32);
         gear.setPadding(Ui.dp(context, 7), Ui.dp(context, 7), Ui.dp(context, 7), Ui.dp(context, 7));
@@ -969,6 +992,8 @@ public class GroupsFragment extends Fragment {
                             prefs.profileName(), isPublic.isChecked(), maxMembers, weekly)
                     .addOnSuccessListener(ref -> {
                         prefs.setCloudGroup(ref.getId());
+                        // Whoever creates a group owns it, so its gear is there from the next frame.
+                        prefs.setOwnsGroup(ref.getId(), true);
                         onCreated.run();
                     })
                     .addOnFailureListener(e -> Toast.makeText(context,

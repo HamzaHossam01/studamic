@@ -598,6 +598,20 @@ public class Prefs {
         return "";
     }
 
+    /**
+     * Whether he owns a group, kept so the gear is on its card before the group is read and stays
+     * there when the read fails or he is offline.
+     */
+    public boolean ownsGroup(String id) {
+        return id != null && !id.isEmpty() && flag("group_owner_" + id, false);
+    }
+
+    public void setOwnsGroup(String id, boolean owns) {
+        if (id != null && !id.isEmpty()) {
+            put("group_owner_" + id, String.valueOf(owns));
+        }
+    }
+
     /** Adds a group, or updates its name, keeping the group on screen at the top of the list. */
     public void rememberGroup(String id, String name) {
         if (id == null || id.isEmpty()) {

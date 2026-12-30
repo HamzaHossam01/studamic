@@ -290,6 +290,7 @@ public class GroupSettingsActivity extends StudamicActivity {
                 .setPositiveButton(R.string.groups_settings_transfer, (d, w) ->
                         Cloud.transferOwnership(gid, member[0], member[1])
                                 .addOnSuccessListener(x -> {
+                                    prefs.setOwnsGroup(gid, false);
                                     Toast.makeText(this, R.string.groups_settings_transferred,
                                             Toast.LENGTH_SHORT).show();
                                     finish();
@@ -308,6 +309,7 @@ public class GroupSettingsActivity extends StudamicActivity {
                 .setPositiveButton(R.string.groups_settings_delete_ok, (d, w) ->
                         Cloud.deleteGroup(gid, inviteCode)
                                 .addOnSuccessListener(x -> {
+                                    prefs.setOwnsGroup(gid, false);
                                     prefs.forgetGroup(gid);
                                     if (gid.equals(prefs.cloudGroup())) {
                                         prefs.setCloudGroup("");
