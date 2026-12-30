@@ -850,7 +850,7 @@ public final class Updater {
         throw lastFailure == null ? new DownloadFailure(DownloadFailureReason.NETWORK) : lastFailure;
     }
 
-    private static boolean isTrustedDownloadEndpoint(URL url) {
+    static boolean isTrustedDownloadEndpoint(URL url) {
         if (url == null || !"https".equalsIgnoreCase(url.getProtocol())) {
             return false;
         }
@@ -860,8 +860,14 @@ public final class Updater {
                 || host.equals("objects.githubusercontent.com");
     }
 
-    private static void verifyCompleteDownload(Context ctx, Update update, File file) throws DownloadFailure {
+    static void verifyCompleteDownload(Context ctx, Update update, File file) throws DownloadFailure {
         if (!file.isFile() || file.length() != update.size) {
+            throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+        }
+        // A page that says "moved" saved under an .apk name is a file of the wrong shape: an APK
+        // is a zip and starts with PK. Checked before anything else, so a corrupt download is
+        // never handed to the installer and never offered as "open it from the file manager".
+        if (!looksLikeApk(file)) {
             throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
         }
         if (update.sha256 != null && !update.sha256.equalsIgnoreCase(sha256(file))) {
@@ -870,6 +876,34 @@ public final class Updater {
         if (!archiveIsNewer(ctx, file)
                 || (update.versionCode > 0 && archiveVersionCode(ctx, file) != update.versionCode)) {
             throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+        }
+        String archivePackage = archivePackageName(ctx, file);
+        if (archivePackage != null && !archivePackage.equals(ctx.getPackageName())) {
+            // an APK of another app is never installed over this one
+            throw new DownloadFailure(DownloadFailureReason.INTEGRITY);
+        }
+    }
+
+    /** True when the file starts like a zip, which is what an APK is. */
+    static boolean looksLikeApk(File file) {
+        try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+            byte[] head = new byte[4];
+            int read = in.read(head);
+            return read == 4 && head[0] == 0x50 && head[1] == 0x4B
+                    && head[2] == 0x03 && head[3] == 0x04;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    /** The package name inside an APK on disk, or null when it cannot be read. */
+    private static String archivePackageName(Context ctx, File apk) {
+        try {
+            PackageInfo info = ctx.getPackageManager()
+                    .getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+            return info == null ? null : info.packageName;
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 
@@ -1191,8 +1225,7 @@ public final class Updater {
      * screen goes straight into the installer instead of asking him to tap again.
      */
     private static void install(Activity activity, Uri apk) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                && !activity.getPackageManager().canRequestPackageInstalls()) {
+        if (needsInstallPermission(activity)) {
             new Prefs(activity.getApplicationContext()).setPendingInstall(apk.toString());
             new AlertDialog.Builder(activity)
                     .setTitle(R.string.update_install_title)
@@ -1222,8 +1255,7 @@ public final class Updater {
         if (pending.isEmpty()) {
             return;
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                && !activity.getPackageManager().canRequestPackageInstalls()) {
+        if (needsInstallPermission(activity)) {
             // still not allowed: keep the file ready and say nothing until he allows it
             return;
         }
@@ -1231,19 +1263,53 @@ public final class Updater {
         openInstaller(activity, Uri.parse(pending));
     }
 
-    /** The one place that hands the file to the system installer, with a real message if it cannot. */
-    private static void openInstaller(Activity activity, Uri apk) {
+    /**
+     * The intent that opens the system installer. Built in one place so the action, the type and
+     * the read grant can be checked on their own.
+     */
+    static Intent installIntent(Context context, Uri apk) {
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setDataAndType(apk, APK_MIME);
+        // the installer runs in another app: it needs the read grant, and on Samsung's build it
+        // reads the file through the clip data rather than the data uri
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        intent.setClipData(android.content.ClipData.newRawUri("apk", apk));
+        return intent;
+    }
+
+    /** True while this app still needs the person's permission to install packages. */
+    static boolean needsInstallPermission(Context context) {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && !context.getPackageManager().canRequestPackageInstalls();
+    }
+
+    /**
+     * The one place that hands the file to the system installer. It never decides the installer is
+     * missing from what the phone reports: on Android 11 and later a package that is not visible
+     * answers "nothing can open this" even when the installer is right there, which is exactly how
+     * the «مش قادر أفتح المثبت» dialog used to appear. It tries the open, then the older install
+     * action, and only then says it could not.
+     */
+    private static void openInstaller(Activity activity, Uri apk) {
+        if (start(activity, installIntent(activity, apk))) {
+            return;
+        }
+        Intent legacy = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+        legacy.setData(apk);
+        legacy.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        legacy.setClipData(android.content.ClipData.newRawUri("apk", apk));
+        if (start(activity, legacy)) {
+            return;
+        }
+        askRetry(activity, apk);
+    }
+
+    private static boolean start(Activity activity, Intent intent) {
         try {
-            if (intent.resolveActivity(activity.getPackageManager()) == null) {
-                askRetry(activity, apk);
-                return;
-            }
             activity.startActivity(intent);
-        } catch (Throwable ignored) {
-            askRetry(activity, apk);
+            return true;
+        } catch (Throwable failure) {
+            return false;
         }
     }
 

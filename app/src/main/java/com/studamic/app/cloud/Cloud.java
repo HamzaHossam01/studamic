@@ -618,6 +618,100 @@ public final class Cloud {
         return userDoc().set(mine, SetOptions.merge());
     }
 
+    // ------------------------------------------------------- the owner's settings
+
+    /**
+     * What the owner may change afterwards: the same four answers the create form asks for.
+     * The public listing carries the name and follows the group in and out of the list.
+     */
+    public static Task<Void> updateGroupSettings(String gid, String name, boolean isPublic,
+                                                 int maxMembers, int weeklyGoalMinutes) {
+        if (gid == null || gid.isEmpty()) {
+            return null;
+        }
+        Map<String, Object> doc = new HashMap<>();
+        doc.put("name", name);
+        doc.put("isPublic", isPublic);
+        doc.put("maxMembers", Math.max(2, Math.min(50, maxMembers)));
+        doc.put("weeklyGoalMinutes", Math.max(60, weeklyGoalMinutes));
+        doc.put("updatedAt", System.currentTimeMillis());
+        DocumentReference ref = db().collection("groups").document(gid);
+        return ref.update(doc).continueWithTask(task -> {
+            DocumentReference listed = db().collection("publicGroups").document(gid);
+            if (isPublic) {
+                Map<String, Object> row = new HashMap<>();
+                row.put("groupId", gid);
+                row.put("name", name);
+                return listed.set(row, SetOptions.merge());
+            }
+            return listed.delete();
+        }).continueWithTask(task -> {
+            refreshBoard(gid);
+            return task;
+        });
+    }
+
+    /** A new join code, with the old one taken out of the way so it stops working. */
+    public static Task<String> regenerateInviteCode(final String gid, final String oldCode) {
+        final String code = newInviteCode();
+        Map<String, Object> pointer = new HashMap<>();
+        pointer.put("groupId", gid);
+        return db().collection("groupCodes").document(code).set(pointer)
+                .continueWithTask(task -> db().collection("groups").document(gid)
+                        .update("inviteCode", code))
+                .continueWith(task -> {
+                    db().collection("publicGroups").document(gid)
+                            .update("inviteCode", code)
+                            .addOnFailureListener(e -> { });
+                    if (oldCode != null && !oldCode.isEmpty()) {
+                        db().collection("groupCodes").document(oldCode).delete()
+                                .addOnFailureListener(e -> { });
+                    }
+                    return code;
+                });
+    }
+
+    /** Takes one person out of the group and gives their place back. */
+    public static Task<Void> removeMember(final String gid, String memberUid) {
+        final DocumentReference ref = db().collection("groups").document(gid);
+        return ref.collection("members").document(memberUid).delete()
+                .continueWithTask(task -> ref.update("memberCount", FieldValue.increment(-1)))
+                .continueWithTask(task -> {
+                    db().collection("publicGroups").document(gid)
+                            .update("memberCount", FieldValue.increment(-1))
+                            .addOnFailureListener(e -> { });
+                    return task;
+                });
+    }
+
+    /** Hands the group to another member; the old owner stays a member, with no way back alone. */
+    public static Task<Void> transferOwnership(String gid, String newUid, String newName) {
+        Map<String, Object> doc = new HashMap<>();
+        doc.put("ownerUid", newUid);
+        doc.put("ownerName", newName == null ? "" : newName);
+        doc.put("updatedAt", System.currentTimeMillis());
+        return db().collection("groups").document(gid).update(doc);
+    }
+
+    /** Deletes the group itself, its members, its listing, its code and its board row. */
+    public static Task<Void> deleteGroup(final String gid, String code) {
+        final DocumentReference ref = db().collection("groups").document(gid);
+        db().collection("publicGroups").document(gid).delete().addOnFailureListener(e -> { });
+        db().collection("groupBoard").document(gid).delete().addOnFailureListener(e -> { });
+        if (code != null && !code.isEmpty()) {
+            db().collection("groupCodes").document(code).delete().addOnFailureListener(e -> { });
+        }
+        return ref.collection("members").get().continueWithTask(task -> {
+            if (task.isSuccessful() && task.getResult() != null) {
+                for (DocumentSnapshot member : task.getResult().getDocuments()) {
+                    ref.collection("members").document(member.getId()).delete()
+                            .addOnFailureListener(e -> { });
+                }
+            }
+            return ref.delete();
+        });
+    }
+
     /** Ranking rows, biggest first, read straight from the group's members. */
     public static List<RankRow> rank(QuerySnapshot snapshot, int weeklyGoalMinutes) {
         List<RankRow> rows = new ArrayList<>();

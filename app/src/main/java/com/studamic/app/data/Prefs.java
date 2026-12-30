@@ -262,7 +262,9 @@ public class Prefs {
      * of starting from zero. Only ever raised.
      */
     public long lifetimeFloorMs() {
-        return number("lifetime_floor_ms", 0);
+        // a long, not an int: 500 hours is 1.8 billion milliseconds and anything past 597 hours
+        // would not fit in an int, so the ladder used to fall back to zero for a heavy user
+        return longNumber("lifetime_floor_ms", 0);
     }
 
     public void setLifetimeFloorMs(long ms) {

@@ -97,8 +97,15 @@ public final class AchievementBlocks {
         note.setPadding(0, Ui.dp(ctx, 2), 0, Ui.dp(ctx, 10));
 
         int reached = Ladder.reached(lifetimeMs);
-        for (int i = 0; i < Ladder.count(); i++) {
-            boolean has = i < reached;
+        if (reached <= 0) {
+            // nothing reached yet: the block is not drawn at all, rather than a list of levels
+            // nobody has
+            list.removeView(card);
+            return;
+        }
+        // only the levels already reached: the ones above are not shown as something still owed
+        for (int i = 0; i < reached && i < Ladder.count(); i++) {
+            boolean has = true;
             LinearLayout row = new LinearLayout(ctx);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
@@ -141,12 +148,11 @@ public final class AchievementBlocks {
             card.addView(row);
         }
 
-        long next = Ladder.nextHours(lifetimeMs);
-        String footer = reached >= Ladder.count()
-                ? ctx.getString(R.string.achievements_all_done)
-                : ctx.getString(R.string.ladder_next, Fmt.num(next));
-        TextView tail = lineTok(ctx, card, footer, R.attr.tok_ink_secondary, 12f, true);
-        tail.setPadding(0, Ui.dp(ctx, 8), 0, 0);
+        if (reached >= Ladder.count()) {
+            TextView tail = lineTok(ctx, card, ctx.getString(R.string.achievements_all_done),
+                    R.attr.tok_ink_secondary, 12f, true);
+            tail.setPadding(0, Ui.dp(ctx, 8), 0, 0);
+        }
     }
 
     public static void daily(Context ctx, LinearLayout list, int[] counts, boolean[] today) {
@@ -154,7 +160,14 @@ public final class AchievementBlocks {
         TextView note = lineTok(ctx, card, ctx.getString(R.string.achievements_days_note),
                 R.attr.tok_ink_label, 12f, false);
         note.setPadding(0, Ui.dp(ctx, 2), 0, Ui.dp(ctx, 10));
+        int shown = 0;
         for (int i = 0; i < DailyBadges.count(); i++) {
+            int timesNow = counts == null || i >= counts.length ? 0 : counts[i];
+            if (timesNow <= 0) {
+                // a step nobody has reached is not shown at all
+                continue;
+            }
+            shown++;
             LinearLayout row = new LinearLayout(ctx);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
@@ -194,6 +207,9 @@ public final class AchievementBlocks {
             }
             card.addView(row);
         }
+        if (shown == 0) {
+            list.removeView(card);
+        }
     }
 
     /** The owner's own page: the counts and today's marks come from the day-by-day history. */
@@ -202,6 +218,10 @@ public final class AchievementBlocks {
     }
 
     public static void calls(Context ctx, LinearLayout list, int answered) {
+        if (answered <= 0) {
+            // no invitation answered yet: nothing to show, and nothing to aim at
+            return;
+        }
         LinearLayout card = card(ctx, list, R.string.achievements_calls);
         TextView title = new TextView(ctx);
         title.setText(Calls.titleRes());
@@ -220,13 +240,11 @@ public final class AchievementBlocks {
         count.setPadding(0, Ui.dp(ctx, 3), 0, 0);
         card.addView(count);
 
-        int nextStep = Calls.nextTierAt(answered);
-        String progress = answered >= Calls.TIERS[Calls.TIERS.length - 1]
-                ? ctx.getString(R.string.achievements_all_done)
-                : ctx.getResources().getQuantityString(R.plurals.achievements_calls_next,
-                nextStep, Fmt.num(nextStep));
-        TextView note = lineTok(ctx, card, progress, R.attr.tok_ink_secondary, 12f, true);
-        note.setPadding(0, Ui.dp(ctx, 8), 0, 0);
+        if (answered >= Calls.TIERS[Calls.TIERS.length - 1]) {
+            TextView note = lineTok(ctx, card, ctx.getString(R.string.achievements_all_done),
+                    R.attr.tok_ink_secondary, 12f, true);
+            note.setPadding(0, Ui.dp(ctx, 8), 0, 0);
+        }
     }
 
     public static void level(Context ctx, LinearLayout list, int points) {
@@ -265,6 +283,7 @@ public final class AchievementBlocks {
             TextView line = lineTok(ctx, card, global, R.attr.tok_ink_secondary, 13f, true);
             line.setPadding(0, 0, 0, Ui.dp(ctx, 8));
         }
+        int shown = 0;
         for (com.studamic.app.data.Db.Subject subject : person.subjects) {
             Long total = person.subjectTotals.get(subject.id);
             if (total == null || total <= 0L) {
@@ -289,6 +308,10 @@ public final class AchievementBlocks {
             value.setTextColor(Tok.color(R.attr.tok_signal_ink));
             row.addView(value);
             card.addView(row);
+            shown++;
+        }
+        if (shown == 0) {
+            list.removeView(card);
         }
     }
 }

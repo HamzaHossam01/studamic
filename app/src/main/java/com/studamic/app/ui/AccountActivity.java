@@ -131,12 +131,12 @@ public class AccountActivity extends com.studamic.app.ui.StudamicActivity {
         if (name != null && !name.trim().isEmpty()) {
             Names.claim(name).addOnSuccessListener(bound -> prefs.setBoundName(bound));
         }
-        androidx.appcompat.app.AlertDialog dialog = ProfileSheet.show(this);
+        // The first screen after Google: the type and the username, then straight into the app.
+        // Required, so it is answered here once instead of being asked again from the groups tab.
+        androidx.appcompat.app.AlertDialog dialog = ProfileSheet.show(this, true, this::finishSetup);
         if (dialog == null) {
             finishSetup();
-            return;
         }
-        dialog.setOnDismissListener(d -> finishSetup());
     }
 
     private void finishSetup() {

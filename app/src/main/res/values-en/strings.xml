@@ -517,7 +517,6 @@
     <string name="groups_goal_label">Weekly goal (hours and minutes)</string>
     <string name="groups_goal_example">e.g. 10:00</string>
     <string name="groups_goal_pick">Pick from the clock</string>
-    <string name="groups_need_profile">Finish your profile first, so your friends know who you are.</string>
     <string name="groups_profile_now">Finish my profile</string>
     <string name="groups_owner_badge">Group owner</string>
     <string name="backup_none_title">No backup found</string>
@@ -612,7 +611,7 @@
     <string name="update_download_storage_failed">The update could not be saved to this device. Free some storage and try again.</string>
     <string name="update_download_timeout">The download waited too long for a response. Try again on a stable connection.</string>
     <string name="update_download_incomplete">The download stopped before it finished. The received part will be kept and resumed next time.</string>
-    <string name="update_download_integrity">The downloaded file did not match this app or its signing key. Nothing was installed.</string>
+    <string name="update_download_integrity">The downloaded file is not a valid APK — it was deleted. Try the download again.</string>
     <string name="update_not_newer">The downloaded file is not newer than the one you have</string>
     <string name="update_install_title">Install permission needed</string>
     <string name="update_install_permission">To install the update, allow Studamic to install apps from unknown sources, then come back and try again.</string>
@@ -731,7 +730,6 @@
     <string name="ladder_4">Professional</string>
     <string name="ladder_5">Legend</string>
     <string name="ladder_hours">%1$s hours</string>
-    <string name="ladder_next">Next badge at %1$s hours</string>
     <string name="achievements_title">Achievements</string>
     <string name="achievements_ladder">The hours ladder</string>
     <string name="achievements_level">Points level</string>
@@ -748,10 +746,6 @@
     <string name="achievements_days_note">Earned again every day you reach these hours, not once</string>
     <string name="day_badge_times">%1$s times</string>
     <string name="day_badge_today_yes">Today ✔</string>
-    <plurals name="achievements_calls_next">
-        <item quantity="one">Next step at %1$s answered invitation</item>
-        <item quantity="other">Next step at %1$s answered invitations</item>
-    </plurals>
     <plurals name="calls_answered">
         <item quantity="one">%1$d invitation answered</item>
         <item quantity="other">%1$d invitations answered</item>
@@ -852,4 +846,39 @@
     <string name="cards_import_failed">Could not read that file</string>
     <string name="list_and"> and </string>
     <string name="list_comma">, </string>
+    <string name="groups_settings_title">Group settings</string>
+    <string name="groups_settings_open">Group settings</string>
+    <string name="groups_settings_hint">Changes reach every member right away.</string>
+    <string name="groups_settings_save">Save changes</string>
+    <string name="groups_settings_saved">Changes saved</string>
+    <string name="groups_settings_failed">Could not save just now — try again</string>
+    <string name="groups_settings_owner_only">Only the group\'s owner can open this</string>
+    <string name="groups_settings_code">Join code</string>
+    <string name="groups_settings_new_code">New code</string>
+    <string name="groups_settings_code_changed">Code changed; the old one no longer works</string>
+    <string name="groups_settings_code_failed">Could not change the code just now — try again</string>
+    <string name="groups_settings_members">Members</string>
+    <string name="groups_settings_members_empty">No one else has joined yet</string>
+    <string name="groups_settings_you">You (%1$s)</string>
+    <string name="groups_settings_remove">Remove</string>
+    <string name="groups_settings_remove_title">Remove %1$s from the group?</string>
+    <string name="groups_settings_remove_body">They leave the group; nothing on their phone is affected.</string>
+    <string name="groups_settings_removed">Removed from the group</string>
+    <string name="groups_settings_remove_failed">Could not remove them just now — try again</string>
+    <string name="groups_settings_transfer">Transfer ownership</string>
+    <string name="groups_settings_transfer_title">Make %1$s the owner?</string>
+    <string name="groups_settings_transfer_body">Ownership leaves your hands and comes back only if the new owner hands it back.</string>
+    <string name="groups_settings_transferred">Ownership transferred</string>
+    <string name="groups_settings_transfer_failed">Could not transfer ownership just now — try again</string>
+    <string name="groups_settings_delete">Delete group</string>
+    <string name="groups_settings_delete_title">Delete “%1$s”?</string>
+    <string name="groups_settings_delete_body">The group is removed for every member, with its ranking. This cannot be undone.</string>
+    <string name="groups_settings_delete_ok">Delete</string>
+    <string name="groups_settings_deleted">Group deleted</string>
+    <string name="groups_settings_delete_failed">Could not delete the group just now — try again</string>
+    <string name="profile_name_rules">Username: 3 to 20 characters, lowercase letters, digits and _ only.</string>
+    <string name="profile_suggest">Suggest a username</string>
+    <string name="profile_name_free">This username is free and ready — you can change it if you like.</string>
+    <string name="update_ready_title">Studamic updated</string>
+    <string name="update_ready_body">The new version is ready — tap to open it.</string>
 </resources>

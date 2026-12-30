@@ -20,6 +20,15 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- the system installer, so the update hand-off is never reported as missing -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.INSTALL_PACKAGE" />
+            <data android:scheme="content" />
+        </intent>
     </queries>
 
     <application
@@ -81,6 +90,10 @@
             android:exported="false"
             android:theme="@style/Theme.Modaakara.ActionBar" />
 
+        <activity
+            android:name=".ui.GroupSettingsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Modaakara" />
         <activity
             android:name=".ui.TabOrderActivity"
             android:exported="false" />
@@ -186,6 +199,15 @@
             android:name=".ui.SkyActivity"
             android:exported="false"
             android:label="@string/sky_title" />
+
+        <!-- the update finished: open the new version instead of leaving the app closed -->
+        <receiver
+            android:name=".update.InstallReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"

@@ -187,6 +187,95 @@ public final class Names {
         return raw.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }
 
+    /** The rules shown before anyone types: 3 to 20 characters, a-z, 0-9 and _. */
+    public static final int USERNAME_MIN = 3;
+    public static final int USERNAME_MAX = 20;
+
+    /** True for a name that follows the rules the app states: lowercase Latin, digits, _. */
+    public static boolean validUsername(String raw) {
+        if (raw == null) {
+            return false;
+        }
+        // Length is read from what was typed, never from the shortened copy: a 21st character
+        // must refuse the name, not be quietly dropped and accepted.
+        String typed = raw.trim().toLowerCase(Locale.ROOT);
+        if (typed.length() < USERNAME_MIN || typed.length() > USERNAME_MAX) {
+            return false;
+        }
+        String clean = normalizeUsername(typed);
+        if (!clean.equals(typed)) {
+            // something had to be changed to reach the allowed shape, so it is not a valid name
+            return false;
+        }
+        if (isHandle(clean)) {
+            // the automatic shape belongs to the app, nobody may claim it as a chosen name
+            return false;
+        }
+        for (int i = 0; i < clean.length(); i++) {
+            char c = clean.charAt(i);
+            boolean ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+            if (!ok) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** What the person typed, brought to the allowed shape: lowercase, spaces to _, rest dropped. */
+    public static String normalizeUsername(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String lower = raw.trim().toLowerCase(Locale.ROOT);
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < lower.length() && out.length() < USERNAME_MAX; i++) {
+            char c = lower.charAt(i);
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_') {
+                out.append(c);
+            } else if (Character.isWhitespace(c)) {
+                out.append('_');
+            }
+        }
+        return out.toString();
+    }
+
+    /** A name that reads like a person, not a robot: a word, then four characters. */
+    public static String suggest() {
+        String[] words = {"focus", "study", "star", "sky", "book", "math", "pen", "note",
+                "goal", "smart", "quiet", "night", "line", "page"};
+        String alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+        java.util.Random random = new java.util.Random();
+        StringBuilder out = new StringBuilder(words[random.nextInt(words.length)]);
+        out.append('_');
+        for (int i = 0; i < 4; i++) {
+            out.append(alphabet.charAt(random.nextInt(alphabet.length())));
+        }
+        String candidate = out.toString();
+        return validUsername(candidate) ? candidate : "study_" + (System.nanoTime() % 1000L);
+    }
+
+    /** A suggestion that is also free: it checks the name before it offers it. */
+    public static Task<String> suggestFree() {
+        final TaskCompletionSource<String> source = new TaskCompletionSource<>();
+        trySuggestion(source, 0);
+        return source.getTask();
+    }
+
+    private static void trySuggestion(final TaskCompletionSource<String> source, final int attempt) {
+        if (attempt >= 4) {
+            source.setResult(suggest());
+            return;
+        }
+        final String candidate = suggest();
+        look(candidate).addOnSuccessListener(doc -> {
+            if (doc == null || !doc.exists()) {
+                source.setResult(candidate);
+            } else {
+                trySuggestion(source, attempt + 1);
+            }
+        }).addOnFailureListener(e -> source.setResult(candidate));
+    }
+
     /** A name that can be used as a document id and read on screen: no slash, no control marks. */
     public static boolean valid(String name) {
         String clean = normalize(name);

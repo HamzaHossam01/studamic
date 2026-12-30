@@ -585,7 +585,6 @@
     <string name="dw_min_many">%1$s دقيقة</string>
     <string name="dw_and">%1$s و %2$s</string>
     <string name="groups_goal_pick">اختار من الساعة</string>
-    <string name="groups_need_profile">لازم تكمّل ملفك الأول، عشان أصحابك يعرفوك.</string>
     <string name="groups_profile_now">كمّل ملفي</string>
     <string name="groups_owner_badge">مالك المجموعة</string>
     <string name="backup_none_title">مفيش نسخة على درايف</string>
@@ -624,7 +623,7 @@
     <string name="update_download_storage_failed">مقدرناش نحفظ التحديث على الجهاز. وفّر مساحة وجرب تاني.</string>
     <string name="update_download_timeout">التنزيل استنى وقت طويل من غير استجابة. جرّب تاني على اتصال مستقر.</string>
     <string name="update_download_incomplete">التنزيل وقف قبل ما يكتمل. هنحتفظ بالجزء اللي نزل ونكمّله في المحاولة الجاية.</string>
-    <string name="update_download_integrity">الملف اللي نزل مش مطابق لنسخة التطبيق أو توقيعها. مفيش حاجة اتثبّتت.</string>
+    <string name="update_download_integrity">الملف اللي نزل مش سليم (مش أبك) — اتمسح، جرّب التنزيل تاني.</string>
     <string name="update_not_newer">الملف اللي نزل مش أحدث من النسخة اللي عندك</string>
     <string name="update_install_title">محتاج إذن التثبيت</string>
     <string name="update_install_permission">عشان تثبّت التحديث، اسمح لستوداميك إنه يثبّت تطبيقات من مصادر غير معروفة، وبعدين ارجع وجرّب تاني.</string>
@@ -743,7 +742,6 @@
     <string name="ladder_4">محترف</string>
     <string name="ladder_5">أسطورة</string>
     <string name="ladder_hours">%1$s ساعة</string>
-    <string name="ladder_next">الشعار اللي بعده على %1$s ساعة</string>
     <string name="achievements_title">الإنجازات</string>
     <string name="achievements_ladder">سلم الساعات</string>
     <string name="achievements_level">المستوى بالنقاط</string>
@@ -760,10 +758,6 @@
     <string name="achievements_days_note">بيتاخد كل يوم توصل فيه الساعات دي، مش مرة واحدة</string>
     <string name="day_badge_times">%1$s مرة</string>
     <string name="day_badge_today_yes">النهارده ✔</string>
-    <plurals name="achievements_calls_next">
-        <item quantity="one">اللي بعده على %1$s دعوة متقبلة</item>
-        <item quantity="other">اللي بعده على %1$s دعوة متقبلة</item>
-    </plurals>
     <plurals name="calls_answered">
         <item quantity="zero">ولا دعوة اتقبلت</item>
         <item quantity="one">دعوة واحدة اتقبلت</item>
@@ -872,4 +866,39 @@
     <string name="cards_import_failed">مقدرتش أقرا الملف</string>
     <string name="list_and"> و</string>
     <string name="list_comma">، </string>
+    <string name="groups_settings_title">إعدادات المجموعة</string>
+    <string name="groups_settings_open">إعدادات المجموعة</string>
+    <string name="groups_settings_hint">التعديلات بتوصل لكل الأعضاء على طول.</string>
+    <string name="groups_settings_save">حفظ التعديلات</string>
+    <string name="groups_settings_saved">اتحفظت التعديلات</string>
+    <string name="groups_settings_failed">مش عارف أحفظ دلوقتي — جرّب تاني</string>
+    <string name="groups_settings_owner_only">الشاشة دي لمالك المجموعة بس</string>
+    <string name="groups_settings_code">كود الانضمام</string>
+    <string name="groups_settings_new_code">كود جديد</string>
+    <string name="groups_settings_code_changed">الكود اتغيّر، والقديم مش شغال خلاص</string>
+    <string name="groups_settings_code_failed">مش عارف أغيّر الكود دلوقتي — جرّب تاني</string>
+    <string name="groups_settings_members">الأعضاء</string>
+    <string name="groups_settings_members_empty">لسه مفيش أعضاء غيرك</string>
+    <string name="groups_settings_you">أنت (%1$s)</string>
+    <string name="groups_settings_remove">شيل</string>
+    <string name="groups_settings_remove_title">تشيل %1$s من المجموعة؟</string>
+    <string name="groups_settings_remove_body">هيخرج من المجموعة، واللي على موبايله مش هيتأثر.</string>
+    <string name="groups_settings_removed">اتشال من المجموعة</string>
+    <string name="groups_settings_remove_failed">مش عارف أشيله دلوقتي — جرّب تاني</string>
+    <string name="groups_settings_transfer">نقل الملكية</string>
+    <string name="groups_settings_transfer_title">تبقى %1$s مالك المجموعة؟</string>
+    <string name="groups_settings_transfer_body">الملكية بتخرج من إيدك، ومش هترجعلك غير لو المالك الجديد رجّعهالك.</string>
+    <string name="groups_settings_transferred">الملكية اتنقلت</string>
+    <string name="groups_settings_transfer_failed">مش عارف أنقل الملكية دلوقتي — جرّب تاني</string>
+    <string name="groups_settings_delete">حذف المجموعة</string>
+    <string name="groups_settings_delete_title">تحذف «%1$s»؟</string>
+    <string name="groups_settings_delete_body">المجموعة هتتشال لكل الأعضاء، والترتيب اللي جواها هيتشال معاها. مفيش رجوع بعد كده.</string>
+    <string name="groups_settings_delete_ok">احذف</string>
+    <string name="groups_settings_deleted">المجموعة اتحذفت</string>
+    <string name="groups_settings_delete_failed">مش عارف أحذف المجموعة دلوقتي — جرّب تاني</string>
+    <string name="profile_name_rules">اليوزرنيم: من ٣ لـ ٢٠ حرف، حروف إنجليزي صغيرة وأرقام و _ بس.</string>
+    <string name="profile_suggest">اقترح يوزرنيم</string>
+    <string name="profile_name_free">اليوزرنيم ده فاضي وجاهز — تقدر تغيّره لو حابب.</string>
+    <string name="update_ready_title">ستوداميك اتحدّث</string>
+    <string name="update_ready_body">النسخة الجديدة جاهزة — اضغط لتفتحها.</string>
 </resources>

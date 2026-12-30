@@ -51,8 +51,14 @@ public class GroupsFragment extends Fragment {
     private LinearLayout content;
     private Prefs prefs;
     private String groupId = "";
-    /** True while the create/join forms are open on top of a group the person already has. */
-    private boolean adding;
+    /**
+     * Which form is open under the list: none, the create form or the join form. One at a time,
+     * and it starts closed every time the screen is built.
+     */
+    private static final int FORM_NONE = 0;
+    private static final int FORM_CREATE = 1;
+    private static final int FORM_JOIN = 2;
+    private int form = FORM_NONE;
 
     /** Which of the three cards is open under the row. The groups card starts open. */
     public static final int CARD_GROUPS = 1;
@@ -80,6 +86,23 @@ public class GroupsFragment extends Fragment {
                     build();
                 }).addOnFailureListener(e -> toast(getString(R.string.groups_signin_failed)));
             });
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (hidden) {
+            // leaving the tab closes whatever form was open: it is not a place to come back to
+            form = FORM_NONE;
+        } else if (column != null) {
+            build();
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        form = FORM_NONE;
+        super.onDestroyView();
+    }
 
     @Nullable
     @Override
@@ -147,6 +170,14 @@ public class GroupsFragment extends Fragment {
         }
         column.setGravity(android.view.Gravity.TOP);
 
+        String myName = prefs.profileName();
+        if (myName == null || myName.trim().isEmpty()) {
+            // This tab is where a username is actually needed, so it is asked here and the tab
+            // opens by itself once the name is saved.
+            requireProfile(requireContext(), prefs, this::build);
+            return;
+        }
+
         java.util.List<String[]> groups = prefs.groups();
         groupId = prefs.cloudGroup();
         if (groupId.isEmpty() && !groups.isEmpty()) {
@@ -177,17 +208,19 @@ public class GroupsFragment extends Fragment {
             showGroupsList(groups);
         }
         showGroupActions();
-        if (adding) {
-            if (!groupId.isEmpty()) {
-                AppButton cancel = Ui.secondary(requireContext(), R.string.groups_cancel_add, 0);
-                cancel.setOnClickListener(v -> {
-                    adding = false;
-                    build();
-                });
-                content.addView(cancel, Ui.actionParams(requireContext()));
+        if (form != FORM_NONE) {
+            AppButton cancel = Ui.secondary(requireContext(), R.string.groups_cancel_add, 0);
+            cancel.setOnClickListener(v -> {
+                form = FORM_NONE;
+                build();
+            });
+            content.addView(cancel, Ui.actionParams(requireContext()));
+            // exactly one of the two forms, never both: the person asked for one thing
+            if (form == FORM_CREATE) {
+                showCreate();
+            } else {
+                showJoin();
             }
-            showCreate();
-            showJoin();
         } else if (!groupId.isEmpty()) {
             showGroup();
         }
@@ -651,7 +684,7 @@ public class GroupsFragment extends Fragment {
         final TextView meta = (TextView) card.getChildAt(1);
         card.setOnClickListener(v -> {
             prefs.setCloudGroup(gid);
-            adding = false;
+            form = FORM_NONE;
             build();
         });
 
@@ -666,6 +699,12 @@ public class GroupsFragment extends Fragment {
             int members = doc.contains("memberCount")
                     ? ((Number) doc.get("memberCount")).intValue() : 0;
             boolean owner = Cloud.uid().equals(doc.getString("ownerUid"));
+            if (owner) {
+                // Only the owner ever gets the gear: everyone else sees the card as it was.
+                addSettingsGear(card, v -> startActivity(new Intent(requireContext(),
+                        GroupSettingsActivity.class)
+                        .putExtra(GroupSettingsActivity.EXTRA_GROUP, gid)));
+            }
             name.setText(real == null || real.isEmpty() ? getString(R.string.groups_untitled) : real);
             Cloud.myMembership(gid).addOnSuccessListener(mine -> {
                 if (getContext() == null) {
@@ -708,12 +747,20 @@ public class GroupsFragment extends Fragment {
         cardParams.topMargin = Math.round(8 * density);
         card.setLayoutParams(cardParams);
 
+        LinearLayout head = new LinearLayout(context);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        // tagged so the owner's gear can be added beside the name once the group is read
+        head.setTag("group_card_header");
         TextView name = new TextView(context);
         name.setTextSize(15f);
         name.setTypeface(Typeface.DEFAULT_BOLD);
         name.setTextColor(Tok.color(R.attr.tok_ink_primary));
         name.setText(title);
-        card.addView(name);
+        head.addView(name, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        card.addView(head, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView line = new TextView(context);
         line.setTextSize(12f);
@@ -733,13 +780,43 @@ public class GroupsFragment extends Fragment {
         return card;
     }
 
+    /**
+     * The owner's gear beside a group's name. It is only ever added for the group's owner, so a
+     * member never sees a control they cannot use.
+     */
+    public static void addSettingsGear(LinearLayout card, android.view.View.OnClickListener open) {
+        android.view.View head = card.findViewWithTag("group_card_header");
+        if (!(head instanceof LinearLayout)) {
+            return;
+        }
+        android.content.Context context = card.getContext();
+        ImageView gear = new ImageView(context);
+        gear.setImageResource(R.drawable.ic_settings_gear);
+        gear.setColorFilter(Tok.color(R.attr.tok_ink_label));
+        gear.setContentDescription(context.getString(R.string.groups_settings_open));
+        gear.setBackgroundResource(selectableBackground(context));
+        int side = Ui.dp(context, 32);
+        gear.setPadding(Ui.dp(context, 7), Ui.dp(context, 7), Ui.dp(context, 7), Ui.dp(context, 7));
+        gear.setOnClickListener(open);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(side, side);
+        params.setMarginStart(Ui.dp(context, 8));
+        ((LinearLayout) head).addView(gear, params);
+    }
+
+    private static int selectableBackground(android.content.Context context) {
+        android.util.TypedValue value = new android.util.TypedValue();
+        context.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless,
+                value, true);
+        return value.resourceId;
+    }
+
     /** «مجموعة جديدة» و«انضم بكود» جنب بعض، تحت قائمة المجموعات. */
     private void showGroupActions() {
         content.addView(groupsActionsRow(requireContext(), () -> {
-            adding = true;
+            form = FORM_CREATE;
             build();
         }, () -> {
-            adding = true;
+            form = FORM_JOIN;
             build();
         }), new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -768,11 +845,11 @@ public class GroupsFragment extends Fragment {
     /** The groups this person is in, as chips: tap one to switch, tap the last one to add. */
     private View switcher(java.util.List<String[]> groups) {
         return switcherView(requireContext(), prefs, groupId, picked -> {
-            adding = false;
+            form = FORM_NONE;
             prefs.setCloudGroup(picked);
             build();
         }, () -> {
-            adding = true;
+            form = FORM_CREATE;
             build();
         });
     }
@@ -968,7 +1045,7 @@ public class GroupsFragment extends Fragment {
     }
 
     /** Hours and minutes, chosen by hand. */
-    private static void pickDuration(android.content.Context context, int current,
+    static void pickDuration(android.content.Context context, int current,
                                      final OnMinutes onMinutes) {
         LinearLayout box = new LinearLayout(context);
         box.setOrientation(LinearLayout.HORIZONTAL);
@@ -1000,7 +1077,10 @@ public class GroupsFragment extends Fragment {
         void on(int minutes);
     }
 
-    /** Signed in but no name yet: say so plainly, open the profile, and carry on afterwards. */
+    /**
+     * Signed in but no name yet: the username is asked here, where it is needed, and whatever the
+     * person was doing carries on by itself once it is saved. Nobody is sent to the settings.
+     */
     static void requireProfile(final android.content.Context context, final Prefs prefs,
                                final Runnable then) {
         String name = prefs.profileName();
@@ -1008,21 +1088,10 @@ public class GroupsFragment extends Fragment {
             then.run();
             return;
         }
-        Toast.makeText(context, R.string.groups_need_profile, Toast.LENGTH_LONG).show();
         if (!(context instanceof android.app.Activity)) {
             return;
         }
-        androidx.appcompat.app.AlertDialog dialog =
-                ProfileSheet.show((android.app.Activity) context);
-        if (dialog != null) {
-            dialog.setOnDismissListener(d -> {
-                prefs.setProfileAsked(true);
-                String after = prefs.profileName();
-                if (after != null && !after.trim().isEmpty()) {
-                    then.run();
-                }
-            });
-        }
+        ProfileSheet.show((android.app.Activity) context, true, then);
     }
 
     public static void headingInto(LinearLayout parent, android.content.Context context,
@@ -1333,7 +1402,7 @@ public class GroupsFragment extends Fragment {
         Cloud.leaveGroup(groupId);
         prefs.forgetGroup(groupId);
         groupId = prefs.cloudGroup();
-        adding = false;
+        form = FORM_NONE;
         build();
     }
 

@@ -629,7 +629,6 @@
     <string name="dw_min_many">%1$s minutes</string>
     <string name="dw_and">%1$s et %2$s</string>
     <string name="groups_goal_pick">Choisir depuis l\'horloge</string>
-    <string name="groups_need_profile">Terminez d\'abord votre profil, pour que vos amis sachent qui vous êtes.</string>
     <string name="groups_profile_now">Terminer mon profil</string>
     <string name="groups_owner_badge">Propriétaire du groupe</string>
     <string name="backup_none_title">Aucune sauvegarde trouvée</string>
@@ -668,7 +667,7 @@
     <string name="update_download_storage_failed">La mise à jour n\'a pas pu être enregistrée sur cet appareil. Libérez de l\'espace et réessayez.</string>
     <string name="update_download_timeout">Le téléchargement a attendu trop longtemps une réponse. Réessayez sur une connexion stable.</string>
     <string name="update_download_incomplete">Le téléchargement s\'est arrêté avant la fin. La partie reçue est gardée et reprendra la prochaine fois.</string>
-    <string name="update_download_integrity">Le fichier téléchargé ne correspond pas à cette application ou à sa clé de signature. Rien n\'a été installé.</string>
+    <string name="update_download_integrity">Le fichier téléchargé n\'est pas un APK valide — il a été supprimé. Relancez le téléchargement.</string>
     <string name="update_not_newer">Le fichier téléchargé n\'est pas plus récent que celui que vous avez</string>
     <string name="update_install_title">Autorisation d\'installation nécessaire</string>
     <string name="update_install_permission">Pour installer la mise à jour, autorisez Studamic à installer des applications de sources inconnues, puis revenez et réessayez.</string>
@@ -778,7 +777,6 @@
     <string name="ladder_4">Professionnel</string>
     <string name="ladder_5">Légende</string>
     <string name="ladder_hours">%1$s heures</string>
-    <string name="ladder_next">Prochain badge à %1$s heures</string>
     <string name="achievements_title">Réussites</string>
     <string name="achievements_ladder">L\'échelle des heures</string>
     <string name="achievements_level">Niveau de points</string>
@@ -818,10 +816,6 @@
     <string name="day_next_desc">Jour suivant</string>
     <string name="list_and"> et </string>
     <string name="list_comma">, </string>
-    <plurals name="achievements_calls_next">
-        <item quantity="one">Prochaine étape à %1$s invitation acceptée</item>
-        <item quantity="other">Prochaine étape à %1$s invitations acceptées</item>
-    </plurals>
     <plurals name="calls_answered">
         <item quantity="one">%1$d invitation acceptée</item>
         <item quantity="other">%1$d invitations acceptées</item>
@@ -838,4 +832,39 @@
         <item quantity="one">%1$d jour</item>
         <item quantity="other">%1$d jours</item>
     </plurals>
+    <string name="groups_settings_title">Paramètres du groupe</string>
+    <string name="groups_settings_open">Paramètres du groupe</string>
+    <string name="groups_settings_hint">Les modifications arrivent tout de suite à tous les membres.</string>
+    <string name="groups_settings_save">Enregistrer</string>
+    <string name="groups_settings_saved">Modifications enregistrées</string>
+    <string name="groups_settings_failed">Enregistrement impossible pour le moment — réessayez</string>
+    <string name="groups_settings_owner_only">Réservé au propriétaire du groupe</string>
+    <string name="groups_settings_code">Code d\'accès</string>
+    <string name="groups_settings_new_code">Nouveau code</string>
+    <string name="groups_settings_code_changed">Code changé ; l\'ancien ne fonctionne plus</string>
+    <string name="groups_settings_code_failed">Changement du code impossible pour le moment — réessayez</string>
+    <string name="groups_settings_members">Membres</string>
+    <string name="groups_settings_members_empty">Personne d\'autre pour le moment</string>
+    <string name="groups_settings_you">Vous (%1$s)</string>
+    <string name="groups_settings_remove">Retirer</string>
+    <string name="groups_settings_remove_title">Retirer %1$s du groupe ?</string>
+    <string name="groups_settings_remove_body">La personne quitte le groupe ; rien ne change sur son téléphone.</string>
+    <string name="groups_settings_removed">Retiré du groupe</string>
+    <string name="groups_settings_remove_failed">Retrait impossible pour le moment — réessayez</string>
+    <string name="groups_settings_transfer">Transférer la propriété</string>
+    <string name="groups_settings_transfer_title">Donner la propriété à %1$s ?</string>
+    <string name="groups_settings_transfer_body">La propriété vous échappe et ne revient que si le nouveau propriétaire vous la rend.</string>
+    <string name="groups_settings_transferred">Propriété transférée</string>
+    <string name="groups_settings_transfer_failed">Transfert impossible pour le moment — réessayez</string>
+    <string name="groups_settings_delete">Supprimer le groupe</string>
+    <string name="groups_settings_delete_title">Supprimer « %1$s » ?</string>
+    <string name="groups_settings_delete_body">Le groupe est supprimé pour tous les membres, avec son classement. Impossible de revenir en arrière.</string>
+    <string name="groups_settings_delete_ok">Supprimer</string>
+    <string name="groups_settings_deleted">Groupe supprimé</string>
+    <string name="groups_settings_delete_failed">Suppression impossible pour le moment — réessayez</string>
+    <string name="profile_name_rules">Nom d\'utilisateur : 3 à 20 caractères, lettres minuscules, chiffres et _ uniquement.</string>
+    <string name="profile_suggest">Proposer un nom d\'utilisateur</string>
+    <string name="profile_name_free">Ce nom d\'utilisateur est libre — vous pouvez le changer si vous voulez.</string>
+    <string name="update_ready_title">Studamic mis à jour</string>
+    <string name="update_ready_body">La nouvelle version est prête — appuyez pour l\'ouvrir.</string>
 </resources>
