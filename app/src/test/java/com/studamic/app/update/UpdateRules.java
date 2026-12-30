@@ -139,7 +139,10 @@ public class UpdateRules {
     @Test
     public void aSkippedReleaseStaysSkipped() {
         Updater.Update update = Updater.parse(release("v1.0.4", "", "Studamic-1.0.4"));
-        assertFalse(Updater.shouldOffer(update, 72, "1.0.3", 0L, null, "v1.0.4"));
+        assertFalse("the file he put off is not offered again",
+                Updater.shouldOffer(update, 72, "1.0.3", 0L, null, update.key()));
+        assertTrue("a skip left over from an older build hides nothing",
+                Updater.shouldOffer(update, 72, "1.0.3", 0L, null, "v1.0.4"));
         assertTrue(Updater.shouldOffer(update, 72, "1.0.3", 0L, null, "v1.0.3"));
     }
 

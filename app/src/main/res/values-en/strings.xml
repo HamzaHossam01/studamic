@@ -597,6 +597,9 @@
     <string name="day_next_glyph">›</string>
     <string name="update_row">Check for updates</string>
     <string name="update_checking">Checking for updates…</string>
+    <string name="update_versions">You have %1$s (build %2$d) - available: %3$s</string>
+    <string name="update_latest_now">You are on the newest version - you have %1$s (build %2$d), the release has %3$s</string>
+    <string name="update_available_build">%1$s (build %2$d)</string>
     <string name="update_title">A new version is ready</string>
     <string name="update_body">Download and install it? Nothing is downloaded or installed without your OK.</string>
     <string name="update_download">Download</string>

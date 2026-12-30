@@ -145,6 +145,14 @@ public final class Updater {
         /** The file's sha256 as GitHub reports it, or null when the release did not say. */
         public final String sha256;
 
+        /**
+         * What this exact file is. A skip is remembered against it, so «لاحقًا» on one build never
+         * hides the next one uploaded onto the same release tag.
+         */
+        public String key() {
+            return tag + "|" + (sha256 != null ? sha256 : String.valueOf(updatedAt));
+        }
+
         Update(int versionCode, String tag, String apkUrl, String notes, long size,
                long updatedAt, String sha256) {
             this.versionCode = versionCode;
@@ -168,12 +176,14 @@ public final class Updater {
         if (System.currentTimeMillis() - last < QUIET_INTERVAL_MS) {
             return;
         }
-        prefs.setUpdateCheckedAt(System.currentTimeMillis());
         new Thread(() -> {
             Update update = fetch();
             if (update == null) {
                 return;
             }
+            // Only a release that was actually read spends the twelve hours, so a failed check is
+            // tried again instead of hiding the next one for half a day.
+            new Prefs(ctx).setUpdateCheckedAt(System.currentTimeMillis());
             if (!shouldOffer(update, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME,
                     installedAt(ctx), installedSha256(ctx), new Prefs(ctx).updateSkipped())) {
                 return;
@@ -210,10 +220,12 @@ public final class Updater {
                         android.widget.Toast.makeText(activity, R.string.update_failed,
                                 android.widget.Toast.LENGTH_LONG).show();
                     } else if (!shouldOffer(update, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME,
-                            installedAt(activity), installedSha256(activity),
-                            new Prefs(activity).updateSkipped())) {
-                        // the same build is not an update, whatever the release advertises
-                        android.widget.Toast.makeText(activity, R.string.update_latest,
+                            installedAt(activity), installedSha256(activity), null)) {
+                        // He asked, so he is told exactly what he is on and what the release says.
+                        android.widget.Toast.makeText(activity,
+                                activity.getString(R.string.update_latest_now,
+                                        BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE,
+                                        available(activity, update)),
                                 android.widget.Toast.LENGTH_LONG).show();
                     } else {
                         prompt(activity, update);
@@ -376,15 +388,25 @@ public final class Updater {
         if (update.sha256 != null && localSha256 != null && update.sha256.equals(localSha256)) {
             return false;
         }
-        if (update.versionCode > 0 && update.versionCode > localCode) {
-            return true;
+        if (update.versionCode > 0) {
+            // The release states its build number: that decides, and a stale asset never wins
+            // over the copy on the phone just because it was re-uploaded.
+            return update.versionCode > localCode;
         }
         int[] remote = version(update.tag);
         int[] local = version(localName);
         if (remote != null && local != null && compare(remote, local) > 0) {
             return true;
         }
-        // رفعة جديدة على نفس الريليز: الملف أحدث من النسخة المتثبتة.
+        if (remote != null && local != null && compare(remote, local) < 0) {
+            return false;
+        }
+        // Same version name and no build number in the release: the file on the release is what
+        // tells us it was replaced. A different digest means a different APK, and a file put up
+        // after this copy was installed is newer than the copy.
+        if (update.sha256 != null && localSha256 != null) {
+            return true;
+        }
         return update.updatedAt > 0L && update.updatedAt > localUpdatedAt;
     }
 
@@ -449,7 +471,8 @@ public final class Updater {
         if (!isNewer(update, localCode, localName, localUpdatedAt, localSha256)) {
             return false;
         }
-        return skippedTag == null || !skippedTag.equals(update.tag);
+        // A skip is remembered for one file, not for the tag: the same tag carries every fix.
+        return skippedTag == null || !skippedTag.equals(update.key());
     }
 
     static boolean isNewer(int candidate, int current) {
@@ -498,6 +521,14 @@ public final class Updater {
         title.setTextColor(Tok.color(R.attr.tok_ink_primary));
         box.addView(title);
 
+        TextView versions = new TextView(ctx);
+        versions.setText(activity.getString(R.string.update_versions,
+                BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, available(activity, update)));
+        versions.setTextSize(13f);
+        versions.setTextColor(Tok.color(R.attr.tok_signal_ink));
+        versions.setPadding(0, dp(ctx, 6), 0, 0);
+        box.addView(versions);
+
         TextView body = new TextView(ctx);
         body.setText(R.string.update_body);
         body.setTextSize(14f);
@@ -536,10 +567,22 @@ public final class Updater {
             download(activity, update);
         });
         later.setOnClickListener(v -> {
-            new Prefs(activity.getApplicationContext()).setUpdateSkipped(update.tag);
+            new Prefs(activity.getApplicationContext()).setUpdateSkipped(update.key());
             dialog.dismiss();
         });
         dialog.show();
+    }
+
+    /** What the release carries: its build number when it states one, else its tag. */
+    static String available(android.content.Context context, Update update) {
+        if (update == null) {
+            return "";
+        }
+        if (update.versionCode > 0) {
+            return context.getString(R.string.update_available_build, update.tag,
+                    update.versionCode);
+        }
+        return update.tag;
     }
 
     private static int dp(android.content.Context context, int value) {

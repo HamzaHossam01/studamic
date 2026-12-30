@@ -609,6 +609,9 @@
     <string name="day_next_glyph">‹</string>
     <string name="update_row">ابحث عن تحديثات</string>
     <string name="update_checking">بيدوّر على تحديثات…</string>
+    <string name="update_versions">عندك %1$s (بنية %2$d) · المتاح %3$s</string>
+    <string name="update_latest_now">إنت على أحدث نسخة — عندك %1$s (بنية %2$d)، والريل عليه %3$s</string>
+    <string name="update_available_build">%1$s (بنية %2$d)</string>
     <string name="update_title">فيه نسخة أحدث</string>
     <string name="update_body">تحب تنزّلها وتثبّتها؟ مفيش حاجة هتتنزّل ولا هتتثبّت غير لما توافق.</string>
     <string name="update_download">نزّل</string>
