@@ -44,7 +44,9 @@ public class UpdatePromptTest {
                 + "\"name\":\"Studamic-1.0.4.apk\",\"state\":\"uploaded\",\"size\":10,"
                 + "\"browser_download_url\":\"https://github.com/HamzaHossam01/studamic/releases/download/v1.0.4/Studamic-1.0.4.apk\"}]}");
         assertNotNull(update);
-        assertFalse("a skipped release stays skipped",
+        assertFalse("a skipped file stays skipped",
+                Updater.shouldOffer(update, 72, "1.0.3", 0L, null, update.key()));
+        assertTrue("a skip left over from an older build never hides the next one",
                 Updater.shouldOffer(update, 72, "1.0.3", 0L, null, "v1.0.4"));
         assertTrue(Updater.shouldOffer(update, 72, "1.0.3", 0L, null, null));
     }

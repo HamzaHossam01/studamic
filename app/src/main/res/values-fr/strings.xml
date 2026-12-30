@@ -653,6 +653,8 @@
     <string name="day_next_glyph">›</string>
     <string name="update_row">Vérifier les mises à jour</string>
     <string name="update_checking">Vérification des mises à jour…</string>
+    <string name="update_versions">Tu as %1$s (build %2$d) ; disponible : %3$s</string>
+    <string name="update_latest_now">Tu es sur la dernière version : tu as %1$s (build %2$d), la release propose %3$s</string>
     <string name="update_title">Une nouvelle version est prête</string>
     <string name="update_body">La télécharger et l\'installer ? Rien n\'est téléchargé ni installé sans votre accord.</string>
     <string name="update_download">Télécharger</string>

@@ -24,6 +24,15 @@ public class InstallReceiver extends BroadcastReceiver {
                 || !Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
             return;
         }
+        // The new copy starts clean: no old skip, no old check time, no stale pending file.
+        try {
+            com.studamic.app.data.Prefs prefs = new com.studamic.app.data.Prefs(context);
+            prefs.setUpdateCheckedAt(0L);
+            prefs.setUpdateSkipped("");
+            prefs.setPendingInstall("");
+        } catch (Throwable ignored) {
+            // a preference that would not clear is never worth a crash
+        }
         try {
             Intent open = new Intent(context, MainActivity.class);
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
