@@ -1,0 +1,251 @@
+rules_version = '2';
+
+service cloud.firestore {
+match /databases/{database}/documents {
+
+function signedIn() {
+return request.auth != null;
+}
+
+function memberDoc(gid) {
+return /databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid);
+}
+
+function isMember(gid) {
+return signedIn() && exists(memberDoc(gid));
+}
+
+function isOwner(gid) {
+return signedIn()
+&& get(/databases/$(database)/documents/groups/$(gid)).data.ownerUid == request.auth.uid;
+}
+
+// The one shape an invitation may have, wherever it is written.
+function isInviteRow(id) {
+return id == request.resource.data.groupId + '_' + request.resource.data.toUid
+&& request.resource.data.fromUid == request.auth.uid
+&& request.resource.data.status == 'pending'
+&& request.resource.data.groupId is string
+&& request.resource.data.toUid is string
+&& request.resource.data.toUsername is string
+&& request.resource.data.groupName is string
+&& request.resource.data.fromName is string
+&& request.resource.data.createdAt is int
+&& exists(memberDoc(request.resource.data.groupId));
+}
+
+match /users/{uid} {
+allow get, list: if signedIn() && request.auth.uid == uid;
+allow create, update: if signedIn() && request.auth.uid == uid;
+allow delete: if false;
+}
+
+// A code points at one group. You need the code itself to read it, and nobody can list
+// this collection, so private groups can never be counted up.
+match /groupCodes/{code} {
+allow get: if signedIn();
+allow create: if signedIn() && request.resource.data.groupId is string;
+allow delete: if signedIn()
+&& get(/databases/$(database)/documents/groups/$(resource.data.groupId)).data.ownerUid
+== request.auth.uid;
+allow list, update: if false;
+}
+
+// Only a group its owner marked public is written here. It carries no member names.
+match /publicGroups/{gid} {
+allow get: if signedIn();
+allow list: if signedIn() && request.query.limit <= 30;
+allow create: if signedIn() && isOwner(gid)
+&& request.resource.data.groupId == gid
+&& request.resource.data.name is string
+&& request.resource.data.inviteCode is string
+&& request.resource.data.memberCount is int;
+allow update: if signedIn() && (
+isOwner(gid)
+|| (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+&& request.resource.data.memberCount == resource.data.memberCount + 1)
+|| (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+&& request.resource.data.memberCount == resource.data.memberCount - 1)
+);
+allow delete: if signedIn() && isOwner(gid);
+}
+
+match /groups/{gid} {
+// No listing at all. A group is reached by its id, which only a code or the public
+// index hands out.
+allow get: if signedIn();
+
+allow create: if signedIn()
+&& request.resource.data.ownerUid == request.auth.uid
+&& request.resource.data.name is string
+&& request.resource.data.name.size() > 0
+&& request.resource.data.name.size() <= 60
+&& request.resource.data.inviteCode is string
+&& request.resource.data.inviteCode.size() == 6
+&& request.resource.data.isPublic is bool
+&& request.resource.data.maxMembers is int
+&& request.resource.data.maxMembers >= 2
+&& request.resource.data.maxMembers <= 50
+&& request.resource.data.weeklyGoalMinutes is int
+&& request.resource.data.weeklyGoalMinutes >= 60
+&& request.resource.data.memberCount is int
+&& request.resource.data.memberCount == 1
+&& request.resource.data.createdAt is int;
+
+allow update: if signedIn() && (
+// The owner changes the name, the member limit, the weekly goal, the join code or the
+// public flag, and may hand the group to someone who is already a member of it.
+// createdAt and memberCount never move in this branch.
+(resource.data.ownerUid == request.auth.uid
+&& request.resource.data.createdAt == resource.data.createdAt
+&& request.resource.data.memberCount == resource.data.memberCount
+&& (request.resource.data.ownerUid == resource.data.ownerUid
+|| (request.resource.data.ownerUid is string
+&& exists(/databases/$(database)/documents/groups/$(gid)/members/$(request.resource.data.ownerUid)))))
+||
+// The owner takes one person out of the group: the count drops by exactly one.
+(resource.data.ownerUid == request.auth.uid
+&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+&& request.resource.data.memberCount == resource.data.memberCount - 1)
+||
+(!isMember(gid)
+&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+&& request.resource.data.memberCount == resource.data.memberCount + 1
+&& request.resource.data.memberCount <= resource.data.maxMembers)
+||
+(isMember(gid)
+&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+&& request.resource.data.memberCount == resource.data.memberCount - 1)
+);
+
+allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+match /members/{uid} {
+allow get: if signedIn() && (request.auth.uid == uid || isMember(gid));
+allow list: if signedIn() && isMember(gid);
+allow create, update: if signedIn() && request.auth.uid == uid
+&& request.resource.data.name is string
+&& request.resource.data.monthMinutes is int
+&& request.resource.data.studying is bool;
+// A member leaves, or the owner takes them out of the group.
+allow delete: if signedIn() && (request.auth.uid == uid
+|| get(/databases/$(database)/documents/groups/$(gid)).data.ownerUid == request.auth.uid);
+}
+}
+
+// The name bound to an account: the document id is the name itself, so two accounts can
+// never hold the same one. Nothing is ever listed, and a name never changes hands.
+match /names/{name} {
+allow get: if signedIn();
+allow list: if false;
+allow create: if signedIn()
+&& request.resource.data.uid == request.auth.uid
+&& !exists(/databases/$(database)/documents/names/$(name));
+allow update, delete: if false;
+}
+
+// An invitation sits at a known address (group plus person), is written only by a member
+// of that group, and only the invited person can answer it.
+match /invites/{id} {
+allow get: if signedIn() && (resource == null
+|| resource.data.toUid == request.auth.uid
+|| resource.data.fromUid == request.auth.uid);
+allow list: if signedIn() && (resource.data.toUid == request.auth.uid
+|| resource.data.fromUid == request.auth.uid);
+allow create: if signedIn() && isInviteRow(id);
+allow update: if signedIn() && (
+(request.auth.uid == resource.data.toUid
+&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'answeredAt'])
+&& request.resource.data.status in ['accepted', 'declined']
+&& request.resource.data.answeredAt is int)
+|| (request.auth.uid == resource.data.fromUid
+&& resource.data.status != 'pending'
+&& isInviteRow(id))
+);
+allow delete: if false;
+}
+
+// The app-wide group ranking. A group's own members keep its row current.
+// Whether this person wants study invitations at all. The flag is readable by anyone signed
+// in so a sender can say why nothing was sent, and the nudge rule below reads it too, so a
+// sender on an older build is refused by the server as well.
+match /invitePrefs/{uid} {
+allow get, list: if signedIn();
+allow create, update: if signedIn() && request.auth.uid == uid;
+allow delete: if false;
+}
+
+// «دعوة للاجتهاد»: one member asking another to leave the distractions. Only the sender may
+// create one, only for a real account that has not muted invitations, and only the person who
+// received it may mark it answered - and then only that one field.
+match /nudges/{nudgeId} {
+allow get, list: if signedIn()
+&& (request.auth.uid == resource.data.fromUid || request.auth.uid == resource.data.toUid);
+allow create: if signedIn()
+&& request.resource.data.fromUid == request.auth.uid
+&& request.resource.data.toUid is string
+&& request.resource.data.toUid != request.auth.uid
+&& request.resource.data.status == 'sent'
+&& request.resource.data.createdAt is int
+&& request.resource.data.fromName is string
+&& nudgeId == request.auth.uid + '_' + request.resource.data.toUid + '_' + string(request.resource.data.createdAt)
+&& !(exists(/databases/$(database)/documents/invitePrefs/$(request.resource.data.toUid))
+&& get(/databases/$(database)/documents/invitePrefs/$(request.resource.data.toUid)).data.muted == true);
+allow update: if signedIn()
+&& request.auth.uid == resource.data.toUid
+&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'answeredAt'])
+&& request.resource.data.status == 'answered'
+&& request.resource.data.answeredAt is int;
+allow delete: if false;
+}
+
+match /groupBoard/{gid} {
+allow read: if true;
+allow write: if signedIn() && isMember(gid)
+&& request.resource.data.keys().hasOnly(['name', 'memberCount', 'monthMinutes', 'monthKey', 'updatedAt'])
+&& request.resource.data.name is string
+&& request.resource.data.name.size() <= 60
+&& request.resource.data.memberCount is int
+&& request.resource.data.memberCount >= 1
+&& request.resource.data.memberCount <= 50
+&& request.resource.data.monthMinutes is int
+&& request.resource.data.monthMinutes >= 0
+&& request.resource.data.monthMinutes <= 100000000
+&& request.resource.data.monthKey is string
+&& request.resource.data.monthKey.size() == 7
+&& request.resource.data.updatedAt is timestamp;
+allow delete: if signedIn() && isOwner(gid);
+}
+
+// The daily people ranking. A person writes only their own row, with only those fields.
+match /peopleBoard/{uid} {
+allow read: if true;
+allow write: if signedIn() && request.auth.uid == uid
+&& request.resource.data.keys().hasOnly(['name', 'handle', 'dayMinutes', 'dayKey', 'updatedAt'])
+&& request.resource.data.name is string
+&& request.resource.data.name.size() <= 60
+&& request.resource.data.handle is string
+&& request.resource.data.handle.size() <= 40
+&& request.resource.data.dayMinutes is int
+&& request.resource.data.dayMinutes >= 0
+&& request.resource.data.dayMinutes <= 1440000
+&& request.resource.data.dayKey is string
+&& request.resource.data.dayKey.size() == 10
+&& request.resource.data.updatedAt is timestamp;
+}
+
+// The server clock the app reads so a board period never comes from the phone. A client may
+// stamp the current server time on that one document, and nothing else.
+match /meta/{doc} {
+allow read: if true;
+allow write: if signedIn()
+&& doc == 'time'
+&& request.resource.data.keys().hasOnly(['at'])
+&& request.resource.data.at == request.time;
+}
+
+match /{document=**} {
+allow read, write: if false;
+}
+}
+}
