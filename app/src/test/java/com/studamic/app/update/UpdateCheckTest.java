@@ -73,7 +73,11 @@ public class UpdateCheckTest {
 
     @Test
     public void whatTheReleaseCarriesIsSaidPlainly() {
-        assertEquals("v1.0.6 (build 89)", Updater.available(update(89, "v1.0.6", 1L, "s")));
-        assertEquals("v1.0.6", Updater.available(update(0, "v1.0.6", 1L, "s")));
+        android.content.Context context =
+                androidx.test.core.app.ApplicationProvider.getApplicationContext();
+        assertEquals(context.getString(com.studamic.app.R.string.update_available_build,
+                        "v1.0.6", 89),
+                Updater.available(context, update(89, "v1.0.6", 1L, "s")));
+        assertEquals("v1.0.6", Updater.available(context, update(0, "v1.0.6", 1L, "s")));
     }
 }

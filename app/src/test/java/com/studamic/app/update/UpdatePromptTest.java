@@ -51,6 +51,65 @@ public class UpdatePromptTest {
         assertTrue(Updater.shouldOffer(update, 72, "1.0.3", 0L, null, null));
     }
 
+    /** The prompt as it reads now: what is on the phone, and what the release carries. */
+    @Test
+    public void thePromptSaysBothVersions() throws Exception {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+        shadowOf(Looper.getMainLooper()).idle();
+        java.lang.reflect.Constructor<Updater.Update> ctor = Updater.Update.class
+                .getDeclaredConstructor(int.class, String.class, String.class, String.class,
+                        long.class, long.class, String.class);
+        ctor.setAccessible(true);
+        Updater.Update update = ctor.newInstance(89, "v1.0.6",
+                "https://github.com/HamzaHossam01/studamic/releases/download/v1.0.6/Studamic-1.0.6.apk",
+                "", 10375709L, 0L, "sha-new");
+        java.lang.reflect.Method prompt = Updater.class.getDeclaredMethod("prompt",
+                android.app.Activity.class, Updater.Update.class);
+        prompt.setAccessible(true);
+        prompt.invoke(null, activity, update);
+        shadowOf(Looper.getMainLooper()).idle();
+        android.app.Dialog dialog = ShadowDialog.getLatestDialog();
+        org.junit.Assert.assertNotNull("the prompt opens", dialog);
+        android.view.View decor = dialog.getWindow().getDecorView();
+        decor.measure(android.view.View.MeasureSpec.makeMeasureSpec(728,
+                        android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(1200,
+                        android.view.View.MeasureSpec.AT_MOST));
+        decor.layout(0, 0, decor.getMeasuredWidth(), decor.getMeasuredHeight());
+        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(
+                Math.max(1, decor.getMeasuredWidth()), Math.max(1, decor.getMeasuredHeight()),
+                android.graphics.Bitmap.Config.ARGB_8888);
+        bitmap.eraseColor(0xFFF6F1E7);
+        decor.draw(new android.graphics.Canvas(bitmap));
+        try (FileOutputStream stream =
+                     new FileOutputStream(new File("/tmp/update-prompt-versions-ar.png"))) {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream);
+        }
+        StringBuilder text = new StringBuilder();
+        collect(decor, text);
+        org.junit.Assert.assertTrue("the phone's version is named: " + text,
+                text.toString().contains(com.studamic.app.BuildConfig.VERSION_NAME));
+        org.junit.Assert.assertTrue("the phone's build number is named: " + text,
+                text.toString().contains(String.valueOf(com.studamic.app.BuildConfig.VERSION_CODE)));
+        org.junit.Assert.assertTrue("the release's build number is named: " + text,
+                text.toString().contains("بنية 89"));
+    }
+
+    private static void collect(android.view.View view, StringBuilder out) {
+        if (view instanceof android.widget.TextView) {
+            CharSequence value = ((android.widget.TextView) view).getText();
+            if (value != null) {
+                out.append(value).append('\n');
+            }
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                collect(group.getChildAt(i), out);
+            }
+        }
+    }
+
     @Test
     public void thePromptOpensAndDrawsWhenAnUpdateIsOffered() throws Exception {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();

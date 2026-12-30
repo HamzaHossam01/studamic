@@ -225,7 +225,7 @@ public final class Updater {
                         android.widget.Toast.makeText(activity,
                                 activity.getString(R.string.update_latest_now,
                                         BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE,
-                                        available(update)),
+                                        available(activity, update)),
                                 android.widget.Toast.LENGTH_LONG).show();
                     } else {
                         prompt(activity, update);
@@ -523,7 +523,7 @@ public final class Updater {
 
         TextView versions = new TextView(ctx);
         versions.setText(activity.getString(R.string.update_versions,
-                BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, available(update)));
+                BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, available(activity, update)));
         versions.setTextSize(13f);
         versions.setTextColor(Tok.color(R.attr.tok_signal_ink));
         versions.setPadding(0, dp(ctx, 6), 0, 0);
@@ -574,12 +574,13 @@ public final class Updater {
     }
 
     /** What the release carries: its build number when it states one, else its tag. */
-    static String available(Update update) {
+    static String available(android.content.Context context, Update update) {
         if (update == null) {
             return "";
         }
         if (update.versionCode > 0) {
-            return update.tag + " (build " + update.versionCode + ")";
+            return context.getString(R.string.update_available_build, update.tag,
+                    update.versionCode);
         }
         return update.tag;
     }
