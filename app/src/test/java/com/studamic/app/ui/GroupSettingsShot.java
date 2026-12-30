@@ -118,12 +118,12 @@ public class GroupSettingsShot {
         column.setPadding(pad, pad, pad, pad);
 
         LinearLayout owned = GroupsFragment.groupCardView(activity, "شلة المذاكرة",
-                "مالك المجموعة · ١٢ عضو · ١٠ ساعات", true);
+                GroupsFragment.cardMeta(activity, true, 4, 600L), true);
         GroupsFragment.addSettingsGear(owned, v -> { });
         column.addView(owned);
 
         LinearLayout plain = GroupsFragment.groupCardView(activity, "مجموعة تانية",
-                "عضو · ٤ أعضاء · ٣ ساعات", false);
+                GroupsFragment.cardMeta(activity, false, 12, 180L), false);
         column.addView(plain);
 
         shoot(column, "group-card-gear-ar");

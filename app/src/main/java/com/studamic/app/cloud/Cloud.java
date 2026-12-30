@@ -694,22 +694,69 @@ public final class Cloud {
     }
 
     /** Deletes the group itself, its members, its listing, its code and its board row. */
+    /** A row that pointed at the group but could not be cleared once the group itself went. */
+    public interface DeleteReport {
+        void onLeftover(String what, Exception error);
+    }
+
     public static Task<Void> deleteGroup(final String gid, String code) {
+        return deleteGroup(gid, code, null);
+    }
+
+    /**
+     * Ends the group. The rows that point at it are cleared first, while the group is still there:
+     * the rules that guard them ask the group who its owner is, and that question needs the group
+     * to exist. The group itself goes last, and its result is what the screen reports. A row the
+     * rules refuse is logged and reported, never dropped in silence.
+     */
+    public static Task<Void> deleteGroup(final String gid, String code,
+                                         final DeleteReport report) {
         final DocumentReference ref = db().collection("groups").document(gid);
-        db().collection("publicGroups").document(gid).delete().addOnFailureListener(e -> { });
-        db().collection("groupBoard").document(gid).delete().addOnFailureListener(e -> { });
-        if (code != null && !code.isEmpty()) {
-            db().collection("groupCodes").document(code).delete().addOnFailureListener(e -> { });
+        final String joinCode = code == null ? "" : code;
+        java.util.List<Task<Void>> clears = new java.util.ArrayList<>();
+        clears.add(dropRow(db().collection("publicGroups").document(gid), "publicGroups", report));
+        clears.add(dropRow(db().collection("groupBoard").document(gid), "groupBoard", report));
+        if (!joinCode.isEmpty()) {
+            clears.add(dropRow(db().collection("groupCodes").document(joinCode), "groupCodes",
+                    report));
         }
-        return ref.collection("members").get().continueWithTask(task -> {
-            if (task.isSuccessful() && task.getResult() != null) {
-                for (DocumentSnapshot member : task.getResult().getDocuments()) {
-                    ref.collection("members").document(member.getId()).delete()
-                            .addOnFailureListener(e -> { });
-                }
+        return com.google.android.gms.tasks.Tasks.whenAllComplete(clears)
+                .continueWithTask(done -> ref.collection("members").get())
+                .continueWithTask(members -> {
+                    java.util.List<Task<Void>> memberClears = new java.util.ArrayList<>();
+                    if (members.isSuccessful() && members.getResult() != null) {
+                        for (DocumentSnapshot member : members.getResult().getDocuments()) {
+                            memberClears.add(dropRow(
+                                    ref.collection("members").document(member.getId()),
+                                    "members", report));
+                        }
+                    } else if (members.getException() != null) {
+                        leftover(report, "members", members.getException());
+                    }
+                    return com.google.android.gms.tasks.Tasks.whenAllComplete(memberClears);
+                })
+                // The group goes last: whatever happened to the rows above, it is still deleted,
+                // and the person is told what is left over.
+                .continueWithTask(done -> ref.delete());
+    }
+
+    /** Deletes one leftover row, and says so when it is refused. Never fails the chain. */
+    private static Task<Void> dropRow(DocumentReference row, final String what,
+                                      final DeleteReport report) {
+        return row.delete().continueWith(task -> {
+            if (!task.isSuccessful()) {
+                leftover(report, what, task.getException());
             }
-            return ref.delete();
+            return null;
         });
+    }
+
+    private static void leftover(DeleteReport report, String what, Exception error) {
+        android.util.Log.w("Studamic", "could not clear " + what + " after deleting the group",
+                error);
+        if (report != null) {
+            report.onLeftover(what, error);
+        }
     }
 
     /** Ranking rows, biggest first, read straight from the group's members. */
@@ -769,6 +816,19 @@ public final class Cloud {
 
     public static Query membersQuery(String groupId) {
         return db().collection("groups").document(groupId).collection("members");
+    }
+
+    /** Reports how many people are in the group now, every time that changes. */
+    public interface CountListener {
+        void onCount(int count);
+    }
+
+    public static ListenerRegistration watchMemberCount(String groupId, final CountListener listener) {
+        return membersQuery(groupId).addSnapshotListener((snapshot, error) -> {
+            if (snapshot != null && listener != null) {
+                listener.onCount(snapshot.size());
+            }
+        });
     }
 
     public static ListenerRegistration watchMembers(String groupId, Runnable onChange) {

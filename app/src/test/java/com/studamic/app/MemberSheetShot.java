@@ -74,6 +74,69 @@ public class MemberSheetShot {
         return m;
     }
 
+    /** When set, the sheet is drawn with the owner's two actions at the end of it. */
+    private com.studamic.app.ui.MemberSheet.OwnerActions ownerActions;
+
+    @org.junit.Test
+    public void theOwnerSeesHisActionsOnAProfile() {
+        ownerActions = new com.studamic.app.ui.MemberSheet.OwnerActions() {
+            public void remove() {
+            }
+
+            public void transfer() {
+            }
+        };
+        draw("owner-ar", false);
+    }
+
+    /** The whole sheet at once, so the owner's two actions at the end are visible in one picture. */
+    @org.junit.Test
+    public void theOwnerActionsOnAProfileInFull() {
+        android.content.Context base = RuntimeEnvironment.getApplication();
+        new com.studamic.app.data.Prefs(base).setLanguageTag("ar");
+        android.content.res.Configuration config =
+                new android.content.res.Configuration(base.getResources().getConfiguration());
+        java.util.Locale locale = new java.util.Locale("ar");
+        config.setLocale(locale);
+        config.setLayoutDirection(locale);
+        base.getResources().updateConfiguration(config, base.getResources().getDisplayMetrics());
+        MainActivity activity = org.robolectric.Robolectric
+                .buildActivity(MainActivity.class).setup().get();
+        View sheet = com.studamic.app.ui.MemberSheet.build(activity, member("ar"), null,
+                new com.studamic.app.ui.MemberSheet.OwnerActions() {
+                    public void remove() {
+                    }
+
+                    public void transfer() {
+                    }
+                });
+        // Shown inside the activity's own window, then scrolled to the end, so the buttons are
+        // attached and drawn the way a person sees them.
+        android.view.ViewGroup content = activity.findViewById(android.R.id.content);
+        content.addView(sheet, new android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        if (sheet instanceof android.widget.ScrollView) {
+            ((android.widget.ScrollView) sheet).fullScroll(View.FOCUS_DOWN);
+        }
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        View decor = activity.getWindow().getDecorView();
+        decor.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+        decor.layout(0, 0, W, H);
+        Bitmap bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        bitmap.eraseColor(0xFFFFFFFF);
+        decor.draw(new Canvas(bitmap));
+        try (FileOutputStream stream =
+                     new FileOutputStream(new File("/tmp/member-owner-actions-ar.png"))) {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        System.out.println("MEMBER full " + bitmap.getWidth() + "x" + bitmap.getHeight());
+    }
+
     private void draw(String tag, boolean rtl) {
         Context base = RuntimeEnvironment.getApplication();
         new com.studamic.app.data.Prefs(base).setLanguageTag(tag);
@@ -88,7 +151,7 @@ public class MemberSheetShot {
         MainActivity activity = org.robolectric.Robolectric
                 .buildActivity(MainActivity.class).setup().get();
         androidx.appcompat.app.AlertDialog dialog =
-                com.studamic.app.ui.MemberSheet.show(activity, member(tag), null);
+                com.studamic.app.ui.MemberSheet.show(activity, member(tag), null, ownerActions);
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
 

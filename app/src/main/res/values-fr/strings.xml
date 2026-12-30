@@ -861,6 +861,11 @@
     <string name="groups_settings_delete_body">Le groupe est supprimé pour tous les membres, avec son classement. Impossible de revenir en arrière.</string>
     <string name="groups_settings_delete_ok">Supprimer</string>
     <string name="groups_settings_deleted">Groupe supprimé</string>
+    <string name="groups_settings_transfer_short">Transférer la propriété</string>
+    <string name="groups_settings_member_actions">Gérer les membres</string>
+    <string name="groups_settings_code_confirm_title">Changer le code d’inscription ?</string>
+    <string name="groups_settings_code_confirm_body">L’ancien code ne marchera plus, et ceux qui l’ont ne pourront plus rejoindre avec.</string>
+    <string name="groups_settings_delete_leftover">Le groupe est supprimé, mais sa ligne du tableau est encore là ; réessaie de la retirer dans un instant</string>
     <string name="groups_settings_delete_failed">Suppression impossible pour le moment — réessayez</string>
     <string name="profile_name_rules">Nom d\'utilisateur : 3 à 20 caractères, lettres minuscules, chiffres et _ uniquement.</string>
     <string name="profile_suggest">Proposer un nom d\'utilisateur</string>

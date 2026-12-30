@@ -606,6 +606,24 @@ public class Prefs {
         return id != null && !id.isEmpty() && flag("group_owner_" + id, false);
     }
 
+    /** The member count seen last, kept so a card shows a real number before the count arrives. */
+    public int memberCount(String id) {
+        if (id == null || id.isEmpty()) {
+            return -1;
+        }
+        try {
+            return Integer.parseInt(text("group_members_" + id, "-1"));
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    public void setMemberCount(String id, int count) {
+        if (id != null && !id.isEmpty() && count >= 0) {
+            put("group_members_" + id, String.valueOf(count));
+        }
+    }
+
     public void setOwnsGroup(String id, boolean owns) {
         if (id != null && !id.isEmpty()) {
             put("group_owner_" + id, String.valueOf(owns));

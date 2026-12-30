@@ -25,6 +25,7 @@ public final class MemberSheet {
 
     /** Everything the sheet shows about one member. Built from the account's numbers. */
     public static class Member {
+        public String uid = "";
         public String name = "";
         public String handle = "";
         public String photo;
@@ -36,12 +37,23 @@ public final class MemberSheet {
         public AchievementBlocks.Person person = new AchievementBlocks.Person();
     }
 
+    /**
+     * What the group's owner can do about this person from here: take them out, or hand the group
+     * over to them. Both ask first. Anyone who is not the owner passes nothing.
+     */
+    public interface OwnerActions {
+        void remove();
+
+        void transfer();
+    }
+
     private MemberSheet() {
     }
 
     /** A member's profile from their line in the group ranking, which already carries it all. */
     public static Member fromRow(com.studamic.app.cloud.Cloud.RankRow row) {
         Member member = new Member();
+        member.uid = row.uid == null ? "" : row.uid;
         member.name = row.name == null ? "" : row.name;
         member.handle = row.handle == null ? "" : row.handle;
         member.photo = row.photo;
@@ -69,6 +81,12 @@ public final class MemberSheet {
 
     /** The sheet itself, apart from any window, so it can be looked at on its own. */
     public static View build(Context ctx, Member member, View.OnClickListener onInvite) {
+        return build(ctx, member, onInvite, null);
+    }
+
+    /** The same sheet, with the owner's two actions at the end for a member who is not him. */
+    public static View build(Context ctx, Member member, View.OnClickListener onInvite,
+                             OwnerActions owner) {
         ScrollView scroll = new ScrollView(ctx);
         scroll.setBackgroundColor(Tok.color(R.attr.tok_surface));
         LinearLayout list = new LinearLayout(ctx);
@@ -194,7 +212,35 @@ public final class MemberSheet {
         AchievementBlocks.calls(ctx, list, person.answered);
         AchievementBlocks.level(ctx, list, person.points);
         AchievementBlocks.subjects(ctx, list, person);
+        if (owner != null && !member.self) {
+            list.addView(ownerBox(ctx, member, owner));
+        }
         return scroll;
+    }
+
+    /** «إدارة العضوية»: the two things the owner came here to do, each behind its own question. */
+    private static View ownerBox(Context ctx, Member member, final OwnerActions owner) {
+        LinearLayout box = new LinearLayout(ctx);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(0, Ui.dp(ctx, 14), 0, 0);
+
+        TextView heading = new TextView(ctx);
+        heading.setText(R.string.groups_settings_member_actions);
+        heading.setTextSize(13f);
+        heading.setTextColor(Tok.color(R.attr.tok_ink_label));
+        heading.setPadding(Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4), Ui.dp(ctx, 6));
+        box.addView(heading);
+
+        AppButton remove = Ui.secondary(ctx, R.string.groups_settings_remove, 0);
+        remove.setOnClickListener(v ->
+                GroupOwnerActions.confirmRemove(ctx, member.name, owner::remove));
+        box.addView(remove, Ui.actionParams(ctx));
+
+        AppButton transfer = Ui.secondary(ctx, R.string.groups_settings_transfer, 0);
+        transfer.setOnClickListener(v ->
+                GroupOwnerActions.confirmTransfer(ctx, member.name, owner::transfer));
+        box.addView(transfer, Ui.actionParams(ctx));
+        return box;
     }
 
     /** Whole hours stay whole: «٤٦س» rather than «٤٦س ٠٠د». */
@@ -226,7 +272,12 @@ public final class MemberSheet {
 
     public static AlertDialog show(Activity activity, Member member,
                                    View.OnClickListener onInvite) {
-        View content = build(activity, member, onInvite);
+        return show(activity, member, onInvite, null);
+    }
+
+    public static AlertDialog show(Activity activity, Member member,
+                                   View.OnClickListener onInvite, OwnerActions owner) {
+        View content = build(activity, member, onInvite, owner);
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setView(content)
                 .setCancelable(true)

@@ -875,6 +875,11 @@
     <string name="groups_settings_delete_body">The group is removed for every member, with its ranking. This cannot be undone.</string>
     <string name="groups_settings_delete_ok">Delete</string>
     <string name="groups_settings_deleted">Group deleted</string>
+    <string name="groups_settings_transfer_short">Transfer ownership</string>
+    <string name="groups_settings_member_actions">Manage membership</string>
+    <string name="groups_settings_code_confirm_title">Change the join code?</string>
+    <string name="groups_settings_code_confirm_body">The old code stops working, and anyone holding it can no longer join with it.</string>
+    <string name="groups_settings_delete_leftover">The group is gone, but its line on the board is still there - try removing it again in a moment</string>
     <string name="groups_settings_delete_failed">Could not delete the group just now — try again</string>
     <string name="profile_name_rules">Username: 3 to 20 characters, lowercase letters, digits and _ only.</string>
     <string name="profile_suggest">Suggest a username</string>

@@ -13,6 +13,7 @@ import android.widget.TextView;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.studamic.app.data.Prefs;
+import com.studamic.app.ui.Fmt;
 import com.studamic.app.ui.GroupsFragment;
 
 import org.junit.Test;
@@ -91,6 +92,40 @@ public class GroupCardGearTest {
                 false, true, v -> opened[0] = true);
         gear(card).performClick();
         assertTrue("the gear opens the group settings", opened[0]);
+    }
+
+    @Test
+    public void theCardSaysHowManyAreInTheGroupNow() {
+        String four = GroupsFragment.cardMeta(context(), true, 4, 600L);
+        assertTrue("the owner badge is on his own group", four.contains("مالك"));
+        assertTrue("the real count is on the card", four.contains(Fmt.num(4)));
+        assertTrue("and his hours", four.contains(Fmt.durationWords(600)));
+        String twelve = GroupsFragment.cardMeta(context(), false, 12, 0L);
+        assertTrue("the count follows the members", twelve.contains(Fmt.num(12)));
+        assertTrue("a member's card says so", twelve.contains("عضو"));
+        assertTrue("a count that changed shows the new one",
+                GroupsFragment.cardMeta(context(), false, 3, 0L).contains(Fmt.num(3)));
+    }
+
+    @Test
+    public void theCardNeverSaysNobodyIsInIt() {
+        // Not read yet, or the group document carries no count: he is still in it himself.
+        String unknown = GroupsFragment.cardMeta(context(), true, -1, 0L);
+        assertTrue("at least him", unknown.contains(Fmt.num(1)));
+        assertTrue("never zero", !unknown.contains(Fmt.num(0) + " "));
+        assertTrue(GroupsFragment.cardMeta(context(), true, 0, 0L).contains(Fmt.num(1)));
+    }
+
+    @Test
+    public void theLastCountSeenIsKeptForTheNextCard() {
+        Prefs prefs = new Prefs(context());
+        assertEquals("nothing known yet", -1, prefs.memberCount("gid-count"));
+        prefs.setMemberCount("gid-count", 4);
+        assertEquals(4, prefs.memberCount("gid-count"));
+        prefs.setMemberCount("gid-count", 3);
+        assertEquals("it follows the members", 3, prefs.memberCount("gid-count"));
+        prefs.setMemberCount("gid-count", -1);
+        assertEquals("a bad number never lands", 3, prefs.memberCount("gid-count"));
     }
 
     @Test

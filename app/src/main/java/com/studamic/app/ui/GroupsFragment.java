@@ -38,6 +38,7 @@ import com.studamic.app.data.Prefs;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -65,6 +66,9 @@ public class GroupsFragment extends Fragment {
     public static final int CARD_BOARDS = 2;
     public static final int CARD_INVITES = 3;
     private int open = CARD_GROUPS;
+    /** The live member counts on screen, dropped whenever the screen is built again. */
+    private final List<com.google.firebase.firestore.ListenerRegistration> memberWatches
+            = new ArrayList<>();
 
     private final ActivityResultLauncher<Intent> signIn = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -101,6 +105,7 @@ public class GroupsFragment extends Fragment {
     @Override
     public void onDestroyView() {
         form = FORM_NONE;
+        clearMemberWatches();
         super.onDestroyView();
     }
 
@@ -153,6 +158,7 @@ public class GroupsFragment extends Fragment {
         if (getContext() == null || column == null) {
             return;
         }
+        clearMemberWatches();
         prefs = new Prefs(requireContext());
         column.removeAllViews();
         content = column;
@@ -692,6 +698,24 @@ public class GroupsFragment extends Fragment {
             build();
         });
 
+        // The line under the name: who he is there, how many people are in it now, his hours.
+        final boolean[] owner = {prefs.ownsGroup(gid)};
+        final int[] members = {prefs.memberCount(gid)};
+        final long[] minutes = {0};
+        final boolean[] unread = {false};
+        final Runnable paint = () -> {
+            if (getContext() == null || unread[0]) {
+                return;
+            }
+            meta.setText(cardMeta(requireContext(), owner[0], members[0], minutes[0]));
+        };
+        // The members themselves are the count, so a join, a leave or a removal shows here at once.
+        watchMemberCount(gid, count -> {
+            prefs.setMemberCount(gid, count);
+            members[0] = count;
+            paint.run();
+        });
+
         Cloud.group(gid).addOnSuccessListener(doc -> {
             if (getContext() == null) {
                 return;
@@ -700,11 +724,13 @@ public class GroupsFragment extends Fragment {
             if (real != null && !real.equals(prefs.nameOf(gid))) {
                 prefs.rememberGroup(gid, real);
             }
-            int members = doc.contains("memberCount")
-                    ? ((Number) doc.get("memberCount")).intValue() : 0;
-            boolean owner = Cloud.uid().equals(doc.getString("ownerUid"));
-            prefs.setOwnsGroup(gid, owner);
-            if (owner) {
+            if (members[0] < 0 && doc.contains("memberCount")) {
+                // The stored number only stands in until the members answer.
+                members[0] = ((Number) doc.get("memberCount")).intValue();
+            }
+            owner[0] = Cloud.uid().equals(doc.getString("ownerUid"));
+            prefs.setOwnsGroup(gid, owner[0]);
+            if (owner[0]) {
                 // Only the owner ever gets the gear: everyone else sees the card as it was.
                 addSettingsGear(card, v -> startActivity(new Intent(requireContext(),
                         GroupSettingsActivity.class)
@@ -712,27 +738,50 @@ public class GroupsFragment extends Fragment {
             }
             name.setText(real == null || real.isEmpty() ? getString(R.string.groups_untitled) : real);
             Cloud.myMembership(gid).addOnSuccessListener(mine -> {
-                if (getContext() == null) {
-                    return;
-                }
-                long minutes = mine != null && mine.contains("monthMinutes")
+                minutes[0] = mine != null && mine.contains("monthMinutes")
                         ? ((Number) mine.get("monthMinutes")).longValue() : 0L;
-                meta.setText(getString(R.string.groups_card_meta,
-                        getString(owner ? R.string.groups_owner_badge : R.string.groups_role_member),
-                        Fmt.num(members), Fmt.durationWords((int) minutes)));
-            }).addOnFailureListener(e -> {
-                if (getContext() != null) {
-                    meta.setText(getString(R.string.groups_card_meta,
-                            getString(owner ? R.string.groups_owner_badge : R.string.groups_role_member),
-                            Fmt.num(members), Fmt.durationWords(0)));
-                }
-            });
+                paint.run();
+            }).addOnFailureListener(e -> paint.run());
+            paint.run();
         }).addOnFailureListener(e -> {
             if (getContext() != null) {
+                unread[0] = true;
                 meta.setText(R.string.groups_offline);
             }
         });
         return card;
+    }
+
+    /** Watches how many people are in the group, and drops the watch when the screen goes. */
+    private void watchMemberCount(String gid, Cloud.CountListener listener) {
+        try {
+            memberWatches.add(Cloud.watchMemberCount(gid, listener));
+        } catch (Throwable ignored) {
+            // signed out or no cloud yet: the card keeps the number it already had
+        }
+    }
+
+    private void clearMemberWatches() {
+        for (com.google.firebase.firestore.ListenerRegistration watch : memberWatches) {
+            try {
+                watch.remove();
+            } catch (Throwable ignored) {
+                // already gone
+            }
+        }
+        memberWatches.clear();
+    }
+
+    /**
+     * The line under a group's name: his role there, how many people are in it now, and his hours
+     * this month. Never zero people, because he is in it.
+     */
+    public static String cardMeta(android.content.Context context, boolean owner, int members,
+                                  long minutes) {
+        return context.getString(R.string.groups_card_meta,
+                context.getString(owner ? R.string.groups_owner_badge : R.string.groups_role_member),
+                Fmt.num(Math.max(1, members)),
+                Fmt.durationWords((int) minutes));
     }
 
     /**
@@ -1247,13 +1296,41 @@ public class GroupsFragment extends Fragment {
         }).addOnFailureListener(e -> body(getString(R.string.groups_offline)));
     }
 
-    /** One member's profile, and the invite that sits on it. */
+    /** One member's profile: the invite, and the owner's two actions when it is his group. */
     private void openMember(final Cloud.RankRow row) {
         if (getActivity() == null) {
             return;
         }
         final com.studamic.app.ui.MemberSheet.Member member =
                 com.studamic.app.ui.MemberSheet.fromRow(row);
+        final String gidNow = groupId;
+        com.studamic.app.ui.MemberSheet.OwnerActions owner = null;
+        if (prefs.ownsGroup(gidNow) && !member.self && row.uid != null) {
+            owner = new com.studamic.app.ui.MemberSheet.OwnerActions() {
+                @Override
+                public void remove() {
+                    Cloud.removeMember(gidNow, row.uid)
+                            .addOnSuccessListener(x -> {
+                                toast(getString(R.string.groups_settings_removed));
+                                build();
+                            })
+                            .addOnFailureListener(e ->
+                                    toast(getString(R.string.groups_settings_remove_failed)));
+                }
+
+                @Override
+                public void transfer() {
+                    Cloud.transferOwnership(gidNow, row.uid, member.name)
+                            .addOnSuccessListener(x -> {
+                                prefs.setOwnsGroup(gidNow, false);
+                                toast(getString(R.string.groups_settings_transferred));
+                                build();
+                            })
+                            .addOnFailureListener(e ->
+                                    toast(getString(R.string.groups_settings_transfer_failed)));
+                }
+            };
+        }
         com.studamic.app.ui.MemberSheet.show(getActivity(), member, v ->
                 com.studamic.app.cloud.Nudges.send(requireContext(), row.uid, member.name)
                         .addOnSuccessListener(done -> toast(getString(R.string.call_sent)))
@@ -1263,7 +1340,7 @@ public class GroupsFragment extends Fragment {
                                     : "daily-limit".equals(reason) ? getString(R.string.call_limit)
                                     : "self".equals(reason) ? getString(R.string.call_muted)
                                     : getString(R.string.call_failed));
-                        }));
+                        }), owner);
     }
 
     /** The name the person already had gets pinned to the account the moment they sign in. */

@@ -895,6 +895,11 @@
     <string name="groups_settings_delete_body">المجموعة هتتشال لكل الأعضاء، والترتيب اللي جواها هيتشال معاها. مفيش رجوع بعد كده.</string>
     <string name="groups_settings_delete_ok">احذف</string>
     <string name="groups_settings_deleted">المجموعة اتحذفت</string>
+    <string name="groups_settings_transfer_short">نقل الملكية</string>
+    <string name="groups_settings_member_actions">إدارة العضوية</string>
+    <string name="groups_settings_code_confirm_title">تغيّر كود الانضمام؟</string>
+    <string name="groups_settings_code_confirm_body">الكود القديم مش هيشتغل خلاص، وأي حد كان معاه مش هيعرف يدخل بيه.</string>
+    <string name="groups_settings_delete_leftover">المجموعة اتحذفت، بس سطرها على اللوحة لسه موجود — جرّب تمسحه تاني بعد شوية</string>
     <string name="groups_settings_delete_failed">مش عارف أحذف المجموعة دلوقتي — جرّب تاني</string>
     <string name="profile_name_rules">اليوزرنيم: من ٣ لـ ٢٠ حرف، حروف إنجليزي صغيرة وأرقام و _ بس.</string>
     <string name="profile_suggest">اقترح يوزرنيم</string>

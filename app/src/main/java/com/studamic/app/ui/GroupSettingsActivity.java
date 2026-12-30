@@ -227,6 +227,10 @@ public class GroupSettingsActivity extends StudamicActivity {
     }
 
     private void newCode() {
+        GroupOwnerActions.confirmNewCode(this, this::changeCode);
+    }
+
+    private void changeCode() {
         final String old = inviteCode;
         Cloud.regenerateInviteCode(gid, old).addOnSuccessListener(code -> {
             inviteCode = code;
@@ -248,6 +252,8 @@ public class GroupSettingsActivity extends StudamicActivity {
                 String name = doc.getString("name");
                 members.add(new String[]{doc.getId(), name == null ? "" : name});
             }
+            // The card behind this screen shows the same number, so it is kept in step here too.
+            prefs.setMemberCount(gid, members.size());
             fillMembers(values());
         }).addOnFailureListener(e -> {
             if (isFinishing() || isDestroyed()) {
@@ -262,67 +268,58 @@ public class GroupSettingsActivity extends StudamicActivity {
         if (form == null) {
             return;
         }
-        membersInto(this, form.membersBox, form.transferBox, values, actions());
+        membersInto(this, form.membersBox, values, actions());
     }
 
     private void confirmRemove(final String[] member) {
-        new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle(getString(R.string.groups_settings_remove_title, member[1]))
-                .setMessage(R.string.groups_settings_remove_body)
-                .setPositiveButton(R.string.groups_settings_remove, (d, w) ->
-                        Cloud.removeMember(gid, member[0])
-                                .addOnSuccessListener(x -> {
-                                    Toast.makeText(this, R.string.groups_settings_removed,
-                                            Toast.LENGTH_SHORT).show();
-                                    loadMembers();
-                                })
-                                .addOnFailureListener(e -> Toast.makeText(this,
-                                        R.string.groups_settings_remove_failed,
-                                        Toast.LENGTH_SHORT).show()))
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+        GroupOwnerActions.confirmRemove(this, member[1], () ->
+                Cloud.removeMember(gid, member[0])
+                        .addOnSuccessListener(x -> {
+                            Toast.makeText(this, R.string.groups_settings_removed,
+                                    Toast.LENGTH_SHORT).show();
+                            loadMembers();
+                        })
+                        .addOnFailureListener(e -> Toast.makeText(this,
+                                R.string.groups_settings_remove_failed,
+                                Toast.LENGTH_SHORT).show()));
     }
 
     private void confirmTransfer(final String[] member) {
-        new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle(getString(R.string.groups_settings_transfer_title, member[1]))
-                .setMessage(R.string.groups_settings_transfer_body)
-                .setPositiveButton(R.string.groups_settings_transfer, (d, w) ->
-                        Cloud.transferOwnership(gid, member[0], member[1])
-                                .addOnSuccessListener(x -> {
-                                    prefs.setOwnsGroup(gid, false);
-                                    Toast.makeText(this, R.string.groups_settings_transferred,
-                                            Toast.LENGTH_SHORT).show();
-                                    finish();
-                                })
-                                .addOnFailureListener(e -> Toast.makeText(this,
-                                        R.string.groups_settings_transfer_failed,
-                                        Toast.LENGTH_SHORT).show()))
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+        GroupOwnerActions.confirmTransfer(this, member[1], () ->
+                Cloud.transferOwnership(gid, member[0], member[1])
+                        .addOnSuccessListener(x -> {
+                            prefs.setOwnsGroup(gid, false);
+                            Toast.makeText(this, R.string.groups_settings_transferred,
+                                    Toast.LENGTH_SHORT).show();
+                            finish();
+                        })
+                        .addOnFailureListener(e -> Toast.makeText(this,
+                                R.string.groups_settings_transfer_failed,
+                                Toast.LENGTH_SHORT).show()));
     }
 
     private void confirmDelete() {
-        new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle(getString(R.string.groups_settings_delete_title, groupName))
-                .setMessage(R.string.groups_settings_delete_body)
-                .setPositiveButton(R.string.groups_settings_delete_ok, (d, w) ->
-                        Cloud.deleteGroup(gid, inviteCode)
-                                .addOnSuccessListener(x -> {
-                                    prefs.setOwnsGroup(gid, false);
-                                    prefs.forgetGroup(gid);
-                                    if (gid.equals(prefs.cloudGroup())) {
-                                        prefs.setCloudGroup("");
-                                    }
-                                    Toast.makeText(this, R.string.groups_settings_deleted,
-                                            Toast.LENGTH_SHORT).show();
-                                    finish();
-                                })
-                                .addOnFailureListener(e -> Toast.makeText(this,
-                                        R.string.groups_settings_delete_failed,
-                                        Toast.LENGTH_SHORT).show()))
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+        GroupOwnerActions.confirmDelete(this, groupName, () -> {
+            // A row the rules refuse is remembered here, so the screen can say what is left over
+            // instead of claiming everything went when it did not.
+            final boolean[] leftover = {false};
+            Cloud.deleteGroup(gid, inviteCode, (what, error) -> leftover[0] = true)
+                        .addOnSuccessListener(x -> {
+                            prefs.setOwnsGroup(gid, false);
+                            prefs.forgetGroup(gid);
+                            if (gid.equals(prefs.cloudGroup())) {
+                                prefs.setCloudGroup("");
+                            }
+                            Toast.makeText(this, leftover[0]
+                                            ? R.string.groups_settings_delete_leftover
+                                            : R.string.groups_settings_deleted,
+                                    Toast.LENGTH_LONG).show();
+                            finish();
+                        })
+                        .addOnFailureListener(e -> Toast.makeText(this,
+                                R.string.groups_settings_delete_failed,
+                                Toast.LENGTH_SHORT).show());
+        });
     }
 
     // ------------------------------------------------------------- the screen itself
@@ -360,7 +357,6 @@ public class GroupSettingsActivity extends StudamicActivity {
         CheckBox listed;
         TextView codeValue;
         LinearLayout membersBox;
-        LinearLayout transferBox;
     }
 
     /**
@@ -453,13 +449,7 @@ public class GroupSettingsActivity extends StudamicActivity {
         form.membersBox.setOrientation(LinearLayout.VERTICAL);
         column.addView(form.membersBox);
 
-        GroupsFragment.headingInto(column, context,
-                context.getString(R.string.groups_settings_transfer));
-        form.transferBox = new LinearLayout(context);
-        form.transferBox.setOrientation(LinearLayout.VERTICAL);
-        column.addView(form.transferBox);
-
-        membersInto(context, form.membersBox, form.transferBox, values, actions);
+        membersInto(context, form.membersBox, values, actions);
 
         AppButton delete = Ui.secondary(context, R.string.groups_settings_delete, 0);
         delete.setOnClickListener(v -> actions.delete());
@@ -469,11 +459,10 @@ public class GroupSettingsActivity extends StudamicActivity {
         return form;
     }
 
-    /** The member list and the ownership list, from the same rows, so they never disagree. */
-    static void membersInto(Context context, LinearLayout membersBox, LinearLayout transferBox,
+    /** The member list: each person with the two things the owner can do about them, side by side. */
+    static void membersInto(Context context, LinearLayout membersBox,
                             Values values, Actions actions) {
         membersBox.removeAllViews();
-        transferBox.removeAllViews();
         List<String[]> sorted = new ArrayList<>(values.members);
         sorted.sort((a, b) -> {
             boolean mineA = a[0].equals(values.myUid);
@@ -491,15 +480,11 @@ public class GroupSettingsActivity extends StudamicActivity {
             }
             final String[] target = member;
             membersBox.addView(memberRow(context, member[1], me,
-                    () -> actions.remove(target)));
-            if (!me) {
-                transferBox.addView(memberRow(context, member[1], false,
-                        () -> actions.transfer(target)));
-            }
+                    me ? null : () -> actions.remove(target),
+                    me ? null : () -> actions.transfer(target)));
         }
         if (!anyOther) {
             membersBox.addView(emptyNote(context));
-            transferBox.addView(emptyNote(context));
         }
     }
 
@@ -512,8 +497,9 @@ public class GroupSettingsActivity extends StudamicActivity {
         return empty;
     }
 
-    /** One person: their name, and the one action that applies to them. */
-    static View memberRow(Context context, String name, boolean me, final Runnable action) {
+    /** One person: their name, then «شيل» and «نقل» beside it. His own row carries neither. */
+    static View memberRow(Context context, String name, boolean me,
+                          final Runnable remove, final Runnable transfer) {
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -539,14 +525,23 @@ public class GroupSettingsActivity extends StudamicActivity {
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         if (!me) {
-            TextView link = new TextView(context);
-            link.setText(R.string.groups_settings_remove);
-            link.setTextAppearance(context, R.style.S_ShareLink);
-            link.setGravity(Gravity.CENTER_VERTICAL);
-            link.setPadding(Ui.dp(context, 12), Ui.dp(context, 6), 0, Ui.dp(context, 6));
-            link.setOnClickListener(v -> action.run());
-            row.addView(link);
+            if (remove != null) {
+                row.addView(rowLink(context, R.string.groups_settings_remove, remove));
+            }
+            if (transfer != null) {
+                row.addView(rowLink(context, R.string.groups_settings_transfer_short, transfer));
+            }
         }
         return row;
+    }
+
+    private static TextView rowLink(Context context, int label, final Runnable action) {
+        TextView link = new TextView(context);
+        link.setText(label);
+        link.setTextAppearance(context, R.style.S_ShareLink);
+        link.setGravity(Gravity.CENTER_VERTICAL);
+        link.setPadding(Ui.dp(context, 12), Ui.dp(context, 6), 0, Ui.dp(context, 6));
+        link.setOnClickListener(v -> action.run());
+        return link;
     }
 }
