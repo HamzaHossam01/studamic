@@ -29,6 +29,11 @@ public class ProfileSheetOnceTest {
         shadowOf(Looper.getMainLooper()).idle();
     }
 
+    /** The sheet waits for the window to take focus, so the clock has to move for it to appear. */
+    private void settle() {
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(600));
+    }
+
     @Test
     public void freshInstallDefaultsToNotAsked() {
         Prefs prefs = new Prefs(RuntimeEnvironment.getApplication());
@@ -47,6 +52,7 @@ public class ProfileSheetOnceTest {
         int before = ShadowDialog.getShownDialogs().size();
         Robolectric.buildActivity(MainActivity.class).setup();
         idle();
+        settle();
         assertEquals("the sheet must open on the first launch after a clean install",
                 before + 1, ShadowDialog.getShownDialogs().size());
         Dialog sheet = ShadowDialog.getLatestDialog();
@@ -60,6 +66,7 @@ public class ProfileSheetOnceTest {
         int afterFirst = ShadowDialog.getShownDialogs().size();
         Robolectric.buildActivity(MainActivity.class).setup();
         idle();
+        settle();
         assertEquals("it must not come back on a later launch",
                 afterFirst, ShadowDialog.getShownDialogs().size());
     }
@@ -76,12 +83,14 @@ public class ProfileSheetOnceTest {
         ActivityController<MainActivity> controller =
                 Robolectric.buildActivity(MainActivity.class).setup();
         idle();
+        settle();
         assertEquals("it must not appear behind onboarding",
                 before, ShadowDialog.getShownDialogs().size());
 
         prefs.setOnboardingDone(true);
         controller.pause().resume();
         idle();
+        settle();
         assertEquals("it must appear once onboarding is done",
                 before + 1, ShadowDialog.getShownDialogs().size());
     }
