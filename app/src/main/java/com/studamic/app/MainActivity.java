@@ -310,7 +310,14 @@ public class MainActivity extends com.studamic.app.ui.StudamicActivity {
         }
         applySavedTabOrder();
         maybeOfferCalendar();
-        maybeAskProfile();
+        // The sheet waits for the window to be ready: shown from onResume it could appear before
+        // the first frame took focus, and the first taps on it went nowhere.
+        android.view.View decor = getWindow() == null ? null : getWindow().getDecorView();
+        if (decor != null) {
+            decor.postDelayed(this::maybeAskProfile, 350L);
+        } else {
+            maybeAskProfile();
+        }
         com.studamic.app.drive.DriveSync.checkRestore(this);
         com.studamic.app.drive.DriveSync.maybeBackup(this);
         com.studamic.app.drive.DriveSync.explainOnce(this);

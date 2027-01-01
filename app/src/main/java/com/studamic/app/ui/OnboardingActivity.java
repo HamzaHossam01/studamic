@@ -92,6 +92,15 @@ public class OnboardingActivity extends com.studamic.app.ui.StudamicActivity {
         stepLabel = findViewById(R.id.onboarding_step);
         next = findViewById(R.id.onboarding_next);
 
+        // Nothing of this screen sits under a system bar, in either orientation.
+        android.view.View root = findViewById(android.R.id.content);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
+
         cards[0] = findViewById(R.id.step_notif);
         cards[1] = findViewById(R.id.step_access);
         cards[2] = findViewById(R.id.step_dnd);
