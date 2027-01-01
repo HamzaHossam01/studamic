@@ -567,8 +567,13 @@ public final class Cloud {
         db().collection("publicGroups").document(gid).set(row, SetOptions.merge());
     }
 
+    /**
+     * The public index as it is published: a group its owner marked public has a row in
+     * publicGroups, and that is the collection read here. The groups collection itself is not
+     * listable by rule, on purpose: a list there would hand out private groups too.
+     */
     public static Task<QuerySnapshot> publicGroups() {
-        return db().collection("groups").whereEqualTo("isPublic", true).limit(30).get();
+        return db().collection("publicGroups").limit(30).get();
     }
 
     /** Adds the person to a group when there is still room, using the count on the group. */

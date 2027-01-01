@@ -67,6 +67,34 @@ public class LandscapeShots {
         save(activity.getWindow().getDecorView(), "land-groups-ar");
     }
 
+    private void tab(int id, String name) {
+        MainActivity activity = open();
+        TabBar nav = activity.findViewById(R.id.bottom_nav);
+        nav.setSelectedItemId(id);
+        shadowOf(Looper.getMainLooper()).idle();
+        save(activity.getWindow().getDecorView(), name);
+    }
+
+    @Test
+    public void timerOnItsSide() {
+        tab(R.id.nav_timer, "land-timer-ar");
+    }
+
+    @Test
+    public void plannerOnItsSide() {
+        tab(R.id.nav_planner, "land-planner-ar");
+    }
+
+    @Test
+    public void statsOnItsSide() {
+        tab(R.id.nav_stats, "land-stats-ar");
+    }
+
+    @Test
+    public void subjectsOnItsSide() {
+        tab(R.id.nav_subjects, "land-subjects-ar");
+    }
+
     @Test
     public void onboardingOnItsSide() {
         Prefs prefs = new Prefs(androidx.test.core.app.ApplicationProvider.getApplicationContext());
