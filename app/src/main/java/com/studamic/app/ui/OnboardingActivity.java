@@ -43,6 +43,8 @@ public class OnboardingActivity extends com.studamic.app.ui.StudamicActivity {
     private final View[] cards = new View[STEPS];
     private final TextView[] states = new TextView[STEPS];
     private ActivityResultLauncher<String> notificationPermission;
+    /** True from the tap until the phone has had its say, so one tap is one request. */
+    private boolean askingNotification;
     private ActivityResultLauncher<String> calendarPermission;
 
     private final ActivityResultLauncher<Intent> driveSignInOnboard = registerForActivityResult(
@@ -105,15 +107,33 @@ public class OnboardingActivity extends com.studamic.app.ui.StudamicActivity {
         states[5] = findViewById(R.id.state_calendar);
 
         notificationPermission = registerForActivityResult(
-                new ActivityResultContracts.RequestPermission(), granted -> refreshStates());
+                new ActivityResultContracts.RequestPermission(), granted -> {
+                    askingNotification = false;
+                    refreshStates();
+                });
         calendarPermission = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(), granted -> refreshStates());
 
         findViewById(R.id.btn_notif).setOnClickListener(v -> {
+            // One request at a time: a second tap while the phone is still thinking is ignored,
+            // so the system dialog is never asked for twice and never lands under the first.
+            if (askingNotification) {
+                return;
+            }
             if (Build.VERSION.SDK_INT >= 33) {
+                askingNotification = true;
                 notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+                // If the phone never showed a dialog, the next tap explains where the switch is
+                // instead of doing nothing again.
+                v.postDelayed(() -> {
+                    askingNotification = false;
+                    if (!Perms.notifications(OnboardingActivity.this)) {
+                        showNotificationHelp();
+                    }
+                }, 1500L);
             } else {
                 refreshStates();
+                showNotificationHelp();
             }
         });
         findViewById(R.id.btn_access).setOnClickListener(v -> open("accessibility"));
@@ -226,6 +246,25 @@ public class OnboardingActivity extends com.studamic.app.ui.StudamicActivity {
     }
 
     /** The welcome screen button says what it will do: sign in, or sign out once signed in. */
+    /** Where the notification switch lives, for a phone that refused to show the dialog. */
+    private void showNotificationHelp() {
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.onboarding_notif_title)
+                .setMessage(R.string.onboarding_notif_help)
+                .setPositiveButton(R.string.onboarding_notif_settings, (d, w) -> {
+                    try {
+                        android.content.Intent intent = new android.content.Intent(
+                                android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                        intent.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+                        startActivity(intent);
+                    } catch (Throwable ignored) {
+                        // a phone without that screen keeps the message and nothing else
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
     private void refreshDriveButton() {
         android.widget.Button button = findViewById(R.id.btn_drive_backup);
         if (button == null) {

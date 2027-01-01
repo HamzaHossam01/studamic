@@ -172,6 +172,8 @@
     <string name="widget_running">En cours · %1$s</string>
     <string name="widget_idle">À l\'arrêt</string>
     <string name="widget_desc">Choisissez la matière que ce widget démarre.</string>
+    <string name="onboarding_notif_help">Les notifications se règlent dans les paramètres du téléphone. Ouvre-les et active celles de Studamic.</string>
+    <string name="onboarding_notif_settings">Ouvrir les réglages</string>
     <string name="onboarding_title">Avant de commencer</string>
     <string name="onboarding_skip">Passer</string>
     <string name="onboarding_next">Suivant</string>

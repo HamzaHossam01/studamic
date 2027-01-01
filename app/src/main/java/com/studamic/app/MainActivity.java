@@ -95,12 +95,13 @@ public class MainActivity extends com.studamic.app.ui.StudamicActivity {
         Notifications.ensureChannels(this);
 
         nav = findViewById(R.id.bottom_nav);
-        // The bar carries the system inset itself, so its labels are never clipped and the
-        // content above it always ends where the bar begins.
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(nav, (view, insets) -> {
-            int bottom = insets.getInsets(
-                    androidx.core.view.WindowInsetsCompat.Type.systemBars()).bottom;
-            view.setPadding(0, 0, 0, bottom);
+        // The whole window keeps clear of the system bars, on every side: in landscape the bar
+        // sits along one edge, and nothing of the app may end up underneath it.
+        android.view.View root = findViewById(android.R.id.content);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
         nav.post(() -> {

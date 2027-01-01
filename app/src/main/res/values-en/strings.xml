@@ -180,6 +180,8 @@
     <string name="widget_running">Running · %1$s</string>
     <string name="widget_idle">Idle</string>
     <string name="widget_desc">Pick the subject this widget starts.</string>
+    <string name="onboarding_notif_help">Notifications are switched on from the phone settings. Open them and turn on Studamic notifications.</string>
+    <string name="onboarding_notif_settings">Open settings</string>
     <string name="onboarding_title">Before we start</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
