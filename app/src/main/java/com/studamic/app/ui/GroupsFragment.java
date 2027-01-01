@@ -623,6 +623,85 @@ public class GroupsFragment extends Fragment {
         return R.string.invite_failed;
     }
 
+    /**
+     * What an invitation's failure says, in words he can act on, and the raw reason underneath so
+     * a reason nobody mapped is still visible instead of being swallowed by «جرّب تاني».
+     */
+    static String[] inviteFailureText(android.content.Context context, Throwable error,
+                                      String targetName) {
+        String why = error == null ? "" : com.studamic.app.cloud.Invites.reason(error);
+        if (error instanceof IllegalStateException && error.getMessage() != null) {
+            why = error.getMessage();
+        }
+        int text;
+        switch (why) {
+            case "muted":
+                text = R.string.invite_target_muted;
+                break;
+            case "already-invited":
+            case "daily-limit":
+                text = R.string.invite_recently_invited;
+                break;
+            case "offline":
+                text = R.string.invite_offline;
+                break;
+            case "refused":
+                text = R.string.invite_not_allowed;
+                break;
+            case "no-user":
+                text = R.string.invite_no_user;
+                break;
+            case "self":
+                text = R.string.invite_self;
+                break;
+            case "already-member":
+                text = R.string.invite_already_member;
+                break;
+            case "invalid":
+                text = R.string.invite_name_invalid;
+                break;
+            case "signed-out":
+                text = R.string.groups_needs_signin;
+                break;
+            case "gone":
+                text = R.string.invite_gone;
+                break;
+            case "full":
+                text = R.string.invite_full;
+                break;
+            default:
+                text = R.string.invite_failed;
+                break;
+        }
+        String message = text == R.string.invite_target_muted
+                ? context.getString(text, targetName == null ? "" : targetName)
+                : context.getString(text);
+        return new String[]{message, inviteFailureDetail(error, why)};
+    }
+
+    /** The real code and text of the failure, for the small line under the message. */
+    static String inviteFailureDetail(Throwable error, String why) {
+        if (error instanceof com.google.firebase.firestore.FirebaseFirestoreException) {
+            com.google.firebase.firestore.FirebaseFirestoreException failure =
+                    (com.google.firebase.firestore.FirebaseFirestoreException) error;
+            String text = failure.getMessage() == null ? "" : failure.getMessage();
+            return failure.getCode().name() + (text.isEmpty() ? "" : " · " + text);
+        }
+        String text = error == null || error.getMessage() == null ? "" : error.getMessage();
+        boolean known = "muted".equals(why) || "already-invited".equals(why)
+                || "daily-limit".equals(why) || "offline".equals(why) || "refused".equals(why)
+                || "no-user".equals(why) || "self".equals(why) || "already-member".equals(why)
+                || "invalid".equals(why) || "signed-out".equals(why) || "gone".equals(why)
+                || "full".equals(why);
+        if (known && !"refused".equals(why)) {
+            return "";
+        }
+        if (text.isEmpty() && error != null) {
+            text = error.getClass().getSimpleName();
+        }
+        return text;
+    }
+
     private String statusWord(String status) {
         int text = "accepted".equals(status) ? R.string.invite_status_accepted
                 : "declined".equals(status) ? R.string.invite_status_declined
@@ -1400,6 +1479,13 @@ public class GroupsFragment extends Fragment {
         actions.addView(cancel, cancelParams);
         box.addView(actions);
 
+        final TextView detail = new TextView(context);
+        detail.setTextSize(11f);
+        detail.setTextColor(Tok.color(R.attr.tok_ink_label));
+        detail.setPadding(0, Ui.dp(context, 4), 0, 0);
+        detail.setVisibility(View.GONE);
+        box.addView(detail);
+
         final androidx.appcompat.app.AlertDialog dialog =
                 new androidx.appcompat.app.AlertDialog.Builder(context)
                         .setTitle(R.string.invite_open).setView(box).create();
@@ -1418,18 +1504,10 @@ public class GroupsFragment extends Fragment {
                     })
                     .addOnFailureListener(e -> {
                         send.setEnabled(true);
-                        String reason = e.getMessage() == null ? "" : e.getMessage();
-                        int text = "no-user".equals(reason) ? R.string.invite_no_user
-                                : "self".equals(reason) ? R.string.invite_self
-                                : "already-member".equals(reason) ? R.string.invite_already_member
-                                : "already-invited".equals(reason) ? R.string.invite_already_invited
-                                : "refused".equals(com.studamic.app.cloud.Invites.reason(e))
-                                ? R.string.invite_refused
-                                : "offline".equals(com.studamic.app.cloud.Invites.reason(e))
-                                ? R.string.groups_offline
-                                : "invalid".equals(reason) ? R.string.invite_name_invalid
-                                : R.string.invite_failed;
-                        status.setText(text);
+                        String[] said = inviteFailureText(context, e, typed);
+                        status.setText(said[0]);
+                        detail.setText(said[1]);
+                        detail.setVisibility(said[1].isEmpty() ? View.GONE : View.VISIBLE);
                     });
         });
         cancel.setOnClickListener(v -> dialog.dismiss());

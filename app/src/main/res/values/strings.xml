@@ -663,6 +663,12 @@
     <string name="secure_store_reset">التخزين المشفّر مش متاح على الجهاز ده، فالإعدادات مش هتتحفظ لحد ما يشتغل</string>
     <string name="invite_full">المجموعة دي اتملّت</string>
     <string name="invite_refused">السيرفر رفض العملية دي</string>
+    <string name="groups_settings_copy">نسخ</string>
+    <string name="groups_settings_copied">اتنسخ</string>
+    <string name="invite_target_muted">%1$s قافل استقبال الدعوات</string>
+    <string name="invite_recently_invited">بعتلوا دعوة قريب، جرّب بعدين</string>
+    <string name="invite_offline">مفيش اتصال، جرّب تاني</string>
+    <string name="invite_not_allowed">مش مسموح تبعت دعوة في المجموعة دي</string>
     <string name="invite_failed">ما كملتش، جرّب تاني</string>
 
     <!-- first run: the account first -->

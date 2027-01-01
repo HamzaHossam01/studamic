@@ -438,7 +438,28 @@ public class GroupSettingsActivity extends StudamicActivity {
         form.codeValue.setTextColor(Tok.color(R.attr.tok_ink_primary));
         form.codeValue.setPadding(Ui.dp(context, 4), Ui.dp(context, 2), Ui.dp(context, 4), 0);
         form.codeValue.setText(values.code);
-        column.addView(form.codeValue);
+
+        // The code with its own «نسخ» beside it: one tap puts it on the clipboard, and the button
+        // says so for a moment instead of leaving him wondering whether it worked.
+        LinearLayout codeRow = new LinearLayout(context);
+        codeRow.setOrientation(LinearLayout.HORIZONTAL);
+        codeRow.setGravity(Gravity.CENTER_VERTICAL);
+        codeRow.addView(form.codeValue, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final AppButton copy = Ui.secondary(context, R.string.groups_settings_copy,
+                R.drawable.ic_copy);
+        copy.setTag("group_code_copy");
+        copy.setOnClickListener(v -> {
+            copyCode(context, form.codeValue.getText().toString());
+            copy.setText(R.string.groups_settings_copied);
+            copy.postDelayed(() -> copy.setText(R.string.groups_settings_copy), 1400L);
+        });
+        LinearLayout.LayoutParams copyParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        copyParams.setMarginStart(Ui.dp(context, 10));
+        codeRow.addView(copy, copyParams);
+        column.addView(codeRow);
+
         AppButton newCode = Ui.secondary(context, R.string.groups_settings_new_code, 0);
         newCode.setOnClickListener(v -> actions.newCode());
         column.addView(newCode, Ui.actionParams(context));
@@ -457,6 +478,25 @@ public class GroupSettingsActivity extends StudamicActivity {
         deleteParams.topMargin = Ui.dp(context, 24);
         column.addView(delete, deleteParams);
         return form;
+    }
+
+    /** Puts the join code on the clipboard, and says so. */
+    static void copyCode(Context context, String code) {
+        if (context == null || code == null || code.trim().isEmpty()) {
+            return;
+        }
+        try {
+            android.content.ClipboardManager clipboard =
+                    (android.content.ClipboardManager) context.getSystemService(
+                            Context.CLIPBOARD_SERVICE);
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText(
+                        context.getString(R.string.groups_settings_code), code.trim()));
+            }
+            Toast.makeText(context, R.string.groups_settings_copied, Toast.LENGTH_SHORT).show();
+        } catch (Throwable ignored) {
+            // a clipboard that refuses is never worth a crash
+        }
     }
 
     /** The member list: each person with the two things the owner can do about them, side by side. */

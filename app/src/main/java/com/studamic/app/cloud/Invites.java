@@ -56,6 +56,26 @@ public final class Invites {
                 out.setException(new IllegalStateException("self"));
                 return;
             }
+            // Someone who switched invitations off is told apart from a full group or a lost
+            // connection, so the sender hears the real reason instead of a generic failure.
+            Cloud.db().collection("invitePrefs").document(toUid).get()
+                    .addOnCompleteListener(pref -> {
+                        if (pref.isSuccessful() && pref.getResult() != null
+                                && Boolean.TRUE.equals(pref.getResult().getBoolean("muted"))) {
+                            out.setException(new IllegalStateException("muted"));
+                            return;
+                        }
+                        // A preference that cannot be read is not a reason to refuse the invite.
+                        sendToMember(out, groupId, groupName, me, myName, name, toUid);
+                    });
+        });
+        return out.getTask();
+    }
+
+    /** The rest of a send, once the person is known and not muted. */
+    private static void sendToMember(final TaskCompletionSource<Void> out, final String groupId,
+                                     final String groupName, final String me, final String myName,
+                                     final String name, final String toUid) {
             DocumentReference member = Cloud.db().collection("groups").document(groupId)
                     .collection("members").document(toUid);
             member.get().addOnFailureListener(out::setException).addOnSuccessListener(found -> {
@@ -85,8 +105,6 @@ public final class Invites {
                             .addOnFailureListener(out::setException);
                 });
             });
-        });
-        return out.getTask();
     }
 
     /** Invitations waiting for this account. Read by the groups screen. */
