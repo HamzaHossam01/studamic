@@ -651,6 +651,12 @@
     <string name="secure_store_reset">Encrypted storage is unavailable on this phone, so settings cannot be saved until it works</string>
     <string name="invite_full">That group is full</string>
     <string name="invite_refused">The server refused this</string>
+    <string name="groups_settings_copy">Copy</string>
+    <string name="groups_settings_copied">Copied</string>
+    <string name="invite_target_muted">%1$s turned invitations off</string>
+    <string name="invite_recently_invited">They got an invitation recently - try again later</string>
+    <string name="invite_offline">No connection - try again</string>
+    <string name="invite_not_allowed">You are not allowed to invite in this group</string>
     <string name="invite_failed">That did not go through, try again</string>
 
     <!-- first run: the account first -->

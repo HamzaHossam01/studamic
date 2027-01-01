@@ -705,6 +705,12 @@
     <string name="secure_store_reset">Le stockage chiffré n\'est pas disponible sur ce téléphone ; les réglages ne peuvent pas être enregistrés tant que ce n\'est pas réglé</string>
     <string name="invite_full">Ce groupe est complet</string>
     <string name="invite_refused">Le serveur a refusé</string>
+    <string name="groups_settings_copy">Copier</string>
+    <string name="groups_settings_copied">Copié</string>
+    <string name="invite_target_muted">%1$s a désactivé les invitations</string>
+    <string name="invite_recently_invited">Il a reçu une invitation récemment ; réessaie plus tard</string>
+    <string name="invite_offline">Pas de connexion ; réessaie</string>
+    <string name="invite_not_allowed">Tu n’es pas autorisé à inviter dans ce groupe</string>
     <string name="invite_failed">Cela n\'a pas abouti, réessayez</string>
     <string name="account_title">Se connecter avec Google</string>
     <string name="account_body">Votre nom et vos groupes appartiennent à votre compte : le nom y est lié et personne d\'autre ne peut le prendre. Ensuite, toute l\'application fonctionne sans connexion — seuls les groupes et les invitations en ont besoin.</string>
