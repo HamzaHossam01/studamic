@@ -28,6 +28,9 @@ import java.util.Map;
 public class HomeFragment extends Fragment {
 
     private TextView todayTotal;
+    /** The once-a-second look at the running session, and how many ticks have gone by. */
+    private Runnable tick;
+    private int ticks;
     private TextView autoStudy;
     private TextView sessionsView;
     private TextView goalText;
@@ -161,6 +164,76 @@ public class HomeFragment extends Fragment {
     public void onResume() {
         super.onResume();
         refresh();
+        startTicking();
+    }
+
+    @Override
+    public void onPause() {
+        stopTicking();
+        super.onPause();
+    }
+
+    /** How long the session that is running right now has lasted, when it began today. */
+    private long runningTodayMs(long from, long to) {
+        if (getContext() == null) {
+            return 0L;
+        }
+        com.studamic.app.timer.TimerEngine engine =
+                com.studamic.app.timer.TimerEngine.get(requireContext());
+        if (!engine.isRunning() || !engine.hasSession()) {
+            return 0L;
+        }
+        long elapsed = engine.elapsedMs();
+        long startedAt = System.currentTimeMillis() - elapsed;
+        return startedAt >= from && startedAt < to ? elapsed : 0L;
+    }
+
+    /** A light tick while a session runs, so today's number follows the clock on screen. */
+    private void startTicking() {
+        stopTicking();
+        if (getView() == null) {
+            return;
+        }
+        tick = new Runnable() {
+            @Override
+            public void run() {
+                if (getView() == null || getContext() == null) {
+                    return;
+                }
+                com.studamic.app.timer.TimerEngine engine =
+                        com.studamic.app.timer.TimerEngine.get(requireContext());
+                boolean running = engine.isRunning() && engine.hasSession();
+                if (running) {
+                    updateTodayTotal();
+                    ticks++;
+                    if (ticks % 10 == 0) {
+                        refreshSky();
+                    }
+                }
+                getView().postDelayed(this, 1000L);
+            }
+        };
+        getView().postDelayed(tick, 1000L);
+    }
+
+    private void stopTicking() {
+        if (tick != null && getView() != null) {
+            getView().removeCallbacks(tick);
+        }
+        tick = null;
+    }
+
+    /** Just the number under «مذاكرة اليوم», so a tick costs nothing else. */
+    private void updateTodayTotal() {
+        if (getContext() == null || todayTotal == null) {
+            return;
+        }
+        java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+        java.time.LocalDate today = java.time.LocalDate.now();
+        long from = today.atStartOfDay(zone).toInstant().toEpochMilli();
+        long to = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
+        long total = Db.get(requireContext()).totalBetween(from, to) + runningTodayMs(from, to);
+        todayTotal.setText(Fmt.withUnit(Fmt.duration(total)));
     }
 
     /**
@@ -389,7 +462,10 @@ public class HomeFragment extends Fragment {
         long to = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
 
         long total = db.totalBetween(from, to);
-        todayTotal.setText(Fmt.withUnit(Fmt.duration(total)));
+        // The session running right now is not in the database yet, so it is added here: the
+        // number on the home screen moves while he studies, not only after he finishes.
+        long running = runningTodayMs(from, to);
+        todayTotal.setText(Fmt.withUnit(Fmt.duration(total + running)));
 
         int autoMinutes = com.studamic.app.focus.StudyWatch.todayMinutes(requireContext());
         if (autoStudy != null) {

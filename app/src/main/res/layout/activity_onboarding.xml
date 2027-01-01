@@ -25,11 +25,17 @@
         android:textColor="?attr/tok_ink_label"
         android:textSize="13sp" />
 
-    <FrameLayout
+    <ScrollView
+        android:id="@+id/onboarding_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="20dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
         <LinearLayout
             android:id="@+id/step_notif"
@@ -291,6 +297,7 @@
         </LinearLayout>
 
     </FrameLayout>
+    </ScrollView>
 
     <Button
         android:id="@+id/btn_drive_backup"
