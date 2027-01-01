@@ -119,6 +119,13 @@ public class OnboardingActivity extends com.studamic.app.ui.StudamicActivity {
                 new ActivityResultContracts.RequestPermission(), granted -> {
                     askingNotification = false;
                     refreshStates();
+                    // The phone only asks once or twice. When it will not ask again, the way to
+                    // the switch is shown here instead of leaving a tap that does nothing.
+                    if (!granted && Build.VERSION.SDK_INT >= 33
+                            && !shouldShowRequestPermissionRationale(
+                                    Manifest.permission.POST_NOTIFICATIONS)) {
+                        showNotificationHelp();
+                    }
                 });
         calendarPermission = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(), granted -> refreshStates());
@@ -132,14 +139,8 @@ public class OnboardingActivity extends com.studamic.app.ui.StudamicActivity {
             if (Build.VERSION.SDK_INT >= 33) {
                 askingNotification = true;
                 notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
-                // If the phone never showed a dialog, the next tap explains where the switch is
-                // instead of doing nothing again.
-                v.postDelayed(() -> {
-                    askingNotification = false;
-                    if (!Perms.notifications(OnboardingActivity.this)) {
-                        showNotificationHelp();
-                    }
-                }, 1500L);
+                // Nothing else is shown while the phone's own dialog is up: a second window over
+                // it cancels the request, which is how a tap used to end with «غير مسموح».
             } else {
                 refreshStates();
                 showNotificationHelp();
@@ -256,7 +257,7 @@ public class OnboardingActivity extends com.studamic.app.ui.StudamicActivity {
 
     /** The welcome screen button says what it will do: sign in, or sign out once signed in. */
     /** Where the notification switch lives, for a phone that refused to show the dialog. */
-    private void showNotificationHelp() {
+    void showNotificationHelp() {
         new androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle(R.string.onboarding_notif_title)
                 .setMessage(R.string.onboarding_notif_help)
